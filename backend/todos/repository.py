@@ -1,9 +1,9 @@
-"""Database access of the module: the SQL for to-dos."""
+"""Database access of the module: the SQL for to-dos and their projects."""
 
 from ..core import db
-from .models import Todo
+from .models import Todo, TodoProject
 
-FIELDS = ["title", "notes", "due_date", "assignee_id", "show_id", "festival_id"]
+FIELDS = ["title", "notes", "due_date", "assignee_id", "project_id"]
 
 
 def find_all() -> list[Todo]:
@@ -71,3 +71,35 @@ def claim_due(today: str) -> list[Todo]:
         for r in rows:
             w.execute("update todos set reminded_for = due_date where id = ?", (r["id"],))
         return [Todo.model_validate(r) for r in rows]
+
+
+# --- Projects ---------------------------------------------------------------------------------------------------------
+
+
+def find_projects() -> list[TodoProject]:
+    """In the order they were created"""
+    return [TodoProject.model_validate(r) for r in db.query("select * from todo_projects order by id")]
+
+
+def find_project_by_id(project_id: int) -> TodoProject | None:
+    row = db.one("select * from todo_projects where id = ?", (project_id,))
+    return TodoProject.model_validate(row) if row else None
+
+
+def insert_project(name: str) -> int:
+    with db.write() as w:
+        project_id = w.execute("insert into todo_projects (name) values (?)", (name,))
+        assert project_id is not None
+        return project_id
+
+
+def update_project(project_id: int, name: str) -> None:
+    with db.write() as w:
+        w.execute("update todo_projects set name = ?, updated_at = datetime('now') where id = ?", (name, project_id))
+
+
+def delete_project(project_id: int) -> None:
+    """Deletes the project; its to-dos stay, without a project"""
+    with db.write() as w:
+        w.execute("update todos set project_id = null where project_id = ?", (project_id,))
+        w.execute("delete from todo_projects where id = ?", (project_id,))

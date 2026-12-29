@@ -666,7 +666,7 @@ export interface paths {
         };
         /**
          * Todo List
-         * @description The open to-dos, with view=done the done ones and with view=all both
+         * @description The open to-dos by project, with view=done the done ones
          */
         get: operations["todo_list_api_v1_todos_get"];
         put?: never;
@@ -690,7 +690,7 @@ export interface paths {
         };
         /**
          * Todo Options
-         * @description Band members, shows and festivals to choose from in the form
+         * @description Band members and projects to choose from in the form
          */
         get: operations["todo_options_api_v1_todos_options_get"];
         put?: never;
@@ -735,6 +735,45 @@ export interface paths {
         put: operations["set_done_api_v1_todos__todo_id__done_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Project */
+        post: operations["create_project_api_v1_todos_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project */
+        get: operations["project_api_v1_todos_projects__project_id__get"];
+        /** Save Project */
+        put: operations["save_project_api_v1_todos_projects__project_id__put"];
+        post?: never;
+        /**
+         * Delete Project
+         * @description The to-dos of the project stay, without a project
+         */
+        delete: operations["delete_project_api_v1_todos_projects__project_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1595,6 +1634,11 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ProjectIn */
+        ProjectIn: {
+            /** Name */
+            name: string;
+        };
         /** PushStatus */
         PushStatus: {
             /** Publickey */
@@ -1790,23 +1834,6 @@ export interface components {
             status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
         };
         /**
-         * Subject
-         * @description The show or festival a to-do is about
-         */
-        Subject: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "show" | "festival";
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Date */
-            date: string | null;
-        };
-        /**
          * SubscriptionIn
          * @description A PushSubscription of the browser, as its toJSON() returns it
          */
@@ -1857,10 +1884,8 @@ export interface components {
             dueDate: string | null;
             /** Assigneeid */
             assigneeId: number | null;
-            /** Showid */
-            showId: number | null;
-            /** Festivalid */
-            festivalId: number | null;
+            /** Projectid */
+            projectId: number | null;
             /** Doneat */
             doneAt: string | null;
             /** Createdat */
@@ -1872,9 +1897,18 @@ export interface components {
         TodoDetails: {
             todo: components["schemas"]["Todo"];
             assignee: components["schemas"]["Assignee"] | null;
-            subject: components["schemas"]["Subject"] | null;
+            project: components["schemas"]["TodoProject"] | null;
             /** Due */
             due: ("overdue" | "today" | "soon" | "later") | null;
+        };
+        /**
+         * TodoGroup
+         * @description A project with its to-dos. Without a project: those that belong to none.
+         */
+        TodoGroup: {
+            project: components["schemas"]["TodoProject"] | null;
+            /** Rows */
+            rows: components["schemas"]["TodoDetails"][];
         };
         /** TodoIn */
         TodoIn: {
@@ -1886,10 +1920,8 @@ export interface components {
             dueDate?: string | null;
             /** Assigneeid */
             assigneeId?: number | null;
-            /** Showid */
-            showId?: number | null;
-            /** Festivalid */
-            festivalId?: number | null;
+            /** Projectid */
+            projectId?: number | null;
         };
         /** TodoList */
         TodoList: {
@@ -1899,8 +1931,8 @@ export interface components {
             done: number;
             /** Mine */
             mine: number;
-            /** Rows */
-            rows: components["schemas"]["TodoDetails"][];
+            /** Groups */
+            groups: components["schemas"]["TodoGroup"][];
         };
         /**
          * TodoOptions
@@ -1909,8 +1941,22 @@ export interface components {
         TodoOptions: {
             /** Assignees */
             assignees: components["schemas"]["Assignee"][];
-            /** Subjects */
-            subjects: components["schemas"]["Subject"][];
+            /** Projects */
+            projects: components["schemas"]["TodoProject"][];
+        };
+        /**
+         * TodoProject
+         * @description Groups to-dos in the list, e.g. "Merch" or "Studio"
+         */
+        TodoProject: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Createdat */
+            createdAt: string;
+            /** Updatedat */
+            updatedAt: string;
         };
         /** UserIn */
         UserIn: {
@@ -3441,8 +3487,6 @@ export interface operations {
             query?: {
                 view?: string;
                 mine?: boolean;
-                show_id?: number | null;
-                festival_id?: number | null;
             };
             header?: never;
             path?: never;
@@ -3634,6 +3678,136 @@ export interface operations {
                 "application/json": components["schemas"]["DoneIn"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_project_api_v1_todos_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_api_v1_todos_projects__project_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_project_api_v1_todos_projects__project_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoProject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project_api_v1_todos_projects__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

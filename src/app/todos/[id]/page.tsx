@@ -8,7 +8,6 @@ import { Page, PageHeader } from "@/components/ui/Page";
 import { deleteTodo, setTodoDone } from "@/features/todos/actions";
 import { getTodo } from "@/features/todos/api";
 import { DueDate } from "@/features/todos/components/DueDate";
-import { SUBJECT_ICON, subjectHref } from "@/features/todos/subject";
 import { param, type SearchParams } from "@/lib/search-params";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +27,7 @@ export default async function TodoPage({ params, searchParams }: Props) {
     getTranslations("todoForm"),
     getTranslations("common"),
   ]);
-  const { todo, assignee, subject } = details;
+  const { todo, assignee, project } = details;
   const done = !!todo.doneAt;
 
   return (
@@ -61,14 +60,7 @@ export default async function TodoPage({ params, searchParams }: Props) {
         <Facts
           items={[
             { label: tf("assignee"), value: assignee?.username ?? t("everybody") },
-            {
-              label: tf("subject"),
-              value: subject && (
-                <Link href={subjectHref(subject)} className="link">
-                  {SUBJECT_ICON[subject.kind]} {subject.title}
-                </Link>
-              ),
-            },
+            { label: tf("project"), value: project?.name },
             { label: tf("notes"), value: todo.notes && <span className="whitespace-pre-line">{todo.notes}</span> },
           ]}
         />

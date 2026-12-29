@@ -20,6 +20,7 @@ TABLES = [
     "packing_list_items",
     "calculator_items",
     "calculator_inquiry",
+    "todo_projects",
     "todos",
 ]
 

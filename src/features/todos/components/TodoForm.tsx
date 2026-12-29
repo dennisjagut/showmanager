@@ -1,40 +1,29 @@
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { saveTodo } from "@/features/todos/actions";
-import { SUBJECT_ICON, subjectValue, type SubjectRef } from "@/features/todos/subject";
-import type { TodoDetails, TodoOptions, TodoSubject } from "@/lib/api/types";
-import { formatDate } from "@/lib/dates";
+import type { TodoDetails, TodoOptions } from "@/lib/api/types";
 
 // Form for a new to-do or, with `details`, for an existing one
 export function TodoForm({
   options,
   details,
-  from,
+  projectId = "",
 }: {
   options: TodoOptions;
   details?: TodoDetails;
-  // The show or festival whose page opened the form: preselected, and the way back after saving
-  from?: SubjectRef | null;
+  // Preselected for a new one
+  projectId?: string;
 }) {
   const t = useTranslations("todoForm");
   const tt = useTranslations("todos");
   const tc = useTranslations("common");
-  const locale = useLocale();
 
   const todo = details?.todo;
-  const current = details?.subject;
-  // A show in the past is not among the options anymore, but the to-do stays linked to it
-  const missing = current && !options.subjects.some((s) => subjectValue(s) === subjectValue(current));
-  const subjects = missing ? [current, ...options.subjects] : options.subjects;
-  const selected = current ?? from;
-  const label = (s: TodoSubject) =>
-    `${SUBJECT_ICON[s.kind]} ${s.date ? `${formatDate(s.date, locale)} · ` : ""}${s.title}`;
 
   return (
     <form action={saveTodo} className="space-y-4">
       {todo && <input type="hidden" name="id" value={todo.id} />}
-      {from && <input type="hidden" name="from" value={subjectValue(from)} />}
       <TextField
         label={t("title")}
         name="title"
@@ -58,12 +47,12 @@ export function TodoForm({
         <TextField label={t("dueDate")} name="dueDate" type="date" defaultValue={todo?.dueDate ?? ""} />
       </div>
       <SelectField
-        label={t("subject")}
-        name="subject"
-        defaultValue={selected ? subjectValue(selected) : ""}
+        label={t("project")}
+        name="projectId"
+        defaultValue={details ? (details.project?.id ?? "") : projectId}
         options={[
-          { value: "", label: t("noSubject") },
-          ...subjects.map((s) => ({ value: subjectValue(s), label: label(s) })),
+          { value: "", label: t("noProject") },
+          ...options.projects.map((p) => ({ value: p.id, label: p.name })),
         ]}
       />
       <TextAreaField label={t("notes")} name="notes" defaultValue={todo?.notes ?? ""} />

@@ -34,11 +34,6 @@ def find_all_with_application(season: int) -> list[tuple[Festival, Application |
     return [(Festival.model_validate(r), _application_of(r)) for r in rows]
 
 
-def find_all() -> list[Festival]:
-    """All festivals by name"""
-    return [Festival.model_validate(r) for r in db.query("select * from festivals order by name collate nocase")]
-
-
 def find_by_id(festival_id: int) -> Festival | None:
     row = db.one("select * from festivals where id = ?", (festival_id,))
     return Festival.model_validate(row) if row else None
@@ -92,9 +87,8 @@ def insert(values: dict[str, object], contact_ids: list[int]) -> int:
 
 
 def delete(festival_id: int) -> None:
-    """Deletes the festival with all its applications and links to contacts; the contacts and to-dos stay"""
+    """Deletes the festival with all its applications and links to contacts; the contacts stay"""
     with db.write() as w:
-        w.execute("update todos set festival_id = null where festival_id = ?", (festival_id,))
         w.execute("delete from festival_contacts where festival_id = ?", (festival_id,))
         w.execute("delete from applications where festival_id = ?", (festival_id,))
         w.execute("delete from festivals where id = ?", (festival_id,))

@@ -2,67 +2,83 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Icon } from "@/components/ui/Icon";
-import { setTodoDone } from "@/features/todos/actions";
-import { SUBJECT_ICON, subjectHref } from "@/features/todos/subject";
+import { SwipeToDelete } from "@/components/ui/SwipeToDelete";
+import { deleteTodoInList, setTodoDone } from "@/features/todos/actions";
 import type { TodoDetails } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { DueDate } from "./DueDate";
 
-// One to-do in a list: a round button to check it off, title, due date, who does it and what it is about
-export function TodoRow({ details, showSubject = true }: { details: TodoDetails; showSubject?: boolean }) {
+// One to-do in the list: a box to check it off, title and, if there are any, notes, due date and who does it.
+// A tap anywhere else on the row opens it, a swipe to the left deletes it.
+function TodoRow({ details }: { details: TodoDetails }) {
   const t = useTranslations("todos");
-  const { todo, assignee, subject } = details;
+  const tc = useTranslations("common");
+  const { todo, assignee } = details;
   const done = !!todo.doneAt;
   const label = t(done ? "uncheck" : "check", { title: todo.title });
 
   return (
-    <li className="flex items-start gap-1 py-1.5 pr-4 pl-1.5">
-      <ActionButton
-        action={setTodoDone}
-        values={{ id: todo.id, done: String(!done) }}
-        aria-label={label}
-        title={label}
-        formClassName="shrink-0"
-        // The circle is small, the area for the thumb is not
-        className="group flex h-11 w-11 items-center justify-center rounded-full"
+    <li>
+      <SwipeToDelete
+        action={deleteTodoInList.bind(null, todo.id)}
+        label={t("swipeDelete")}
+        name={tc("delete", { name: todo.title })}
       >
-        <span
-          className={cn(
-            "flex h-6 w-6 items-center justify-center rounded-full border-2",
-            done
-              ? "border-emerald-600 bg-emerald-600 text-white"
-              : "border-zinc-400 text-transparent group-hover:border-emerald-600 group-hover:text-emerald-600 dark:border-zinc-500",
-          )}
-        >
-          <Icon name="check" className="h-4 w-4" />
-        </span>
-      </ActionButton>
-      <div className="min-w-0 flex-1 space-y-1 py-2.5 text-sm">
-        <Link
-          href={`/todos/${todo.id}`}
-          className={cn("font-medium break-words hover:underline", done && "text-zinc-500 line-through")}
-        >
-          {todo.title}
-        </Link>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
-          <DueDate details={details} />
-          <span>👤 {assignee?.username ?? t("everybody")}</span>
-          {showSubject && subject && (
-            <Link href={subjectHref(subject)} className="link">
-              {SUBJECT_ICON[subject.kind]} {subject.title}
+        <div className="relative isolate flex items-start rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800/60">
+          <ActionButton
+            action={setTodoDone}
+            values={{ id: todo.id, done: String(!done) }}
+            aria-label={label}
+            title={label}
+            // Above the link, which covers the whole row
+            formClassName="relative z-10 shrink-0"
+            // The box is small, the area for the thumb is not
+            className="group flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11"
+          >
+            <span
+              className={cn(
+                "flex h-4 w-4 items-center justify-center rounded border pointer-coarse:h-5 pointer-coarse:w-5",
+                done
+                  ? "border-brand-600 bg-brand-600 text-white"
+                  : "border-zinc-400 text-transparent group-hover:border-brand-600 group-hover:text-brand-600 dark:border-zinc-500 dark:group-hover:border-brand-400 dark:group-hover:text-brand-400",
+              )}
+            >
+              <Icon name="check" className="h-3 w-3 stroke-3 pointer-coarse:h-3.5 pointer-coarse:w-3.5" />
+            </span>
+          </ActionButton>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-2 pr-2 text-sm pointer-coarse:py-3">
+            <Link
+              href={`/todos/${todo.id}`}
+              draggable={false}
+              className={cn(
+                "min-w-0 font-medium break-words after:absolute after:inset-0 after:rounded-md",
+                done && "text-zinc-500 line-through",
+              )}
+            >
+              {todo.title}
             </Link>
-          )}
+            {todo.notes && (
+              <span title={t("hasNotes")} className="text-zinc-400 dark:text-zinc-500">
+                <Icon name="note" className="h-3.5 w-3.5" />
+                <span className="sr-only">{t("hasNotes")}</span>
+              </span>
+            )}
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 empty:hidden">
+              <DueDate details={details} />
+              {assignee && <span>👤 {assignee.username}</span>}
+            </span>
+          </div>
         </div>
-      </div>
+      </SwipeToDelete>
     </li>
   );
 }
 
-export function TodoRows({ rows, showSubject }: { rows: TodoDetails[]; showSubject?: boolean }) {
+export function TodoRows({ rows }: { rows: TodoDetails[] }) {
   return (
-    <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+    <ul>
       {rows.map((details) => (
-        <TodoRow key={details.todo.id} details={details} showSubject={showSubject} />
+        <TodoRow key={details.todo.id} details={details} />
       ))}
     </ul>
   );

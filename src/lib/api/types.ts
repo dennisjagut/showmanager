@@ -50,7 +50,7 @@ export type TodoDetails = Schemas["TodoDetails"];
 export type TodoList = Schemas["TodoList"];
 export type TodoOptions = Schemas["TodoOptions"];
 export type TodoSave = Schemas["TodoIn"];
-export type TodoSubject = Schemas["Subject"];
+export type TodoProject = Schemas["TodoProject"];
 
 export type PushStatus = Schemas["PushStatus"];
 export type PushSubscriptionSave = Schemas["SubscriptionIn"];

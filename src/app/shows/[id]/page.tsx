@@ -16,8 +16,6 @@ import { getContacts } from "@/features/contacts/api";
 import { getPackingLists } from "@/features/masterdata/api";
 import { PackingListCard } from "@/features/shows/components/PackingListCard";
 import { ScheduleInput } from "@/features/shows/components/ScheduleInput";
-import { getTodosOf } from "@/features/todos/api";
-import { LinkedTodos } from "@/features/todos/components/LinkedTodos";
 import { formatLongDate } from "@/lib/dates";
 import { guestCount, mapsLink, place, venueOf } from "@/features/shows/infos";
 import { getShow, getTemplates } from "@/features/shows/api";
@@ -27,12 +25,11 @@ export const dynamic = "force-dynamic";
 
 export default async function ShowPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [data, templateList, packingLists, contactList, todos, t, tc, ts, locale] = await Promise.all([
+  const [data, templateList, packingLists, contactList, t, tc, ts, locale] = await Promise.all([
     getShow(id),
     getTemplates(),
     getPackingLists(),
     getContacts(),
-    getTodosOf("show", id),
     getTranslations("show"),
     getTranslations("common"),
     getTranslations("showStatus"),
@@ -159,8 +156,6 @@ export default async function ShowPage({ params }: { params: Promise<{ id: strin
         </div>
 
         <div className="space-y-6">
-          <LinkedTodos subject={{ kind: "show", id: s.id }} rows={todos} />
-
           <ShowContactsCard showId={s.id} contacts={contacts} allContacts={contactList.rows} />
 
           <Card title={t("infos")} className="space-y-4">

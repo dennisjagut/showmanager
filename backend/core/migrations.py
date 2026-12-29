@@ -430,4 +430,37 @@ CREATE TABLE `push_key` (
 );""",
         ],
     ),
+    (
+        "0013_todo_projects",
+        [
+            """-- Projects group the to-dos of the list, they take the place of the link to a show or festival.
+CREATE TABLE `todo_projects` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`name` text NOT NULL,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	`updated_at` text DEFAULT (datetime('now')) NOT NULL
+);""",
+            """-- SQLite cannot drop columns with a foreign key, so the table is rebuilt
+CREATE TABLE `_todos_new` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`title` text NOT NULL,
+	`notes` text,
+	`due_date` text,
+	`assignee_id` integer,
+	`project_id` integer,
+	`done_at` text,
+	`reminded_for` text,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	`updated_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`assignee_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`project_id`) REFERENCES `todo_projects`(`id`) ON UPDATE no action ON DELETE set null
+);""",
+            """INSERT INTO `_todos_new` (`id`, `title`, `notes`, `due_date`, `assignee_id`, `done_at`, `reminded_for`,
+	`created_at`, `updated_at`)
+SELECT `id`, `title`, `notes`, `due_date`, `assignee_id`, `done_at`, `reminded_for`, `created_at`, `updated_at`
+FROM `todos`;""",
+            """DROP TABLE `todos`;""",
+            """ALTER TABLE `_todos_new` RENAME TO `todos`;""",
+        ],
+    ),
 ]

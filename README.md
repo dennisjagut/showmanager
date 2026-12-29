@@ -6,7 +6,7 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 - **Applications:** festivals with deadline and contacts from the contact list, status per season, search and filters, deadlines that are close are highlighted.
 - **Shows:** gigs with fee, travel and hotel; venue, promoters and people to talk to are picked from the contacts. Also a running order from editable templates, a guest list with quota and a daysheet as PDF.
-- **To-dos:** tasks with due date and assignee, optionally for a show or festival. Push notifications on the phone tell when you get a new one and, at 9 a.m., what is due that day.
+- **To-dos:** tasks with due date and assignee, grouped in projects that can be collapsed. On the phone, a swipe to the left deletes one. Push notifications on the phone tell when you get a new one and, at 9 a.m., what is due that day.
 - **Contacts:** people and organizations (promoters, venues, booking agencies, festivals, labels …) with one or more roles each. People are linked to the organizations they work for, with their position there. Search and filters by kind and role. Each contact shows the shows it is linked to.
 - **Master data:** data the shows build on, in tabs. So far packing lists (e.g. minimal and full setup), which a show picks and checks off item by item.
 - **Calculator:** fixed costs of a gig from vehicles, accommodation, crew and other items plus a buffer. Saved automatically for the whole band.

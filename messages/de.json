@@ -847,7 +847,20 @@
     "done": "erledigt am {date}",
     "delete": "ToDo löschen",
     "deleteConfirm": "„{title}“ löschen?",
-    "linkedEmpty": "Keine ToDos."
+    "swipeDelete": "Löschen",
+    "hasNotes": "Mit Notizen"
+  },
+  "todoProjects": {
+    "new": "+ Projekt",
+    "newTitle": "Neues Projekt",
+    "editTitle": "Projekt bearbeiten",
+    "namePlaceholder": "z. B. Merch",
+    "create": "Projekt anlegen",
+    "editLabel": "Projekt „{name}“ bearbeiten",
+    "addTodo": "Neues ToDo in „{name}“",
+    "empty": "Keine offenen ToDos.",
+    "delete": "Projekt löschen",
+    "deleteConfirm": "Projekt „{name}“ löschen? Die ToDos darin bleiben ohne Projekt erhalten."
   },
   "todoForm": {
     "title": "Was ist zu tun?",
@@ -856,8 +869,8 @@
     "assignee": "Zuständig",
     "assigneeHint": "Wer hier steht, bekommt sofort eine Benachrichtigung.",
     "nobody": "– alle –",
-    "subject": "Gehört zu",
-    "noSubject": "– nichts –",
+    "project": "Projekt",
+    "noProject": "– kein Projekt –",
     "notes": "Notizen"
   },
   "push": {

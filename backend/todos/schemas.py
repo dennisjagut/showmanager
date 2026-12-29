@@ -3,10 +3,10 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BeforeValidator, model_validator
+from pydantic import AfterValidator, BeforeValidator
 
 from ..core.base import ApiModel, IsoDate, OptionalId, OptionalText, RequiredText, empty_to_none
-from .models import Todo
+from .models import Todo, TodoProject
 
 
 def _existing_date(value: str | None) -> str | None:
@@ -18,7 +18,6 @@ def _existing_date(value: str | None) -> str | None:
 DueDate = Annotated[IsoDate | None, AfterValidator(_existing_date), BeforeValidator(empty_to_none)]
 
 DueState = Literal["overdue", "today", "soon", "later"]
-SubjectKind = Literal["show", "festival"]
 
 
 class Assignee(ApiModel):
@@ -28,22 +27,20 @@ class Assignee(ApiModel):
     username: str
 
 
-class Subject(ApiModel):
-    """The show or festival a to-do is about"""
-
-    kind: SubjectKind
-    id: int
-    title: str
-    # Only shows have one
-    date: str | None
-
-
 class TodoDetails(ApiModel):
     todo: Todo
     assignee: Assignee | None
-    subject: Subject | None
+    project: TodoProject | None
     # Null when it is done or has no due date
     due: DueState | None
+
+
+class TodoGroup(ApiModel):
+    """A project with its to-dos. Without a project: those that belong to none."""
+
+    project: TodoProject | None
+    # Open ones by due date, those without one last; done ones by when they were done, the latest first
+    rows: list[TodoDetails]
 
 
 class TodoList(ApiModel):
@@ -52,26 +49,23 @@ class TodoList(ApiModel):
     done: int
     # Open ones of whoever is logged in
     mine: int
-    # Open ones by due date, those without one last; done ones after them, the latest first
-    rows: list[TodoDetails]
+    # The to-dos without a project first, if there are any, then the projects
+    groups: list[TodoGroup]
 
 
 class TodoOptions(ApiModel):
     """What can be chosen in the form"""
 
     assignees: list[Assignee]
-    # Shows from today on by date, then all festivals by name
-    subjects: list[Subject]
+    projects: list[TodoProject]
 
 
 class TodoFilters(ApiModel):
     """Filters of the list, as the page passes them on from its URL"""
 
-    # "done" or "all"; everything else shows the open ones
+    # "done" or everything else for the open ones
     view: str = ""
     mine: bool = False
-    show_id: int | None = None
-    festival_id: int | None = None
 
 
 class TodoIn(ApiModel):
@@ -79,15 +73,12 @@ class TodoIn(ApiModel):
     notes: OptionalText = None
     due_date: DueDate = None
     assignee_id: OptionalId = None
-    show_id: OptionalId = None
-    festival_id: OptionalId = None
-
-    @model_validator(mode="after")
-    def one_subject(self) -> "TodoIn":
-        if self.show_id is not None and self.festival_id is not None:
-            raise ValueError("A to-do is about a show or a festival, not both")
-        return self
+    project_id: OptionalId = None
 
 
 class DoneIn(ApiModel):
     done: bool
+
+
+class ProjectIn(ApiModel):
+    name: RequiredText
