@@ -42,7 +42,7 @@ jobs:
       # Imports the whole app and builds the OpenAPI description, which fails on broken dependencies
       - run: python -m backend.openapi "$RUNNER_TEMP/openapi.json"
 
-  # Builds the Docker images for deploy/compose.yml. Pull requests only build them, main also publishes them.
+  # Builds the Docker images for deploy/stack.yml. Pull requests only build them, main also publishes them.
   images:
     needs: [web, api]
     runs-on: ubuntu-latest

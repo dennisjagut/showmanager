@@ -17,23 +17,28 @@ The frontend is Next.js (`src/`), the backend a Python API with FastAPI (`backen
 
 ## Deployment with Docker
 
-The files in `deploy/` run the app on your own server, in three containers: Caddy takes the requests and gets the HTTPS certificate, `web` is the Next.js frontend and `api` the Python API. The database is a SQLite file in the Docker volume `data`.
+The app runs in two containers: `web` is the Next.js frontend and `api` the Python API. The database is a SQLite file in the Docker volume `showmanager_data`. CI publishes the images after every change to `main`, tagged `latest` and with the SHA of the commit.
 
-You need an x86-64 server with Docker, ports 80 and 443 open, and a domain that points to the server. The app only works over HTTPS: without it, the browser does not keep the login.
+`deploy/stack.yml` is made for an x86-64 server with Docker Swarm, where [Traefik](https://traefik.io) already takes the requests. Traefik needs a network called `traefik-public`, an entrypoint `websecure` and a certificate resolver `letsencrypt`. The app only works over HTTPS: without it, the browser does not keep the login.
 
-1. Copy `compose.yml` and `Caddyfile` from `deploy/` to a folder on the server, and `.env.example` as `.env`. Enter your domain in `.env`.
-2. Start the app in this folder with `docker compose up -d`. The API creates the tables on its first start.
+1. Create a DNS record that points your domain to the server.
+2. Copy `deploy/stack.yml` to the server and start the app. The API creates the tables on its first start.
+
+   ```bash
+   DOMAIN=showmanager.example.com docker stack deploy -c stack.yml showmanager
+   ```
+
 3. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
 
-To update to the latest version: `docker compose pull`, then `docker compose up -d`. CI publishes the images after every change to `main`, tagged `latest` and with the SHA of the commit. `docker compose down -v` deletes the volumes and with them all data.
+The same command updates the app to the latest images. With `IMAGE_TAG=<SHA>` in front, it goes to a specific version.
 
 To build the images and try them on your own machine:
 
 ```bash
-DOMAIN=localhost docker compose -f deploy/compose.yml -f deploy/compose.local.yml up --build
+docker compose -f deploy/compose.local.yml up --build
 ```
 
-The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because Caddy signs it itself for `localhost`.
+The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because it is self-signed.
 
 ## Running locally
 

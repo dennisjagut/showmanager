@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 30 },
   },
   // The Python API (backend/) runs as its own server on port 8000 (npm run dev).
-  // With Docker, Caddy already sends these paths to the API container (deploy/Caddyfile).
+  // With Docker, the proxy already sends these paths to the API container (deploy/stack.yml).
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: "http://127.0.0.1:8000/api/v1/:path*" }];
   },
