@@ -3,7 +3,7 @@ import { TIME_ZONE } from "@/i18n/config";
 // Dates are stored as ISO strings (YYYY-MM-DD). For calculating and formatting they become noon UTC, so no time zone
 // can shift them to the previous or next day.
 
-// Today as ISO date in the band's time zone, not in the server's (UTC on Vercel)
+// Today as ISO date in the band's time zone, not in the server's (usually UTC)
 export function todayIso(): string {
   // sv-SE formats as YYYY-MM-DD
   return new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE }).format(new Date());

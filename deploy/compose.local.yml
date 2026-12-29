@@ -1,0 +1,19 @@
+# Try the containers on your own machine: builds the images here and serves the app at https://localhost:8443
+name: showmanager-local
+
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8443:443"
+
+  web:
+    image: showmanager-web:local
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+
+  api:
+    image: showmanager-api:local
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile

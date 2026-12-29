@@ -4,7 +4,7 @@ export const LOCALES = ["de"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "de";
 
-// Shows take place in Germany. Vercel runs in UTC, so "today" and times are computed in this time zone.
+// Shows take place in Germany. Servers usually run in UTC, so "today" and times are computed in this time zone.
 export const TIME_ZONE = "Europe/Berlin";
 
 // Fees and costs are in euros

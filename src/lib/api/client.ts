@@ -1,16 +1,11 @@
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 // Calls the Python API (backend/) from the Next.js server: in pages, Server Actions and route handlers.
-// The browser's cookies are passed on, so the API sees the login (and, on Vercel, the access to preview deployments).
+// The browser's cookies are passed on, so the API sees the login.
 
-async function baseUrl(): Promise<string> {
-  if (process.env.API_URL) return process.env.API_URL;
-  // Locally the API runs on its own port (npm run dev), on Vercel on the same domain as the pages
-  if (process.env.NODE_ENV === "development") return "http://127.0.0.1:8000";
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-}
+// With Docker, the API is its own container (deploy/compose.yml), locally it runs on its own port (npm run dev)
+const BASE_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   constructor(
@@ -33,15 +28,11 @@ function errorDetail(text: string): unknown {
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const cookie = (await cookies()).toString();
-  const response = await fetch(`${await baseUrl()}/api/v1${path}`, {
+  const response = await fetch(`${BASE_URL}/api/v1${path}`, {
     method,
     headers: {
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       ...(cookie ? { Cookie: cookie } : {}),
-      // Optional on Vercel: lets server-side calls through the protection of preview deployments
-      ...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET
-        ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
-        : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",

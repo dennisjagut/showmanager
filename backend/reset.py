@@ -10,7 +10,7 @@ from .core import config
 
 def main() -> None:
     if "--yes" not in sys.argv:
-        print(f"This deletes all data in {config.DATABASE_URL}. Run it again with --yes to confirm.")
+        print(f"This deletes all data in {config.DATABASE_PATH}. Run it again with --yes to confirm.")
         sys.exit(1)
     from .core import db
 
@@ -24,7 +24,7 @@ def main() -> None:
         conn.execute(f'drop table if exists "{name}"')
     conn.commit()
     names = ", ".join(name for name, _ in rows)
-    print(f"Dropped {names} from {config.DATABASE_URL}" if rows else f"{config.DATABASE_URL} was already empty")
+    print(f"Dropped {names} from {config.DATABASE_PATH}" if rows else f"{config.DATABASE_PATH} was already empty")
 
 
 if __name__ == "__main__":

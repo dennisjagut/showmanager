@@ -13,17 +13,27 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 - **Accounts:** every band member logs in with their own account. After 5 wrong passwords in a row, an account is locked for 15 minutes. Admins create accounts, set new passwords and unlock accounts.
 - Can be added to the phone's home screen as an app.
 
-The frontend is Next.js (`src/`), the backend a Python API with FastAPI (`backend/`). Both run in the same Vercel project: the pages call the API under `/api/v1`, which runs as a Python function (`api/index.py`). The API documentation is at `/api/v1/docs`.
+The frontend is Next.js (`src/`), the backend a Python API with FastAPI (`backend/`). The data is in a SQLite file. The API is reachable under `/api/v1`, its documentation at `/api/v1/docs`.
 
-## Deployment on Vercel
+## Deployment with Docker
 
-You need accounts at GitHub, [Vercel](https://vercel.com) and [Turso](https://turso.tech) (hosted SQLite). The free plans are enough.
+The files in `deploy/` run the app on your own server, in three containers: Caddy takes the requests and gets the HTTPS certificate, `web` is the Next.js frontend and `api` the Python API. The database is a SQLite file in the Docker volume `data`.
 
-1. **Fork** this repository on GitHub.
-2. In Vercel, choose _Add New → Project_ and import your fork. The build settings stay as they are, Vercel installs the Python packages from `requirements.txt` itself.
-3. In the project, open _Storage → Create Database → Turso_, choose the region Frankfurt and connect the database to the project.
-4. **Deploy.** The API creates the tables on its first start.
-5. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
+You need an x86-64 server with Docker, ports 80 and 443 open, and a domain that points to the server. The app only works over HTTPS: without it, the browser does not keep the login.
+
+1. Copy `compose.yml` and `Caddyfile` from `deploy/` to a folder on the server, and `.env.example` as `.env`. Enter your domain in `.env`.
+2. Start the app in this folder with `docker compose up -d`. The API creates the tables on its first start.
+3. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
+
+To update to the latest version: `docker compose pull`, then `docker compose up -d`. CI publishes the images after every change to `main`, tagged `latest` and with the SHA of the commit. `docker compose down -v` deletes the volumes and with them all data.
+
+To build the images and try them on your own machine:
+
+```bash
+DOMAIN=localhost docker compose -f deploy/compose.yml -f deploy/compose.local.yml up --build
+```
+
+The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because Caddy signs it itself for `localhost`.
 
 ## Running locally
 
@@ -32,7 +42,7 @@ Requirements: Node.js ≥ 22 and Python 3.12
 ```bash
 npm install
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pip install -r requirements.txt
 npm run dev        # http://localhost:3000, the API runs on port 8000
 ```
 
@@ -40,7 +50,7 @@ The settings are in `.env.example`. Locally, the SQLite file `data/showmanager.d
 
 After changing the API, run `npm run api:types`: it updates the TypeScript types of the frontend (`src/lib/api/schema.ts`) from the API.
 
-To start over with an empty database: `.venv/bin/python -m backend.reset --yes`. With Turso credentials in `.env`, this resets the live database, so download a backup first.
+To start over with an empty database: `.venv/bin/python -m backend.reset --yes`.
 
 ## Security
 

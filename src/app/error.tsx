@@ -9,7 +9,7 @@ import { Page } from "@/components/ui/Page";
 // Shown when a page or a Server Action fails, e.g. because the database cannot be reached
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations("errors");
-  // Errors from the server carry an ID that can be found in the server logs (Vercel → Logs)
+  // Errors from the server carry an ID that can be found in the server logs (docker compose logs web)
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : null;
 
   useEffect(() => {

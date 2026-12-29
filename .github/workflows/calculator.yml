@@ -1,7 +1,7 @@
 name: Calculator
 
 # Publishes the standalone calculator (one HTML file, see vite.calculator.config.mts) for a tag like calculator-v1.0.0:
-# attaches it to a GitHub release and puts it on GitHub Pages. The app on Vercel is not affected.
+# attaches it to a GitHub release and puts it on GitHub Pages. The app itself is not affected.
 
 on:
   push:

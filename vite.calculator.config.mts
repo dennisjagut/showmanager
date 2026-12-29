@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
 // Builds the calculator as one HTML file that saves in the browser (npm run calculator:build → dist/kalkulator.html).
-// Independent of the Next.js app on Vercel; it reuses the calculator's components from src/features/calculator.
+// Independent of the Next.js app; it reuses the calculator's components from src/features/calculator.
 export default defineConfig({
   root: fileURLToPath(new URL("./src/standalone/calculator", import.meta.url)),
   plugins: [react(), tailwindcss(), viteSingleFile()],
