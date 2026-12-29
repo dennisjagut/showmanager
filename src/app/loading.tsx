@@ -1,5 +1,10 @@
+import { Page } from "@/components/ui/Page";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 
 export default function Loading() {
-  return <PageSkeleton rows={8} height="h-20" />;
+  return (
+    <Page width="medium">
+      <PageSkeleton rows={6} height="h-14" />
+    </Page>
+  );
 }

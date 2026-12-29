@@ -1,21 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Notice } from "@/components/ui/Notice";
 import { sendTestPush } from "@/features/push/actions";
-import { disablePush, enablePush, pushSupport } from "@/features/push/browser";
+import { disablePush, enablePush } from "@/features/push/browser";
+import { isPushOff, usePushSupport } from "./use-push-support";
 
 type Result = "testSent" | "errors.enable" | "errors.disable" | "errors.test";
-
-const noUpdates = () => () => {};
 
 // Switches push notifications on and off for this device
 export function PushSettings({ userId, publicKey, active }: { userId: number; publicKey: string; active: boolean }) {
   const t = useTranslations("push");
-  // Only the browser knows it, so it is still null in the HTML from the server. Read again with every render, e.g.
-  // after the user was asked for permission.
-  const support = useSyncExternalStore(noUpdates, pushSupport, () => null);
+  const support = usePushSupport();
   const [result, setResult] = useState<Result | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -50,14 +47,18 @@ export function PushSettings({ userId, publicKey, active }: { userId: number; pu
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-zinc-500">{t("intro")}</p>
+      {isPushOff(active, support) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-medium text-amber-700 dark:text-amber-400">{t("off")}</p>
+          {(support === "default" || support === "granted") && (
+            <button type="button" onClick={enable} disabled={pending} className="btn-primary pointer-coarse:min-h-11">
+              {t("enable")}
+            </button>
+          )}
+        </div>
+      )}
       {(support === "install" || support === "unsupported" || support === "denied") && (
         <Notice tone={support === "install" ? "info" : "warning"}>{t(support)}</Notice>
-      )}
-      {(support === "default" || (support === "granted" && !active)) && (
-        <button type="button" onClick={enable} disabled={pending} className="btn-primary pointer-coarse:min-h-11">
-          {t("enable")}
-        </button>
       )}
       {support === "granted" && active && (
         <div className="flex flex-wrap items-center gap-2">

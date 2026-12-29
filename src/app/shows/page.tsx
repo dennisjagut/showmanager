@@ -6,8 +6,8 @@ import { FilterChip } from "@/components/ui/Chip";
 import { LoadingLink } from "@/components/ui/LoadingLink";
 import { Page, PageHeader } from "@/components/ui/Page";
 import { Segmented, segmentClass } from "@/components/ui/Segmented";
-import { Countdown } from "@/features/shows/components/Countdown";
 import { DateBlock } from "@/features/shows/components/DateBlock";
+import { NextShow } from "@/features/shows/components/NextShow";
 import { listShows } from "@/features/shows/api";
 import { SHOW_STATUS_TONE } from "@/features/shows/status";
 import { linkWith, param, type SearchParams } from "@/lib/search-params";
@@ -44,24 +44,7 @@ export default async function ShowOverview({ searchParams }: { searchParams: Pro
         }
       />
 
-      {next && (
-        <Link
-          href={`/shows/${next.show.id}`}
-          className="flex items-center gap-4 rounded-xl bg-gradient-to-br from-brand-600 to-fuchsia-600 p-4 text-white shadow-sm transition hover:opacity-95"
-        >
-          <Countdown date={next.show.date} />
-          <div className="min-w-0">
-            <div className="truncate text-lg font-semibold">{next.show.title}</div>
-            <div className="truncate text-sm opacity-90">
-              {[next.venue?.name, next.venue?.location].filter(Boolean).join(" · ")}
-            </div>
-            <div className="mt-1 text-sm opacity-90">
-              {next.showtime ? `${t("showtime", { time: next.showtime })} · ` : ""}
-              {t("toShow")}
-            </div>
-          </div>
-        </Link>
-      )}
+      {next && <NextShow row={next} />}
 
       <div className="flex flex-wrap items-center gap-3">
         <Segmented>

@@ -9,6 +9,8 @@ import type { Created, ScheduleTemplate, ShowContacts, TemplatesSave } from "@/l
 // The Server Actions only pass the forms on to the API, which validates and saves.
 
 function refresh(showId: string) {
+  // The dashboard shows the next one
+  revalidatePath("/");
   revalidatePath("/shows");
   revalidatePath(`/shows/${showId}`);
   revalidatePath(`/shows/${showId}/daysheet`);
@@ -29,6 +31,7 @@ export async function saveShow(formData: FormData) {
 
 export async function deleteShow(formData: FormData) {
   await api.delete(`/shows/${idOf(formData.get("id"))}`);
+  revalidatePath("/");
   revalidatePath("/shows");
   redirect("/shows");
 }

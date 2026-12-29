@@ -72,7 +72,7 @@ export default async function FestivalPage({ params, searchParams }: Props) {
   return (
     <Page>
       <PageHeader
-        back={{ href: `/?season=${season}`, label: tc("backToOverview") }}
+        back={{ href: `/applications?season=${season}`, label: tc("backToOverview") }}
         title={
           <>
             {f.name}

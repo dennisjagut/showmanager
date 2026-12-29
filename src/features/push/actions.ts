@@ -8,6 +8,7 @@ import type { PushSubscriptionSave, PushTestResult } from "@/lib/api/types";
 const SUBSCRIPTION = "/push/subscription";
 
 function refresh() {
+  revalidatePath("/");
   revalidatePath("/account");
   revalidatePath("/todos");
 }

@@ -20,6 +20,7 @@ export type ScheduleTemplate = Schemas["ScheduleTemplate"];
 export type TemplatesSave = Schemas["TemplatesSaveIn"];
 export type ShowDetails = Schemas["ShowDetails"];
 export type ShowList = Schemas["ShowList"];
+export type ShowRow = Schemas["ShowRow"];
 export type ShowPacking = Schemas["ShowPacking"];
 export type ShowContact = Schemas["ShowContact"];
 export type ShowContacts = Schemas["ShowContactsIn"];

@@ -75,13 +75,22 @@
     "collapse": "Einklappen"
   },
   "modules": {
-    "applications": "Bewerbungen",
+    "dashboard": "Dashboard",
+    "todos": "Tasks",
     "shows": "Shows",
-    "todos": "ToDos",
-    "contacts": "Kontakte",
+    "applications": "Bewerbungen",
     "calculator": "Kalkulator",
-    "data": "Export",
-    "masterdata": "Basisdaten"
+    "contacts": "Kontakte",
+    "masterdata": "Basisdaten",
+    "data": "Export"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "nextShow": "Nächstes Konzert",
+    "allShows": "Alle Shows →",
+    "noShow": "Kein Konzert geplant.",
+    "myTodos": "Meine ToDos",
+    "allTodos": "Alle ToDos →"
   },
   "applicationStatus": {
     "open": "Offen",
@@ -875,7 +884,7 @@
   },
   "push": {
     "title": "Benachrichtigungen",
-    "intro": "Neue ToDos für dich und fällige ToDos als Nachricht auf diesem Gerät. Jedes Gerät wird einzeln eingeschaltet.",
+    "off": "Benachrichtigungen sind auf diesem Gerät ausgeschaltet.",
     "enable": "Einschalten",
     "disable": "Ausschalten",
     "active": "Auf diesem Gerät eingeschaltet ✓",

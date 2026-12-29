@@ -10,7 +10,7 @@ export default async function NewFestival() {
   const [{ rows }, t] = await Promise.all([getContacts(), getTranslations()]);
   return (
     <Page width="narrow">
-      <PageHeader back={{ href: "/", label: t("common.backToOverview") }} title={t("festival.newTitle")} />
+      <PageHeader back={{ href: "/applications", label: t("common.backToOverview") }} title={t("festival.newTitle")} />
       <Card>
         <FestivalForm allContacts={rows} />
       </Card>

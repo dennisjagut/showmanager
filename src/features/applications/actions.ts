@@ -9,7 +9,7 @@ import type { Created, FestivalDetails, FestivalSave } from "@/lib/api/types";
 // The Server Actions only pass the forms on to the API, which validates and saves.
 
 function refresh(festivalId: string) {
-  revalidatePath("/");
+  revalidatePath("/applications");
   revalidatePath(`/festivals/${festivalId}`);
 }
 
@@ -50,6 +50,6 @@ export async function saveFestival(festivalId: number, body: FestivalSave): Prom
 
 export async function deleteFestival(formData: FormData) {
   await api.delete(`/festivals/${idOf(formData.get("id"))}`);
-  revalidatePath("/");
-  redirect("/");
+  revalidatePath("/applications");
+  redirect("/applications");
 }
