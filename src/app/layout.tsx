@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Analytics } from "@vercel/analytics/next";
 import { AppLogo } from "@/features/navigation/components/AppLogo";
 import { MobileMenu, Sidebar } from "@/features/navigation/components/MainNavigation";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -71,7 +70,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <main className="mx-auto w-full max-w-7xl min-w-0 px-4 py-6 print:max-w-none print:p-0">{children}</main>
           </div>
         </NextIntlClientProvider>
-        <Analytics />
       </body>
     </html>
   );

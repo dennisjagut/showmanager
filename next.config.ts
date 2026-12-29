@@ -2,19 +2,17 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  // Self-contained server in .next/standalone, which the Docker image runs (deploy/web.Dockerfile)
+  output: "standalone",
   experimental: {
     // Keep visited pages in the browser for 30 s, so switching back and forth between tabs needs no server request.
     // Our own changes (Server Actions) clear the cache immediately, changes by others show up after 30 s at the latest.
     staleTimes: { dynamic: 30 },
   },
-  // The Python API (backend/): locally its own server (npm run dev), on Vercel the function in api/index.py
+  // The Python API (backend/) runs as its own server on port 8000 (npm run dev).
+  // With Docker, Caddy already sends these paths to the API container (deploy/Caddyfile).
   async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000/api/v1/:path*" : "/api/",
-      },
-    ];
+    return [{ source: "/api/v1/:path*", destination: "http://127.0.0.1:8000/api/v1/:path*" }];
   },
   // Old German paths, e.g. from bookmarks
   async redirects() {

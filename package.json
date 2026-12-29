@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "concurrently -n web,api -c magenta,cyan \"next dev\" \"npm run api:dev\"",
-    "api:dev": ".venv/bin/python -m uvicorn api.index:app --reload --port 8000",
+    "api:dev": ".venv/bin/python -m uvicorn backend.main:app --reload --port 8000",
     "api:types": ".venv/bin/python -m backend.openapi .next/openapi.json && openapi-typescript .next/openapi.json -o src/lib/api/schema.ts",
     "build": "next build",
     "calculator:dev": "vite --config vite.calculator.config.mts",
@@ -17,7 +17,6 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "next": "^16.4.6",
     "next-intl": "^4.16.1",

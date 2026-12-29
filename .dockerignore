@@ -1,0 +1,15 @@
+# Only what the images need, so .env files and the local database can never end up in them.
+# New top-level folders or config files (e.g. public/) have to be added here and in the Dockerfile.
+*
+!backend
+!messages
+!src
+!next.config.ts
+!package.json
+!package-lock.json
+!postcss.config.mjs
+!requirements.txt
+!tsconfig.json
+**/__pycache__
+**/.DS_Store
+**/.env*

@@ -1,4 +1,4 @@
-"""Settings from environment variables. Locally they come from .env, on Vercel from the project settings."""
+"""Settings from environment variables. Locally they can also come from .env, on a server from the Docker image."""
 
 import os
 from pathlib import Path
@@ -21,18 +21,8 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
-# Set by Vercel in every deployment
-ON_VERCEL = bool(os.environ.get("VERCEL"))
+# The SQLite file, relative paths start at the root of the repository
+DATABASE_PATH = ROOT / (os.environ.get("DATABASE_PATH") or "data/showmanager.db")
 
-# TURSO_* is set automatically by the Turso integration in the Vercel Marketplace
-DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("TURSO_DATABASE_URL") or ""
-DATABASE_AUTH_TOKEN = os.environ.get("DATABASE_AUTH_TOKEN") or os.environ.get("TURSO_AUTH_TOKEN") or None
-
-if not DATABASE_URL:
-    # The file system on Vercel is ephemeral, a local SQLite file would lose data
-    if ON_VERCEL:
-        raise RuntimeError("No database configured: on Vercel, DATABASE_URL or TURSO_DATABASE_URL must point to Turso.")
-    DATABASE_URL = "file:data/showmanager.db"
-
-# Shows take place in Germany. Vercel runs in UTC, so "today" is computed in this time zone.
+# Shows take place in Germany. Servers usually run in UTC, so "today" is computed in this time zone.
 TIME_ZONE = "Europe/Berlin"
