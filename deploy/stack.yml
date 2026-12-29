@@ -22,6 +22,9 @@ services:
 
   api:
     image: ghcr.io/dennisjagut/showmanager-api:${IMAGE_TAG:-latest}
+    environment:
+      # Whom the push services of the browsers can turn to, see .env.example
+      PUSH_CONTACT: https://${DOMAIN}
     networks:
       default:
         # Other apps on traefik-public may also have a service called api, so web uses this name

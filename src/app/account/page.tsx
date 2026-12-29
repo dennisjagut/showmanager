@@ -9,6 +9,8 @@ import { Page, PageHeader } from "@/components/ui/Page";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { changePassword, createUser, deleteUser, resetPassword, setAdmin, unlockUser } from "@/features/auth/actions";
 import { getAuthStatus, getUsers } from "@/features/auth/api";
+import { getPushStatus } from "@/features/push/api";
+import { PushSettings } from "@/features/push/components/PushSettings";
 import type { CurrentUser, User } from "@/lib/api/types";
 import { type SearchParams, param } from "@/lib/search-params";
 
@@ -31,7 +33,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   // Without accounts the login page offers to create the first one
   if (!status.user) redirect("/login");
   const me = status.user;
-  const users = me.isAdmin ? await getUsers() : [];
+  const [users, push, tp] = await Promise.all([me.isAdmin ? getUsers() : [], getPushStatus(), getTranslations("push")]);
 
   const ok = OK.find((o) => o === param(sp, "ok"));
   const error = ERRORS.find((e) => e === param(sp, "error"));
@@ -46,6 +48,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           {ta(`errors.${error}`, { minutes: param(sp, "minutes") || String(LOCK_MINUTES) })}
         </Notice>
       )}
+
+      <Card id="push" title={tp("title")}>
+        <PushSettings userId={me.id} publicKey={push.publicKey} active={push.active} />
+      </Card>
 
       <Card title={t("changePassword")}>
         <form action={changePassword} className="space-y-3">

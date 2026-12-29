@@ -37,6 +37,16 @@ export function formatDate(iso: string | null | undefined, locale: string): stri
   return format(iso, locale, { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
+// Day of a point in time from the database (UTC, "2026-10-12 18:30:00") in the band's time zone, e.g. 12.10.2026
+export function formatTimestampDate(timestamp: string, locale: string): string {
+  return new Date(`${timestamp.replace(" ", "T")}Z`).toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: TIME_ZONE,
+  });
+}
+
 // Day and month without the year, from an ISO date or MM-DD: "30.09." (short) or "30. September" (long)
 export function formatDayMonth(value: string, locale: string, style: "short" | "long" = "short"): string {
   // 2000 is a leap year, so 02-29 works as well

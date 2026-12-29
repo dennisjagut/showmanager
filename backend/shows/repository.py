@@ -74,8 +74,9 @@ def drop_stale_marks(w: db.Writer, show_id: int) -> None:
 
 
 def delete(show_id: int) -> None:
-    """Deletes the show with its schedule, guest list, packing marks and links to contacts; the contacts stay"""
+    """Deletes the show with its schedule, guest list, packing marks and links to contacts; the contacts and to-dos stay"""
     with db.write() as w:
+        w.execute("update todos set show_id = null where show_id = ?", (show_id,))
         w.execute("delete from show_packing_marks where show_id = ?", (show_id,))
         w.execute("delete from show_schedule where show_id = ?", (show_id,))
         w.execute("delete from show_guests where show_id = ?", (show_id,))

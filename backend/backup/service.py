@@ -33,4 +33,5 @@ def backup() -> dict[str, object]:
             "packingListItems": table("packing_list_items"),
         },
         "calculator": {"items": table("calculator_items"), "inquiry": table("calculator_inquiry")},
+        "todos": {"todos": table("todos")},
     }

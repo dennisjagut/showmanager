@@ -45,6 +45,17 @@ export type CalculatorItem = Schemas["CalculatorItem"];
 export type CalculatorInquiry = Schemas["CalculatorInquiry"];
 export type CalculatorData = Schemas["CalculatorData"];
 
+export type Todo = Schemas["Todo"];
+export type TodoDetails = Schemas["TodoDetails"];
+export type TodoList = Schemas["TodoList"];
+export type TodoOptions = Schemas["TodoOptions"];
+export type TodoSave = Schemas["TodoIn"];
+export type TodoSubject = Schemas["Subject"];
+
+export type PushStatus = Schemas["PushStatus"];
+export type PushSubscriptionSave = Schemas["SubscriptionIn"];
+export type PushTestResult = Schemas["PushTestResult"];
+
 export type AuthStatus = Schemas["AuthStatus"];
 export type CurrentUser = Schemas["CurrentUser"];
 export type LoginOut = Schemas["LoginOut"];

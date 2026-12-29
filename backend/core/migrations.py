@@ -386,4 +386,48 @@ UPDATE `festivals` SET
             """DROP TABLE `_state_names`;""",
         ],
     ),
+    (
+        "0011_todos",
+        [
+            """-- To-dos of the band. `reminded_for` is the due date whose reminder was sent, so a new date is reminded again.
+CREATE TABLE `todos` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`title` text NOT NULL,
+	`notes` text,
+	`due_date` text,
+	`assignee_id` integer,
+	`show_id` integer,
+	`festival_id` integer,
+	`done_at` text,
+	`reminded_for` text,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	`updated_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`assignee_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`show_id`) REFERENCES `shows`(`id`) ON UPDATE no action ON DELETE set null,
+	FOREIGN KEY (`festival_id`) REFERENCES `festivals`(`id`) ON UPDATE no action ON DELETE set null
+);""",
+        ],
+    ),
+    (
+        "0012_push",
+        [
+            """-- Devices with push notifications switched on. One belongs to the login on that device: when the session is
+-- gone (logout, expired, new password), nothing is sent there anymore.
+CREATE TABLE `push_subscriptions` (
+	`token_hash` text PRIMARY KEY NOT NULL,
+	`endpoint` text NOT NULL,
+	`p256dh` text NOT NULL,
+	`auth` text NOT NULL,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`token_hash`) REFERENCES `sessions`(`token_hash`) ON UPDATE no action ON DELETE cascade
+);""",
+            """CREATE UNIQUE INDEX `push_subscriptions_endpoint` ON `push_subscriptions` (`endpoint`);""",
+            """-- The key pair (VAPID) with which the app identifies itself to the push services, a single row created on first
+-- use. The devices are bound to it: with another key all of them would have to switch notifications on again.
+CREATE TABLE `push_key` (
+	`id` integer PRIMARY KEY NOT NULL CHECK (`id` = 1),
+	`private_key` text NOT NULL
+);""",
+        ],
+    ),
 ]

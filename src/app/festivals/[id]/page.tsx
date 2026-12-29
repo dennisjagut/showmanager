@@ -14,6 +14,8 @@ import { Deadline } from "@/features/applications/components/Deadline";
 import { FestivalEditor } from "@/features/applications/components/FestivalEditor";
 import { getFestival } from "@/features/applications/api";
 import { APPLICATION_STATUS_TONE } from "@/features/applications/status";
+import { getTodosOf } from "@/features/todos/api";
+import { LinkedTodos } from "@/features/todos/components/LinkedTodos";
 import type { ApplicationWithDeadline } from "@/lib/api/types";
 import { formatDate, formatDayMonth, monthName } from "@/lib/dates";
 import { type SearchParams, param } from "@/lib/search-params";
@@ -56,6 +58,7 @@ export default async function FestivalPage({ params, searchParams }: Props) {
     );
   }
 
+  const todos = await getTodosOf("festival", id);
   const facts: Fact[] = [
     {
       label: tf("deadline"),
@@ -110,6 +113,7 @@ export default async function FestivalPage({ params, searchParams }: Props) {
               <p className="text-sm text-zinc-500">{t("noMasterData")}</p>
             )}
           </Card>
+          <LinkedTodos subject={{ kind: "festival", id: f.id }} rows={todos} />
           <ActionButton
             action={deleteFestival}
             values={{ id: f.id }}

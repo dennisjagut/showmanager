@@ -657,6 +657,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/todos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Todo List
+         * @description The open to-dos, with view=done the done ones and with view=all both
+         */
+        get: operations["todo_list_api_v1_todos_get"];
+        put?: never;
+        /**
+         * Create Todo
+         * @description Notifies the band member it is given to
+         */
+        post: operations["create_todo_api_v1_todos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Todo Options
+         * @description Band members, shows and festivals to choose from in the form
+         */
+        get: operations["todo_options_api_v1_todos_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/{todo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Todo Details */
+        get: operations["todo_details_api_v1_todos__todo_id__get"];
+        /**
+         * Save Todo
+         * @description Notifies the band member it is given to, if that changed
+         */
+        put: operations["save_todo_api_v1_todos__todo_id__put"];
+        post?: never;
+        /** Delete Todo */
+        delete: operations["delete_todo_api_v1_todos__todo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/todos/{todo_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Done */
+        put: operations["set_done_api_v1_todos__todo_id__done_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_v1_push_subscription_get"];
+        /** Subscribe */
+        put: operations["subscribe_api_v1_push_subscription_put"];
+        post?: never;
+        /** Unsubscribe */
+        delete: operations["unsubscribe_api_v1_push_subscription_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push/subscription/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Test */
+        post: operations["send_test_api_v1_push_subscription_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/backup": {
         parameters: {
             query?: never;
@@ -826,6 +945,16 @@ export interface components {
             /** Updatedat */
             updatedAt: string;
             deadline: components["schemas"]["Deadline"] | null;
+        };
+        /**
+         * Assignee
+         * @description A band member to-dos can be given to
+         */
+        Assignee: {
+            /** Id */
+            id: number;
+            /** Username */
+            username: string;
         };
         /** AuthStatus */
         AuthStatus: {
@@ -1122,6 +1251,11 @@ export interface components {
              * @enum {string}
              */
             state: "passed" | "soon" | "later";
+        };
+        /** DoneIn */
+        DoneIn: {
+            /** Done */
+            done: boolean;
         };
         /** Festival */
         Festival: {
@@ -1461,6 +1595,18 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** PushStatus */
+        PushStatus: {
+            /** Publickey */
+            publicKey: string;
+            /** Active */
+            active: boolean;
+        };
+        /** PushTestResult */
+        PushTestResult: {
+            /** Sent */
+            sent: boolean;
+        };
         /** ScheduleItem */
         ScheduleItem: {
             /** Id */
@@ -1643,6 +1789,39 @@ export interface components {
              */
             status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
         };
+        /**
+         * Subject
+         * @description The show or festival a to-do is about
+         */
+        Subject: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "show" | "festival";
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Date */
+            date: string | null;
+        };
+        /**
+         * SubscriptionIn
+         * @description A PushSubscription of the browser, as its toJSON() returns it
+         */
+        SubscriptionIn: {
+            /** Endpoint */
+            endpoint: string;
+            keys: components["schemas"]["SubscriptionKeys"];
+        };
+        /** SubscriptionKeys */
+        SubscriptionKeys: {
+            /** P256Dh */
+            p256Dh: string;
+            /** Auth */
+            auth: string;
+        };
         /** TemplateIn */
         TemplateIn: {
             /** Id */
@@ -1665,6 +1844,73 @@ export interface components {
              * @default []
              */
             templates: components["schemas"]["TemplateIn"][];
+        };
+        /** Todo */
+        Todo: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Notes */
+            notes: string | null;
+            /** Duedate */
+            dueDate: string | null;
+            /** Assigneeid */
+            assigneeId: number | null;
+            /** Showid */
+            showId: number | null;
+            /** Festivalid */
+            festivalId: number | null;
+            /** Doneat */
+            doneAt: string | null;
+            /** Createdat */
+            createdAt: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** TodoDetails */
+        TodoDetails: {
+            todo: components["schemas"]["Todo"];
+            assignee: components["schemas"]["Assignee"] | null;
+            subject: components["schemas"]["Subject"] | null;
+            /** Due */
+            due: ("overdue" | "today" | "soon" | "later") | null;
+        };
+        /** TodoIn */
+        TodoIn: {
+            /** Title */
+            title: string;
+            /** Notes */
+            notes?: string | null;
+            /** Duedate */
+            dueDate?: string | null;
+            /** Assigneeid */
+            assigneeId?: number | null;
+            /** Showid */
+            showId?: number | null;
+            /** Festivalid */
+            festivalId?: number | null;
+        };
+        /** TodoList */
+        TodoList: {
+            /** Open */
+            open: number;
+            /** Done */
+            done: number;
+            /** Mine */
+            mine: number;
+            /** Rows */
+            rows: components["schemas"]["TodoDetails"][];
+        };
+        /**
+         * TodoOptions
+         * @description What can be chosen in the form
+         */
+        TodoOptions: {
+            /** Assignees */
+            assignees: components["schemas"]["Assignee"][];
+            /** Subjects */
+            subjects: components["schemas"]["Subject"][];
         };
         /** UserIn */
         UserIn: {
@@ -3186,6 +3432,318 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    todo_list_api_v1_todos_get: {
+        parameters: {
+            query?: {
+                view?: string;
+                mine?: boolean;
+                show_id?: number | null;
+                festival_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_todo_api_v1_todos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TodoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    todo_options_api_v1_todos_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoOptions"];
+                };
+            };
+        };
+    };
+    todo_details_api_v1_todos__todo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_todo_api_v1_todos__todo_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TodoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_todo_api_v1_todos__todo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_done_api_v1_todos__todo_id__done_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_api_v1_push_subscription_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    subscribe_api_v1_push_subscription_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_api_v1_push_subscription_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    send_test_api_v1_push_subscription_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushTestResult"];
                 };
             };
         };

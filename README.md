@@ -6,6 +6,7 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 - **Applications:** festivals with deadline and contacts from the contact list, status per season, search and filters, deadlines that are close are highlighted.
 - **Shows:** gigs with fee, travel and hotel; venue, promoters and people to talk to are picked from the contacts. Also a running order from editable templates, a guest list with quota and a daysheet as PDF.
+- **To-dos:** tasks with due date and assignee, optionally for a show or festival. Push notifications on the phone tell when you get a new one and, at 9 a.m., what is due that day.
 - **Contacts:** people and organizations (promoters, venues, booking agencies, festivals, labels …) with one or more roles each. People are linked to the organizations they work for, with their position there. Search and filters by kind and role. Each contact shows the shows it is linked to.
 - **Master data:** data the shows build on, in tabs. So far packing lists (e.g. minimal and full setup), which a show picks and checks off item by item.
 - **Calculator:** fixed costs of a gig from vehicles, accommodation, crew and other items plus a buffer. Saved automatically for the whole band.
@@ -29,6 +30,8 @@ The app runs in two containers: `web` is the Next.js frontend and `api` the Pyth
    ```
 
 3. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
+
+4. For notifications, every band member opens _👤 their name_ on their phone and switches them on there. On the iPhone (iOS 16.4 or later), the app has to be added to the home screen first and opened from there.
 
 The same command updates the app to the latest images. With `IMAGE_TAG=<SHA>` in front, it goes to a specific version.
 
@@ -60,6 +63,12 @@ To try a branch before it goes to `main`, run a second copy of the app on the sa
 4. Open it right away and create the first account.
 
 For a newer state of the branch, repeat steps 2 and 3. `docker stack rm showmanager-test` stops the test environment, `docker volume rm showmanager-test_data` then deletes its data.
+
+### Push notifications
+
+There is nothing to set up. The API creates its key pair on the first use and keeps it in the database, checks every minute what is due and sends the notifications through the push service of each browser (Google, Apple, Mozilla or Microsoft), so the server needs outgoing internet access. The content is encrypted for the device. `PUSH_CONTACT` tells these services whom to turn to, `deploy/stack.yml` sets it to the domain of the app.
+
+Notifications belong to the login on a device: after a logout, nothing arrives there anymore. When the same account logs in again, they are back.
 
 ## Running locally
 
