@@ -15,6 +15,8 @@ const TODOS = "/todos";
 const PROJECTS = `${TODOS}/projects`;
 
 function refresh() {
+  // The dashboard shows them as well
+  revalidatePath("/");
   revalidatePath(TODOS);
   revalidatePath(`${TODOS}/[id]`, "page");
 }

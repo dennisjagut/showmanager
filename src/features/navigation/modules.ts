@@ -1,16 +1,17 @@
 // The areas of the app. A new module is a new entry here, the sidebar and the mobile menu only read this list.
 // The label is in the messages under "modules.<id>".
 export const MODULES = [
+  { id: "dashboard", href: "/", icon: "🏠", isActive: (p: string) => p === "/" },
+  { id: "todos", href: "/todos", icon: "✅", isActive: (p: string) => p.startsWith("/todos") },
+  { id: "shows", href: "/shows", icon: "🎤", isActive: (p: string) => p.startsWith("/shows") },
   {
     id: "applications",
-    href: "/",
+    href: "/applications",
     icon: "📨",
-    isActive: (p: string) => p === "/" || p.startsWith("/festivals"),
+    isActive: (p: string) => p.startsWith("/applications") || p.startsWith("/festivals"),
   },
-  { id: "shows", href: "/shows", icon: "🎤", isActive: (p: string) => p.startsWith("/shows") },
-  { id: "todos", href: "/todos", icon: "✅", isActive: (p: string) => p.startsWith("/todos") },
-  { id: "contacts", href: "/contacts", icon: "📇", isActive: (p: string) => p.startsWith("/contacts") },
   { id: "calculator", href: "/calculator", icon: "🧮", isActive: (p: string) => p.startsWith("/calculator") },
+  { id: "contacts", href: "/contacts", icon: "📇", isActive: (p: string) => p.startsWith("/contacts") },
   { id: "masterdata", href: "/masterdata", icon: "🗂️", isActive: (p: string) => p.startsWith("/masterdata") },
   { id: "data", href: "/data", icon: "💾", isActive: (p: string) => p.startsWith("/data") },
 ] as const;
