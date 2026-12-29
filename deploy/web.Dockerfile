@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY next.config.ts postcss.config.mjs tsconfig.json ./
 COPY messages ./messages
+COPY public ./public
 COPY src ./src
 RUN npm run build
 
@@ -15,6 +16,7 @@ WORKDIR /app
 ENV HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 # The manifest needs neither a login nor the API

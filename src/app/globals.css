@@ -47,6 +47,16 @@ body {
   }
 }
 
+/* iOS Safari gives date and time fields a width of their own, so they stick out of the form. Only iOS knows this
+   property, everywhere else the fields stay as they are. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"] {
+    appearance: none;
+    min-width: 0;
+  }
+}
+
 @utility input {
   @apply w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700 dark:bg-zinc-900;
 }

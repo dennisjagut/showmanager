@@ -8,6 +8,7 @@ export const MODULES = [
     isActive: (p: string) => p === "/" || p.startsWith("/festivals"),
   },
   { id: "shows", href: "/shows", icon: "🎤", isActive: (p: string) => p.startsWith("/shows") },
+  { id: "todos", href: "/todos", icon: "✅", isActive: (p: string) => p.startsWith("/todos") },
   { id: "contacts", href: "/contacts", icon: "📇", isActive: (p: string) => p.startsWith("/contacts") },
   { id: "calculator", href: "/calculator", icon: "🧮", isActive: (p: string) => p.startsWith("/calculator") },
   { id: "masterdata", href: "/masterdata", icon: "🗂️", isActive: (p: string) => p.startsWith("/masterdata") },

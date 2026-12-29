@@ -1,8 +1,9 @@
 # Only what the images need, so .env files and the local database can never end up in them.
-# New top-level folders or config files (e.g. public/) have to be added here and in the Dockerfile.
+# New top-level folders or config files have to be added here and in the Dockerfile.
 *
 !backend
 !messages
+!public
 !src
 !next.config.ts
 !package.json

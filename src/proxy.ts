@@ -13,7 +13,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Manifest and app icons without login, otherwise the phone gets the login page instead of icon and manifest.
+  // Manifest, app icons and service worker without login, otherwise the phone gets the login page instead of them.
   // The API (/api/v1) checks the login itself.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon/|apple-icon|api/).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icon/|apple-icon|api/).*)"],
 };

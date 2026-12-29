@@ -6,6 +6,7 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 - **Applications:** festivals with deadline, contacts and status per season. Close deadlines are highlighted
 - **Shows:** fee, travel, hotel and contacts, a running order from templates, a guest list with quota and a daysheet as PDF
+- **To-dos:** tasks with due date and assignee, grouped in projects. Push notifications tell you about new ones and, at 9 a.m., what is due that day
 - **Contacts:** people and organizations with their roles, linked to each other and to the shows
 - **Master data:** packing lists, which a show picks and checks off item by item
 - **Calculator:** fixed costs of a gig plus a buffer, saved for the whole band. Also available as a [single file](#calculator-as-a-single-file)
@@ -64,6 +65,7 @@ What the server needs:
 
 4. Open the app right away and create the first account: whoever does this first becomes admin.
 5. Create the accounts for the others under _👤 your name_ (top right).
+6. For notifications, everyone switches them on under _👤 their name_ on their phone. On the iPhone (iOS 16.4 or later), add the app to the home screen first and open it from there.
 
 ### Updates
 
@@ -100,6 +102,13 @@ To remove it, delete `test.env` and run `docker stack rm showmanager-test`. `doc
 
 - **Although `docker service ls` shows `1/1`:** restart Docker with `sudo systemctl restart docker`. Everything on the server is offline for about a minute
 - **After Traefik failed to start**, e.g. because its port was taken: restart Docker as well before the next update. Docker 29 then miscounts the containers in the networks of Traefik and may cut off the app
+
+### Push notifications
+
+- **Setup:** none. The API creates its keys on the first use and keeps them in the database
+- **Internet access:** the server has to reach the push services of the browsers (Google, Apple, Mozilla, Microsoft). The content is encrypted for the device
+- **Contact for these services:** `PUSH_CONTACT`, which `deploy/stack.yml` sets to the domain of the app
+- **After a logout**, nothing arrives on that device until the same account logs in again
 
 ## Security
 
