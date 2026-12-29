@@ -11,6 +11,8 @@ const PATHS = {
   pencil: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
   play: "M7 5l12 7-12 7z",
   pause: "M9 5v14M15 5v14",
+  rewind: "M11 6l-6 6 6 6M19 6l-6 6 6 6",
+  forward: "M5 6l6 6-6 6M13 6l6 6-6 6",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14",
   note: "M6 3h8l4 4v14H6zM14 3v4h4",
 };

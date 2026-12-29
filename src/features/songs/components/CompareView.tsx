@@ -10,6 +10,7 @@ import { formatTime } from "@/features/songs/time";
 import type { RevisionDetails } from "@/lib/api/types";
 import { Comments } from "./Comments";
 import { PlayButton } from "./PlayButton";
+import { SkipButtons } from "./SkipButtons";
 import { Timeline } from "./Timeline";
 import { useAbPlayer, type Side } from "./use-ab-player";
 import { useSelectedComments } from "./use-selected-comments";
@@ -105,6 +106,7 @@ export function CompareView({
               ))}
             </Segmented>
           </div>
+          <SkipButtons onSkip={(s) => player.seek(heard, position + s)} />
           <span className="text-sm text-zinc-500 tabular-nums">
             <span className="font-medium text-zinc-900 dark:text-zinc-100">{formatTime(position)}</span> /{" "}
             {formatTime(sides[heard].revision.duration)}

@@ -30,6 +30,11 @@ function isOnCourse(audio: HTMLMediaElement, { position, arrivedAt }: Target) {
   return ahead >= -TOLERANCE && ahead <= played + TOLERANCE;
 }
 
+// Play starts again from the beginning there. `ended` of the audio is not enough, going back from the end can get lost too
+export function isAtEnd(position: number, duration: number) {
+  return position >= duration - 0.5;
+}
+
 export function jump(audio: HTMLMediaElement, position: number) {
   remember(audio, position);
   audio.currentTime = position;

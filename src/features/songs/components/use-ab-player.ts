@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { arrive, hold, jump } from "@/features/songs/jump";
+import { arrive, hold, isAtEnd, jump } from "@/features/songs/jump";
 import type { RevisionDetails } from "@/lib/api/types";
 import { useAudioFile } from "./use-audio-file";
 
@@ -45,8 +45,9 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
   function toggle() {
     const el = audio(heard);
     if (!el) return;
-    if (el.paused) start(heard, el.ended ? 0 : clamp(heard, positionOf(heard)));
-    else el.pause();
+    if (!el.paused) return el.pause();
+    const position = clamp(heard, positionOf(heard));
+    start(heard, isAtEnd(position, durationOf(heard)) ? 0 : position);
   }
 
   function seek(side: Side, position: number) {
