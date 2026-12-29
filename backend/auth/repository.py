@@ -70,7 +70,9 @@ def update_admin(user_id: int, is_admin: bool) -> None:
 
 def delete_user(user_id: int) -> None:
     with db.write() as w:
-        # Foreign keys are not enforced by SQLite unless switched on, so the sessions go explicitly
+        # Foreign keys are not enforced by SQLite unless switched on, so the sessions go explicitly.
+        # The to-dos of the account stay, without an assignee.
+        w.execute("update todos set assignee_id = null where assignee_id = ?", (user_id,))
         w.execute("delete from sessions where user_id = ?", (user_id,))
         w.execute("delete from users where id = ?", (user_id,))
 

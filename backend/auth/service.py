@@ -98,7 +98,8 @@ def _dummy_hash() -> str:
     return hash_password(secrets.token_hex(16))
 
 
-def _token_hash(token: str) -> str:
+def token_hash(token: str) -> str:
+    """What the database knows a session by"""
     return hashlib.sha256(token.encode()).hexdigest()
 
 
@@ -117,7 +118,7 @@ def locked_minutes(user: User) -> int | None:
 
 def _create_session(user_id: int) -> str:
     token = secrets.token_urlsafe(32)
-    repository.insert_session(_token_hash(token), user_id, _utc(timedelta(days=SESSION_DAYS)))
+    repository.insert_session(token_hash(token), user_id, _utc(timedelta(days=SESSION_DAYS)))
     return token
 
 
@@ -129,7 +130,7 @@ def mode() -> AuthMode:
 
 
 def current_user(token: str) -> User | None:
-    return repository.find_session_user(_token_hash(token)) if token else None
+    return repository.find_session_user(token_hash(token)) if token else None
 
 
 def status(token: str) -> AuthStatus:
@@ -167,7 +168,7 @@ def login(username: str, password: str) -> str:
 
 def logout(token: str) -> None:
     if token:
-        repository.delete_session(_token_hash(token))
+        repository.delete_session(token_hash(token))
 
 
 def setup(body: SetupIn) -> str:
@@ -183,7 +184,7 @@ def change_own_password(user: User, token: str, body: OwnPasswordIn) -> None:
     stored = repository.find_password_hash(user.id) or ""
     _check_password(user, body.current_password, stored, WrongPassword())
     repository.update_password(user.id, hash_password(body.new_password))
-    repository.delete_sessions(user.id, except_token_hash=_token_hash(token))
+    repository.delete_sessions(user.id, except_token_hash=token_hash(token))
 
 
 # --- Account management for admins -----------------------------------------------------------------------------------

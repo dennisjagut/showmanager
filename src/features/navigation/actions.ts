@@ -1,16 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { VIEW_COOKIE } from "@/lib/view-cookie";
 import { HIDDEN_MODULES_COOKIE, SIDEBAR_COOKIE, isModuleId, parseHiddenModules } from "./modules";
-
-// Personal view, set by the server: Safari deletes cookies set via JavaScript after 7 days without a visit
-const VIEW_COOKIE = {
-  httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 60 * 60 * 24 * 400,
-  path: "/",
-} as const;
 
 // Toggles one module. Toggling instead of sending the whole list, so quick clicks in a row all arrive.
 export async function toggleModule(id: string) {

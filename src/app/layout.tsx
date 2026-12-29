@@ -10,6 +10,7 @@ import { logout } from "@/features/auth/actions";
 import { getAuthStatus } from "@/features/auth/api";
 import { HideOnLogin } from "@/features/auth/components/HideOnLogin";
 import { HIDDEN_MODULES_COOKIE, SIDEBAR_COOKIE, parseHiddenModules } from "@/features/navigation/modules";
+import { PushRenewal } from "@/features/push/components/PushRenewal";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale}>
       <body className="flex min-h-screen flex-col print:block print:bg-white">
         <NextIntlClientProvider>
+          {user && <PushRenewal userId={user.id} />}
           <HideOnLogin>
             <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 print:hidden">
               <div className="flex items-center justify-between gap-4 px-4 py-3">

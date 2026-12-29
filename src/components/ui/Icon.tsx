@@ -7,6 +7,9 @@ const PATHS = {
   left: "M15 6l-6 6 6 6",
   right: "M9 6l6 6-6 6",
   check: "M5 12l5 5L20 7",
+  plus: "M12 5v14M5 12h14",
+  pencil: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  note: "M6 3h8l4 4v14H6zM14 3v4h4",
 };
 
 export type IconName = keyof typeof PATHS;

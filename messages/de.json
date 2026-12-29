@@ -77,6 +77,7 @@
   "modules": {
     "applications": "Bewerbungen",
     "shows": "Shows",
+    "todos": "ToDos",
     "contacts": "Kontakte",
     "calculator": "Kalkulator",
     "data": "Export",
@@ -815,5 +816,78 @@
     "create": "Anlegen",
     "createError": "Konnte nicht angelegt werden. Bitte nochmal versuchen.",
     "justCreated": "Gerade angelegt"
+  },
+  "todos": {
+    "title": "ToDos",
+    "intro": "Was für die Band zu erledigen ist. Am Tag der Fälligkeit um 9 Uhr kommt eine Erinnerung, ohne zuständige Person an alle.",
+    "pushHint": "Damit Erinnerungen auf deinem Handy ankommen, <link>Benachrichtigungen einschalten</link>.",
+    "new": "+ ToDo",
+    "newTitle": "Neues ToDo",
+    "create": "ToDo anlegen",
+    "editTitle": "ToDo bearbeiten",
+    "all": "← Alle ToDos",
+    "back": "← Zurück zum ToDo",
+    "viewLabel": "Offene oder erledigte ToDos",
+    "view": {
+      "open": "Offen",
+      "done": "Erledigt"
+    },
+    "mine": "Meine",
+    "empty": {
+      "open": "Nichts zu tun 🎉",
+      "done": "Noch nichts erledigt.",
+      "mine": "Keine ToDos für dich."
+    },
+    "check": "„{title}“ als erledigt abhaken",
+    "uncheck": "„{title}“ wieder öffnen",
+    "markDone": "Erledigt",
+    "reopen": "Wieder öffnen",
+    "everybody": "Alle",
+    "overdue": "überfällig",
+    "done": "erledigt am {date}",
+    "delete": "ToDo löschen",
+    "deleteConfirm": "„{title}“ löschen?",
+    "swipeDelete": "Löschen",
+    "hasNotes": "Mit Notizen"
+  },
+  "todoProjects": {
+    "new": "+ Projekt",
+    "newTitle": "Neues Projekt",
+    "editTitle": "Projekt bearbeiten",
+    "namePlaceholder": "z. B. Merch",
+    "create": "Projekt anlegen",
+    "editLabel": "Projekt „{name}“ bearbeiten",
+    "addTodo": "Neues ToDo in „{name}“",
+    "empty": "Keine offenen ToDos.",
+    "delete": "Projekt löschen",
+    "deleteConfirm": "Projekt „{name}“ löschen? Die ToDos darin bleiben ohne Projekt erhalten."
+  },
+  "todoForm": {
+    "title": "Was ist zu tun?",
+    "titlePlaceholder": "z. B. Merch nachbestellen",
+    "dueDate": "Fällig am",
+    "assignee": "Zuständig",
+    "assigneeHint": "Wer hier steht, bekommt sofort eine Benachrichtigung.",
+    "nobody": "– alle –",
+    "project": "Projekt",
+    "noProject": "– kein Projekt –",
+    "notes": "Notizen"
+  },
+  "push": {
+    "title": "Benachrichtigungen",
+    "intro": "Neue ToDos für dich und fällige ToDos als Nachricht auf diesem Gerät. Jedes Gerät wird einzeln eingeschaltet.",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "active": "Auf diesem Gerät eingeschaltet ✓",
+    "test": "Test senden",
+    "testSent": "Test verschickt. Er sollte gleich erscheinen.",
+    "install": "Auf dem iPhone und iPad geht das nur in der installierten App (ab iOS 16.4): In Safari auf „Teilen“ tippen, „Zum Home-Bildschirm“ wählen, die App von dort öffnen und hier einschalten.",
+    "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen.",
+    "denied": "Benachrichtigungen sind für diese App blockiert. Erlaube sie in den Einstellungen des Browsers oder Handys und lade die Seite dann neu.",
+    "errors": {
+      "enable": "Das Einschalten hat nicht geklappt. Bitte nochmal versuchen.",
+      "disable": "Das Ausschalten hat nicht geklappt. Bitte nochmal versuchen.",
+      "test": "Der Test konnte nicht verschickt werden. Schalte die Benachrichtigungen aus und wieder ein."
+    }
   }
 }
