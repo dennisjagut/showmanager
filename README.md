@@ -40,6 +40,27 @@ docker compose -f deploy/compose.local.yml up --build
 
 The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because it is self-signed.
 
+### Test environment
+
+To try a branch before it goes to `main`, run a second copy of the app on the same server. It has its own domain, database and accounts.
+
+1. Create a DNS record for the test domain.
+2. Publish the images of the branch, tagged `test`:
+
+   ```bash
+   gh workflow run ci.yml --ref <branch>
+   ```
+
+3. When the run has finished, start the test environment on the server with the `stack.yml` of the branch. `APP` has to differ from the real app (`showmanager`), because Traefik knows the routers by it.
+
+   ```bash
+   APP=showmanager-test DOMAIN=test.showmanager.example.com IMAGE_TAG=test docker stack deploy -c stack.yml showmanager-test
+   ```
+
+4. Open it right away and create the first account.
+
+For a newer state of the branch, repeat steps 2 and 3. `docker stack rm showmanager-test` stops the test environment, `docker volume rm showmanager-test_data` then deletes its data.
+
 ## Running locally
 
 Requirements: Node.js ≥ 22 and Python 3.12

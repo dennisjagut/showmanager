@@ -1,5 +1,8 @@
 # The app on a server with Docker Swarm, where Traefik already takes the requests and gets the HTTPS certificates:
 # DOMAIN=showmanager.example.com docker stack deploy -c stack.yml showmanager
+#
+# A second environment on the same server, e.g. for testing, needs its own APP: Traefik knows the routers by this name,
+# and two stacks with the same one get in each other's way. See the README.
 services:
   web:
     image: ghcr.io/dennisjagut/showmanager-web:${IMAGE_TAG:-latest}
@@ -10,11 +13,12 @@ services:
       - traefik-public
     deploy:
       labels:
-        traefik.enable: "true"
-        traefik.http.routers.showmanager-web.rule: Host(`${DOMAIN:?Set the domain of the app}`)
-        traefik.http.routers.showmanager-web.entrypoints: websecure
-        traefik.http.routers.showmanager-web.tls.certresolver: letsencrypt
-        traefik.http.services.showmanager-web.loadbalancer.server.port: "3000"
+        # A list, because variables only work in values and not in keys
+        - traefik.enable=true
+        - traefik.http.routers.${APP:-showmanager}-web.rule=Host(`${DOMAIN:?Set the domain of the app}`)
+        - traefik.http.routers.${APP:-showmanager}-web.entrypoints=websecure
+        - traefik.http.routers.${APP:-showmanager}-web.tls.certresolver=letsencrypt
+        - traefik.http.services.${APP:-showmanager}-web.loadbalancer.server.port=3000
 
   api:
     image: ghcr.io/dennisjagut/showmanager-api:${IMAGE_TAG:-latest}
@@ -29,11 +33,11 @@ services:
       - data:/data
     deploy:
       labels:
-        traefik.enable: "true"
-        traefik.http.routers.showmanager-api.rule: Host(`${DOMAIN}`) && PathPrefix(`/api/v1`)
-        traefik.http.routers.showmanager-api.entrypoints: websecure
-        traefik.http.routers.showmanager-api.tls.certresolver: letsencrypt
-        traefik.http.services.showmanager-api.loadbalancer.server.port: "8000"
+        - traefik.enable=true
+        - traefik.http.routers.${APP:-showmanager}-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api/v1`)
+        - traefik.http.routers.${APP:-showmanager}-api.entrypoints=websecure
+        - traefik.http.routers.${APP:-showmanager}-api.tls.certresolver=letsencrypt
+        - traefik.http.services.${APP:-showmanager}-api.loadbalancer.server.port=8000
 
 networks:
   traefik-public:
