@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 // Calls the Python API (backend/) from the Next.js server: in pages, Server Actions and route handlers.
 // The browser's cookies are passed on, so the API sees the login.
 
-// With Docker, the API is its own container (deploy/compose.yml), locally it runs on its own port (npm run dev)
+// With Docker, the API is its own container (deploy/stack.yml), locally it runs on its own port (npm run dev)
 const BASE_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {

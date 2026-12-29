@@ -1,0 +1,43 @@
+# The app on a server with Docker Swarm, where Traefik already takes the requests and gets the HTTPS certificates:
+# DOMAIN=showmanager.example.com docker stack deploy -c stack.yml showmanager
+services:
+  web:
+    image: ghcr.io/dennisjagut/showmanager-web:${IMAGE_TAG:-latest}
+    environment:
+      API_URL: http://showmanager-api:8000
+    networks:
+      - default
+      - traefik-public
+    deploy:
+      labels:
+        traefik.enable: "true"
+        traefik.http.routers.showmanager-web.rule: Host(`${DOMAIN:?Set the domain of the app}`)
+        traefik.http.routers.showmanager-web.entrypoints: websecure
+        traefik.http.routers.showmanager-web.tls.certresolver: letsencrypt
+        traefik.http.services.showmanager-web.loadbalancer.server.port: "3000"
+
+  api:
+    image: ghcr.io/dennisjagut/showmanager-api:${IMAGE_TAG:-latest}
+    networks:
+      default:
+        # Other apps on traefik-public may also have a service called api, so web uses this name
+        aliases:
+          - showmanager-api
+      traefik-public:
+    volumes:
+      # The SQLite database, i.e. all data of the app
+      - data:/data
+    deploy:
+      labels:
+        traefik.enable: "true"
+        traefik.http.routers.showmanager-api.rule: Host(`${DOMAIN}`) && PathPrefix(`/api/v1`)
+        traefik.http.routers.showmanager-api.entrypoints: websecure
+        traefik.http.routers.showmanager-api.tls.certresolver: letsencrypt
+        traefik.http.services.showmanager-api.loadbalancer.server.port: "8000"
+
+networks:
+  traefik-public:
+    external: true
+
+volumes:
+  data:

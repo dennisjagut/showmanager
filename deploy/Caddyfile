@@ -1,7 +1,5 @@
-# Caddy gets the HTTPS certificate for the domain by itself and redirects HTTP to HTTPS
-{$DOMAIN} {
-	encode
-
+# Only for compose.local.yml, on the server Traefik does this (stack.yml)
+localhost {
 	reverse_proxy /api/v1/* api:8000
 	reverse_proxy web:3000
 }

@@ -3,17 +3,33 @@ name: showmanager-local
 
 services:
   caddy:
-    ports: !override
+    image: caddy:2-alpine
+    ports:
       - "127.0.0.1:8443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      web:
+        condition: service_healthy
 
   web:
     image: showmanager-web:local
     build:
       context: ..
       dockerfile: deploy/web.Dockerfile
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
 
   api:
     image: showmanager-api:local
     build:
       context: ..
       dockerfile: deploy/api.Dockerfile
+    volumes:
+      - data:/data
+
+volumes:
+  data:
