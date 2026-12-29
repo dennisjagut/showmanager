@@ -42,6 +42,31 @@ docker compose -f deploy/compose.local.yml up --build
 
 The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because it is self-signed.
 
+### Deploy script
+
+`deploy/deploy.sh` does an update in one step. It stops before changing anything if the images of the commit do not exist, and checks afterwards that the app can be reached. Copy it to the server next to `stack.yml`, together with one file per stage. `live.env`:
+
+```bash
+APP=showmanager
+DOMAIN=showmanager.example.com
+```
+
+`test.env`, for the [test environment](#test-environment):
+
+```bash
+APP=showmanager-test
+DOMAIN=test.showmanager.example.com
+TRAEFIK_NETWORK=traefik-test
+MEMORY_LIMIT=384M
+```
+
+Without a stage, the version goes to `test`:
+
+```bash
+sudo ./deploy.sh <SHA>
+sudo ./deploy.sh <SHA> live
+```
+
 ### Test environment
 
 To try a branch before it goes to `main`, run a second copy of the app on the same server. It has its own domain, database and accounts, and its own network to Traefik, so that an update there does not cut off the real app.
