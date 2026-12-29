@@ -972,7 +972,7 @@
   },
   "songCompare": {
     "title": "Revisionen vergleichen",
-    "intro": "Beide laufen gleichzeitig, du hörst immer eine davon. Tippe auf die andere, um an derselben Stelle zu wechseln.",
+    "intro": "Tippe auf die andere Revision, um an derselben Stelle zu wechseln, auch beim Abspielen.",
     "choose": "Revision {side}",
     "listen": "{side}: v{number}",
     "heard": "Zu hören",

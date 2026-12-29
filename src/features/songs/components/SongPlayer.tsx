@@ -60,7 +60,6 @@ export function SongPlayer({
           onLoadedMetadata={(e) => position > 0 && jump(e.currentTarget, position)}
           onPlay={() => setPlaying(true)}
           onPlaying={(e) => arrive(e.currentTarget)}
-          onSeeked={(e) => arrive(e.currentTarget)}
           onPause={(e) => {
             hold(e.currentTarget);
             setPlaying(false);
