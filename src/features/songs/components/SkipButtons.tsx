@@ -18,7 +18,8 @@ export function SkipButtons({ onSkip }: { onSkip: (seconds: number) => void }) {
           className="btn-secondary min-h-11 gap-1 px-2.5 py-1.5 tabular-nums"
         >
           {step < 0 && <Icon name="rewind" className="h-4 w-4" />}
-          {Math.abs(step)}
+          {/* Without the space the font leaves below the digits, so they are level with the arrows */}
+          <span className="[text-box:trim-both_cap_alphabetic]">{Math.abs(step)}</span>
           {step > 0 && <Icon name="forward" className="h-4 w-4" />}
         </button>
       ))}

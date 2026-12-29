@@ -133,9 +133,11 @@ export function CompareView({
                   type="button"
                   onClick={() => player.shift(player.offset + step)}
                   aria-label={t(step < 0 ? "earlier" : "later", { seconds: seconds(step, "never") })}
-                  className="btn-secondary px-2.5 py-1.5 tabular-nums pointer-coarse:min-h-11"
+                  className="btn-secondary min-h-8.5 px-2.5 py-1.5 tabular-nums pointer-coarse:min-h-11"
                 >
-                  {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(step)}
+                  <span className="[text-box:trim-both_cap_alphabetic]">
+                    {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(step)}
+                  </span>
                 </button>
               ))}
             </div>
