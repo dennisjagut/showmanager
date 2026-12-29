@@ -23,17 +23,19 @@ The app runs in two containers: `web` is the Next.js frontend and `api` the Pyth
 `deploy/stack.yml` is made for an x86-64 server with Docker Swarm, where [Traefik](https://traefik.io) already takes the requests. Traefik needs a network called `traefik-public`, an entrypoint `websecure` and a certificate resolver `letsencrypt`. The app only works over HTTPS: without it, the browser does not keep the login.
 
 1. Create a DNS record that points your domain to the server.
-2. Copy `deploy/stack.yml` to the server and start the app. The API creates the tables on its first start.
+2. Copy `deploy/stack.yml` to the server and start the app. `IMAGE_TAG` is the full SHA of the commit on `main`. The API creates the tables on its first start.
 
    ```bash
-   DOMAIN=showmanager.example.com docker stack deploy -c stack.yml showmanager
+   DOMAIN=showmanager.example.com IMAGE_TAG=<SHA> docker stack deploy -c stack.yml showmanager
    ```
 
 3. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
 
 4. For notifications, every band member opens _👤 their name_ on their phone and switches them on there. On the iPhone (iOS 16.4 or later), the app has to be added to the home screen first and opened from there.
 
-The same command updates the app to the latest images. With `IMAGE_TAG=<SHA>` in front, it goes to a specific version.
+The same command with another SHA updates the app, or brings it back to an older version. Then open the app: if a new version does not start, Docker goes back to the old one, but it does not notice when the app cannot be reached from the outside.
+
+If the app cannot be reached although `docker service ls` shows `1/1`, restart Docker with `sudo systemctl restart docker`, which takes everything on the server offline for about a minute. Do the same before an update if Traefik failed to start in the meantime, e.g. because its port was taken: Docker 29 then miscounts the containers in the networks of Traefik and may cut off the app during the update.
 
 To build the images and try them on your own machine:
 
@@ -45,24 +47,31 @@ The app then runs at https://localhost:8443, with its own database. The browser 
 
 ### Test environment
 
-To try a branch before it goes to `main`, run a second copy of the app on the same server. It has its own domain, database and accounts.
+To try a branch before it goes to `main`, run a second copy of the app on the same server. It has its own domain, database and accounts, and its own network to Traefik, so that an update there does not cut off the real app.
 
 1. Create a DNS record for the test domain.
-2. Publish the images of the branch, tagged `test`:
+2. Create the network, and add it to the Traefik service in Traefik's own stack file, next to `traefik-public`. Traefik restarts for this, so all apps on the server are offline for a moment.
+
+   ```bash
+   docker network create --driver overlay traefik-test
+   ```
+
+3. Publish the images of the branch:
 
    ```bash
    gh workflow run ci.yml --ref <branch>
    ```
 
-3. When the run has finished, start the test environment on the server with the `stack.yml` of the branch. `APP` has to differ from the real app (`showmanager`), because Traefik knows the routers by it.
+4. When the run has finished, start the test environment on the server with the `stack.yml` of the branch. `APP` has to differ from the real app (`showmanager`), because Traefik knows the routers by it. `MEMORY_LIMIT` applies to each of the two containers and leaves enough memory for the real app.
 
    ```bash
-   APP=showmanager-test DOMAIN=test.showmanager.example.com IMAGE_TAG=test docker stack deploy -c stack.yml showmanager-test
+   APP=showmanager-test TRAEFIK_NETWORK=traefik-test MEMORY_LIMIT=384M \
+     DOMAIN=test.showmanager.example.com IMAGE_TAG=<SHA> docker stack deploy -c stack.yml showmanager-test
    ```
 
-4. Open it right away and create the first account.
+5. Open it right away and create the first account.
 
-For a newer state of the branch, repeat steps 2 and 3. `docker stack rm showmanager-test` stops the test environment, `docker volume rm showmanager-test_data` then deletes its data.
+For a newer state of the branch, repeat steps 3 and 4. `docker stack rm showmanager-test` stops the test environment, `docker volume rm showmanager-test_data` then deletes its data.
 
 ### Push notifications
 
