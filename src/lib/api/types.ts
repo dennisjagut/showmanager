@@ -53,6 +53,16 @@ export type TodoOptions = Schemas["TodoOptions"];
 export type TodoSave = Schemas["TodoIn"];
 export type TodoProject = Schemas["TodoProject"];
 
+export type Song = Schemas["Song"];
+export type SongStatus = Song["status"];
+export type SongList = Schemas["SongList"];
+export type SongDetails = Schemas["SongDetails"];
+export type RevisionDetails = Schemas["RevisionDetails"];
+export type CommentDetails = Schemas["CommentDetails"];
+export type RevisionCreate = Schemas["RevisionIn"];
+export type SongCreate = Schemas["SongIn"];
+export type UploadStarted = Schemas["UploadStarted"];
+
 export type PushStatus = Schemas["PushStatus"];
 export type PushSubscriptionSave = Schemas["SubscriptionIn"];
 export type PushTestResult = Schemas["PushTestResult"];

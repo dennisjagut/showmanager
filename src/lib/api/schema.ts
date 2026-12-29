@@ -779,6 +779,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/songs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Song List */
+        get: operations["song_list_api_v1_songs_get"];
+        put?: never;
+        /**
+         * Create Song
+         * @description A song with its first revision, from a finished upload. Takes a moment: a WAV file is converted to MP3.
+         */
+        post: operations["create_song_api_v1_songs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Upload */
+        post: operations["start_upload_api_v1_songs_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload Part
+         * @description The body is the part of the file that starts at `offset`
+         */
+        put: operations["upload_part_api_v1_songs_uploads__upload_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/{song_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Song Details
+         * @description The song with all revisions and their comments
+         */
+        get: operations["song_details_api_v1_songs__song_id__get"];
+        /** Rename Song */
+        put: operations["rename_song_api_v1_songs__song_id__put"];
+        post?: never;
+        /**
+         * Delete Song
+         * @description Also deletes its revisions with their audio files and comments
+         */
+        delete: operations["delete_song_api_v1_songs__song_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/{song_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Status */
+        put: operations["set_status_api_v1_songs__song_id__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/{song_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Revision
+         * @description From a finished upload, like a new song
+         */
+        post: operations["create_revision_api_v1_songs__song_id__revisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/revisions/{revision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Revision
+         * @description Also deletes its audio file and comments. The only revision of a song stays.
+         */
+        delete: operations["delete_revision_api_v1_songs_revisions__revision_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/revisions/{revision_id}/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Revision Audio
+         * @description The MP3 to play or, with download=true, to save. Players may ask for parts of it (Range).
+         */
+        get: operations["revision_audio_api_v1_songs_revisions__revision_id__audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/revisions/{revision_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Comment */
+        post: operations["create_comment_api_v1_songs_revisions__revision_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/comments/{comment_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Comment Done */
+        put: operations["set_comment_done_api_v1_songs_comments__comment_id__done_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Comment
+         * @description Also deletes the replies
+         */
+        delete: operations["delete_comment_api_v1_songs_comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/comments/{comment_id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Reply */
+        post: operations["create_reply_api_v1_songs_comments__comment_id__replies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/songs/replies/{reply_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Reply */
+        delete: operations["delete_reply_api_v1_songs_replies__reply_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/push/subscription": {
         parameters: {
             query?: never;
@@ -1099,6 +1347,38 @@ export interface components {
             quantity: number;
             /** Duration */
             duration: number | null;
+        };
+        /** Comment */
+        Comment: {
+            /** Id */
+            id: number;
+            /** Revisionid */
+            revisionId: number;
+            /** Position */
+            position: number;
+            /** Text */
+            text: string;
+            /** Authorid */
+            authorId: number | null;
+            /** Doneat */
+            doneAt: string | null;
+            /** Createdat */
+            createdAt: string;
+        };
+        /** CommentDetails */
+        CommentDetails: {
+            comment: components["schemas"]["Comment"];
+            /** Author */
+            author: string | null;
+            /** Replies */
+            replies: components["schemas"]["ReplyDetails"][];
+        };
+        /** CommentIn */
+        CommentIn: {
+            /** Position */
+            position: number;
+            /** Text */
+            text: string;
         };
         /** Contact */
         Contact: {
@@ -1651,6 +1931,74 @@ export interface components {
             /** Sent */
             sent: boolean;
         };
+        /** Reply */
+        Reply: {
+            /** Id */
+            id: number;
+            /** Commentid */
+            commentId: number;
+            /** Text */
+            text: string;
+            /** Authorid */
+            authorId: number | null;
+            /** Createdat */
+            createdAt: string;
+        };
+        /** ReplyDetails */
+        ReplyDetails: {
+            reply: components["schemas"]["Reply"];
+            /** Author */
+            author: string | null;
+        };
+        /** ReplyIn */
+        ReplyIn: {
+            /** Text */
+            text: string;
+        };
+        /**
+         * Revision
+         * @description One uploaded version of a song. The audio itself is an MP3 file, see audio.py.
+         */
+        Revision: {
+            /** Id */
+            id: number;
+            /** Songid */
+            songId: number;
+            /** Number */
+            number: number;
+            /** Note */
+            note: string | null;
+            /** Filename */
+            fileName: string;
+            /** Duration */
+            duration: number;
+            /** Waveform */
+            waveform: number[];
+            /** Uploaderid */
+            uploaderId: number | null;
+            /** Createdat */
+            createdAt: string;
+        };
+        /** RevisionDetails */
+        RevisionDetails: {
+            revision: components["schemas"]["Revision"];
+            /** Uploader */
+            uploader: string | null;
+            /** Comments */
+            comments: components["schemas"]["CommentDetails"][];
+        };
+        /**
+         * RevisionIn
+         * @description A finished upload that becomes a revision
+         */
+        RevisionIn: {
+            /** Uploadid */
+            uploadId: string;
+            /** Filename */
+            fileName: string;
+            /** Note */
+            note?: string | null;
+        };
         /** ScheduleItem */
         ScheduleItem: {
             /** Id */
@@ -1825,13 +2173,79 @@ export interface components {
             /** Guestcount */
             guestCount: number;
         };
-        /** StatusIn */
-        StatusIn: {
+        /** Song */
+        Song: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
             /**
              * Status
              * @enum {string}
              */
-            status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
+            status: "demo" | "pre_production" | "production_ready" | "finished";
+            /** Createdat */
+            createdAt: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** SongDetails */
+        SongDetails: {
+            song: components["schemas"]["Song"];
+            /** Revisions */
+            revisions: components["schemas"]["RevisionDetails"][];
+        };
+        /**
+         * SongIn
+         * @description A new song with its first revision
+         */
+        SongIn: {
+            /** Uploadid */
+            uploadId: string;
+            /** Filename */
+            fileName: string;
+            /** Note */
+            note?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @default demo
+             * @enum {string}
+             */
+            status: "demo" | "pre_production" | "production_ready" | "finished";
+        };
+        /** SongList */
+        SongList: {
+            /** Total */
+            total: number;
+            /** Counts */
+            counts: components["schemas"]["StatusCount"][];
+            /** Rows */
+            rows: components["schemas"]["SongRow"][];
+        };
+        /** SongRow */
+        SongRow: {
+            song: components["schemas"]["Song"];
+            /** Revisions */
+            revisions: number;
+            /** Opencomments */
+            openComments: number;
+        };
+        /** SongSaveIn */
+        SongSaveIn: {
+            /** Title */
+            title: string;
+        };
+        /** StatusCount */
+        StatusCount: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "demo" | "pre_production" | "production_ready" | "finished";
+            /** Count */
+            count: number;
         };
         /**
          * SubscriptionIn
@@ -1946,7 +2360,7 @@ export interface components {
         };
         /**
          * TodoProject
-         * @description Groups to-dos in the list, e.g. "Merch" or "Studio"
+         * @description Groups to-dos in the list, e.g. "Merch".
          */
         TodoProject: {
             /** Id */
@@ -1957,6 +2371,16 @@ export interface components {
             createdAt: string;
             /** Updatedat */
             updatedAt: string;
+        };
+        /** UploadIn */
+        UploadIn: {
+            /** Size */
+            size: number;
+        };
+        /** UploadStarted */
+        UploadStarted: {
+            /** Id */
+            id: string;
         };
         /** UserIn */
         UserIn: {
@@ -2000,6 +2424,22 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** StatusIn */
+        backend__applications__schemas__StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
+        };
+        /** StatusIn */
+        backend__songs__schemas__StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "demo" | "pre_production" | "production_ready" | "finished";
         };
     };
     responses: never;
@@ -2380,7 +2820,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StatusIn"];
+                "application/json": components["schemas"]["backend__applications__schemas__StatusIn"];
             };
         };
         responses: {
@@ -3804,6 +4244,532 @@ export interface operations {
             header?: never;
             path: {
                 project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    song_list_api_v1_songs_get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SongList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_song_api_v1_songs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SongIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_upload_api_v1_songs_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_part_api_v1_songs_uploads__upload_id__put: {
+        parameters: {
+            query: {
+                offset: number;
+            };
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    song_details_api_v1_songs__song_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SongDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_song_api_v1_songs__song_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SongSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_song_api_v1_songs__song_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_v1_songs__song_id__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["backend__songs__schemas__StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_revision_api_v1_songs__song_id__revisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                song_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_revision_api_v1_songs_revisions__revision_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revision_audio_api_v1_songs_revisions__revision_id__audio_get: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                revision_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_comment_api_v1_songs_revisions__revision_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                revision_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_comment_done_api_v1_songs_comments__comment_id__done_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_comment_api_v1_songs_comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_reply_api_v1_songs_comments__comment_id__replies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reply_api_v1_songs_replies__reply_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reply_id: number;
             };
             cookie?: never;
         };

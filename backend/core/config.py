@@ -24,6 +24,9 @@ _load_dotenv()
 # The SQLite file, relative paths start at the root of the repository
 DATABASE_PATH = ROOT / (os.environ.get("DATABASE_PATH") or "data/showmanager.db")
 
+# The audio files of the songs, next to the database
+SONGS_PATH = DATABASE_PATH.parent / "songs"
+
 # Whom the push services can turn to if something is wrong with our notifications: "mailto:…" or "https://<domain>".
 # They refuse notifications without it, and the library does not accept a URL with a path.
 PUSH_CONTACT = os.environ.get("PUSH_CONTACT") or "https://dennisjagut.github.io"

@@ -7,6 +7,7 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 - **Dashboard:** the start page with the next show and your own open to-dos
 - **Applications:** festivals with deadline, contacts and status per season. Close deadlines are highlighted
 - **Shows:** fee, travel, hotel and contacts, a running order from templates, a guest list with quota and a daysheet as PDF
+- **Songwriting:** songs as MP3 or WAV with a status, comments at points in time and replies to them. New versions are uploaded as revisions, two of them can be compared by switching between them while they play
 - **To-dos:** tasks with due date and assignee, grouped in projects. Push notifications tell you about new ones and, at 9 a.m., what is due that day
 - **Contacts:** people and organizations with their roles, linked to each other and to the shows
 - **Master data:** packing lists, which a show picks and checks off item by item
@@ -19,11 +20,11 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 - **Frontend:** Next.js (`src/`)
 - **Backend:** a Python API with FastAPI (`backend/`), under `/api/v1`, documentation at `/api/v1/docs`
-- **Data:** one SQLite file
+- **Data:** one SQLite file, and the audio files of the songs in the folder `songs/` next to it
 
 ## Running locally
 
-Requirements: Node.js ≥ 22 and Python 3.12
+Requirements: Node.js ≥ 22, Python 3.12 and [ffmpeg](https://ffmpeg.org) (for the songs, e.g. `brew install ffmpeg`)
 
 ```bash
 npm install
@@ -40,7 +41,7 @@ npm run dev        # http://localhost:3000, the API runs on port 8000
 
 ## Deployment
 
-The app runs in two containers, `web` and `api`. The database is in the Docker volume `showmanager_data`.
+The app runs in two containers, `web` and `api`. The database and the songs are in the Docker volume `showmanager_data`.
 
 What the server needs:
 
@@ -82,7 +83,14 @@ sudo ./deploy.sh <SHA> live   # to the real app
 
 ### Backups
 
-Before every update, the script saves the database to `backups/<stage>/` and keeps the last 20. They contain everything including the accounts. They are on the same server, so download them from time to time.
+Before every update, the script saves the database to `backups/<stage>/` and keeps the last 20. They contain everything including the accounts, except for the audio files of the songs. They are on the same server, so download them from time to time.
+
+The audio files take up more space, so save them yourself when it matters. This writes all of them to one file:
+
+```bash
+sudo docker run --rm --user root -v showmanager_data:/data:ro ghcr.io/dennisjagut/showmanager-api:<SHA> \
+  tar -c -C /data songs > songs.tar
+```
 
 To go back to one, together with the version from before the update:
 
@@ -129,7 +137,7 @@ To remove it, delete `test.env` and run `docker stack rm showmanager-test`. `doc
 - **Passwords** are stored as scrypt hashes
 - **Sessions** use a random token: an HTTP-only cookie in the browser, only its SHA-256 in the database. They end after 90 days, on logout and when the password changes. If you change it yourself, you stay logged in on that device
 - **Wrong passwords:** after 5 in a row, the account is locked for 15 minutes, and again with every further one. An admin can unlock it. Unknown usernames get the same answer
-- **The JSON backup** does not contain the accounts
+- **The JSON backup** contains neither the accounts nor the audio files of the songs
 
 ## Calculator as a single file
 

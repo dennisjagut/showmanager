@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { CheckButton } from "@/components/ui/CheckButton";
 import { Icon } from "@/components/ui/Icon";
 import { SwipeToDelete } from "@/components/ui/SwipeToDelete";
 import { deleteTodoInList, setTodoDone } from "@/features/todos/actions";
@@ -15,7 +15,6 @@ function TodoRow({ details }: { details: TodoDetails }) {
   const tc = useTranslations("common");
   const { todo, assignee } = details;
   const done = !!todo.doneAt;
-  const label = t(done ? "uncheck" : "check", { title: todo.title });
 
   return (
     <li>
@@ -25,27 +24,14 @@ function TodoRow({ details }: { details: TodoDetails }) {
         name={tc("delete", { name: todo.title })}
       >
         <div className="relative isolate flex items-start rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800/60">
-          <ActionButton
+          <CheckButton
             action={setTodoDone}
             values={{ id: todo.id, done: String(!done) }}
-            aria-label={label}
-            title={label}
+            done={done}
+            label={t(done ? "uncheck" : "check", { title: todo.title })}
             // Above the link, which covers the whole row
             formClassName="relative z-10 shrink-0"
-            // The box is small, the area for the thumb is not
-            className="group flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11"
-          >
-            <span
-              className={cn(
-                "flex h-4 w-4 items-center justify-center rounded border pointer-coarse:h-5 pointer-coarse:w-5",
-                done
-                  ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-zinc-400 text-transparent group-hover:border-brand-600 group-hover:text-brand-600 dark:border-zinc-500 dark:group-hover:border-brand-400 dark:group-hover:text-brand-400",
-              )}
-            >
-              <Icon name="check" className="h-3 w-3 stroke-3 pointer-coarse:h-3.5 pointer-coarse:w-3.5" />
-            </span>
-          </ActionButton>
+          />
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 py-2 pr-2 text-sm pointer-coarse:py-3">
             <Link
               href={`/todos/${todo.id}`}

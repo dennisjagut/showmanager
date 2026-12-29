@@ -48,6 +48,7 @@ __pycache__/
 # local database
 /data/*.db
 /data/*.db-*
+/data/songs/
 
 # Exports and backups contain contact data and do not belong in the repo
 *.csv

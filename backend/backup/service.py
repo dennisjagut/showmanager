@@ -34,4 +34,11 @@ def backup() -> dict[str, object]:
         },
         "calculator": {"items": table("calculator_items"), "inquiry": table("calculator_inquiry")},
         "todos": {"projects": table("todo_projects"), "todos": table("todos")},
+        # Without the audio files
+        "songs": {
+            "songs": table("songs"),
+            "revisions": table("song_revisions"),
+            "comments": table("song_comments"),
+            "replies": table("song_replies"),
+        },
     }

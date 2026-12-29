@@ -463,4 +463,57 @@ FROM `todos`;""",
             """ALTER TABLE `_todos_new` RENAME TO `todos`;""",
         ],
     ),
+    (
+        "0014_songs",
+        [
+            """-- Songs the band is writing. status is 'demo', 'pre_production', 'production_ready' or 'finished'.
+CREATE TABLE `songs` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`title` text NOT NULL,
+	`status` text DEFAULT 'demo' NOT NULL,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	`updated_at` text DEFAULT (datetime('now')) NOT NULL
+);""",
+            """-- The uploaded versions of a song. `file` is the name of the MP3 in the folder songs/ next to the database,
+-- `file_name` the name it was uploaded with, `duration` in seconds, `waveform` a JSON list from 0 to 100.
+CREATE TABLE `song_revisions` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`song_id` integer NOT NULL,
+	`number` integer NOT NULL,
+	`note` text,
+	`file_name` text NOT NULL,
+	`file` text NOT NULL,
+	`duration` real NOT NULL,
+	`waveform` text NOT NULL,
+	`uploader_id` integer,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`uploader_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
+);""",
+            """CREATE UNIQUE INDEX `song_revisions_number` ON `song_revisions` (`song_id`, `number`);""",
+            """-- Comments at a point in time of a revision, `position` in seconds
+CREATE TABLE `song_comments` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`revision_id` integer NOT NULL,
+	`position` real NOT NULL,
+	`text` text NOT NULL,
+	`author_id` integer,
+	`done_at` text,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`revision_id`) REFERENCES `song_revisions`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
+);""",
+            """CREATE INDEX `song_comments_revision` ON `song_comments` (`revision_id`);""",
+            """CREATE TABLE `song_replies` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`comment_id` integer NOT NULL,
+	`text` text NOT NULL,
+	`author_id` integer,
+	`created_at` text DEFAULT (datetime('now')) NOT NULL,
+	FOREIGN KEY (`comment_id`) REFERENCES `song_comments`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
+);""",
+            """CREATE INDEX `song_replies_comment` ON `song_replies` (`comment_id`);""",
+        ],
+    ),
 ]

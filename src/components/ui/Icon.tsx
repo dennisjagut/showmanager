@@ -9,6 +9,9 @@ const PATHS = {
   check: "M5 12l5 5L20 7",
   plus: "M12 5v14M5 12h14",
   pencil: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  play: "M7 5l12 7-12 7z",
+  pause: "M9 5v14M15 5v14",
+  download: "M12 4v11M7 11l5 5 5-5M5 20h14",
   note: "M6 3h8l4 4v14H6zM14 3v4h4",
 };
 
