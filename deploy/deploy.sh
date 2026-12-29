@@ -27,6 +27,30 @@ for image in web api; do
   docker pull --quiet "ghcr.io/dennisjagut/showmanager-$image:$commit"
 done
 
+# Keep the database as it is now, a new version may change it. There is none before the first start.
+if docker volume inspect "${APP}_data" >/dev/null 2>&1; then
+  backup=$(date +%Y-%m-%d-%H%M%S).db
+  mkdir -p "backups/$stage"
+  rm -f "backups/$stage/unfinished"
+  chmod 700 backups
+  docker run --rm --interactive --user root --network none \
+    --volume "${APP}_data:/data:ro" --volume "$PWD/backups/$stage:/backups" \
+    "ghcr.io/dennisjagut/showmanager-api:$commit" python - /backups/unfinished <<'PYTHON'
+import sqlite3
+import sys
+
+copy = sqlite3.connect(sys.argv[1])
+sqlite3.connect("file:/data/showmanager.db?mode=ro", uri=True).backup(copy)
+if copy.execute("pragma integrity_check").fetchone()[0] != "ok":
+    sys.exit("The copy of the database is damaged")
+PYTHON
+  mv "backups/$stage/unfinished" "backups/$stage/$backup"
+  # For the owner of this folder, so it can be downloaded without root
+  chown -R "$(stat -c %u:%g .)" backups
+  ls "backups/$stage"/*.db | head -n -20 | xargs -r rm --
+  echo "database saved: backups/$stage/$backup"
+fi
+
 docker stack deploy --detach=false --compose-file stack.yml "$APP"
 
 # If the new version does not start, Docker goes back to the old one

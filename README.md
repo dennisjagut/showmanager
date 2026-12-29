@@ -75,9 +75,22 @@ sudo ./deploy.sh <SHA> live   # to the real app
 ```
 
 - **Images:** CI publishes them for every commit on `main`. For another branch, start it with `gh workflow run ci.yml --ref <branch>`
-- **Going back:** the same command with the older SHA. This changes the app, not the data
+- **Going back:** the same command with the older SHA. This changes the app, not the data, see [Backups](#backups)
 - **Checks:** the script changes nothing if the images do not exist. Afterwards it checks that the new version runs and that all stages can be reached
 - **Changes to `deploy/stack.yml`:** copy the file to the server again before the update
+
+### Backups
+
+Before every update, the script saves the database to `backups/<stage>/` and keeps the last 20. They contain everything including the accounts. They are on the same server, so download them from time to time.
+
+To go back to one, together with the version from before the update:
+
+```bash
+sudo docker service scale showmanager_api=0
+sudo docker run --rm --user root -v showmanager_data:/data -v "$PWD/backups/live:/backups:ro" ghcr.io/dennisjagut/showmanager-api:<SHA> \
+  sh -c 'rm -f /data/showmanager.db-journal && install -o app -g app -m 644 /backups/<file> /data/showmanager.db'
+sudo ./deploy.sh <SHA> live
+```
 
 ### Test environment
 
