@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { markersOf, type Marker } from "@/features/songs/markers";
 import { formatTime } from "@/features/songs/time";
 import type { RevisionDetails } from "@/lib/api/types";
@@ -42,6 +42,7 @@ export function Timeline({
   dimmed?: boolean;
 }) {
   const t = useTranslations("songPlayer");
+  const dragging = useRef(false);
   // Where the finger is while dragging, it only counts when it is lifted
   const [dragged, setDragged] = useState<number | null>(null);
   const { duration, waveform } = details.revision;
@@ -112,16 +113,21 @@ export function Timeline({
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
+          dragging.current = true;
           setDragged(at(e));
         }}
-        onPointerMove={(e) => dragged !== null && setDragged(at(e))}
+        onPointerMove={(e) => dragging.current && setDragged(at(e))}
         onPointerUp={(e) => {
-          if (dragged === null) return;
+          if (!dragging.current) return;
+          dragging.current = false;
           onSeek(at(e));
           setDragged(null);
         }}
         // The browser took over to scroll the page
-        onPointerCancel={() => setDragged(null)}
+        onPointerCancel={() => {
+          dragging.current = false;
+          setDragged(null);
+        }}
         className="relative h-20 cursor-pointer touch-pan-y rounded outline-none select-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <svg viewBox={`0 0 ${waveform.length} 100`} preserveAspectRatio="none" aria-hidden className="h-full w-full">

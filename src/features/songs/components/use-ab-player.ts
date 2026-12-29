@@ -1,22 +1,34 @@
 import { useRef, useState } from "react";
+import { arrive, hold, jump, release } from "@/features/songs/jump";
 import type { RevisionDetails } from "@/lib/api/types";
+import { useAudioFile } from "./use-audio-file";
 
 export type Side = "a" | "b";
 
 const OTHER: Record<Side, Side> = { a: "b", b: "a" };
 
-// Seconds the two may be apart before the quiet one jumps instead of catching up
-const JUMP_SECONDS = 0.5;
+// Seconds the two may be apart before the muted one is corrected
+const TOLERANCE = 0.06;
+// Up to here switching goes on without a jump, a gap would be more annoying
+const SWITCH_TOLERANCE = 0.5;
+// After a jump it takes a moment until the position can be trusted
+const SETTLE_MS = 1200;
 
 /**
  * Plays two revisions at the same time, one of them muted, so switching happens without a gap.
  *
  * `time` is the position in A, B is `offset` seconds further. The one that is heard is never touched while it plays: the
- * muted one follows it by playing a little faster or slower, which nobody hears.
+ * muted one jumps to where it should be, which nobody hears. Playing it faster or slower instead does not work in Safari,
+ * every change of the speed throws it back.
  */
 export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
   const audioA = useRef<HTMLAudioElement>(null);
   const audioB = useRef<HTMLAudioElement>(null);
+  const fileA = useAudioFile(a.revision.id);
+  const fileB = useAudioFile(b.revision.id);
+  // Safari goes on almost half a second late after a jump, so the muted one jumps ahead by what was missing last time
+  const lead = useRef(0);
+  const lastJump = useRef({ at: 0, checked: true });
   const [heard, setHeard] = useState<Side>("a");
   const [time, setTime] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -28,23 +40,42 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
   const positionOf = (side: Side, t = time, o = offset) => (side === "a" ? t : t + o);
   const timeAt = (side: Side, position: number, o = offset) => (side === "a" ? position : position - o);
 
-  // Brings a revision to the time. It pauses where it has nothing to play, before its start or after its end.
+  // Brings the muted revision to the time. It pauses where it has nothing to play, before its start or after its end.
   function follow(side: Side, t: number, o: number, play: boolean) {
     const el = audio(side);
     if (!el) return;
+    // It is corrected all the time, so there is no need to remember where it should be
+    release(el);
     const target = positionOf(side, t, o);
     if (target < 0 || target >= durationOf(side)) {
       el.pause();
       return;
     }
-    const behind = target - el.currentTime;
-    if (el.paused || Math.abs(behind) > JUMP_SECONDS) {
-      el.playbackRate = 1;
-      if (Math.abs(behind) > 0.01) el.currentTime = target;
-    } else {
-      el.playbackRate = 1 + behind;
-    }
+    const jumping = !el.paused;
+    el.currentTime = jumping ? Math.max(0, target + lead.current) : target;
+    lastJump.current = { at: performance.now(), checked: !jumping };
     if (play && el.paused) el.play().catch(() => {});
+  }
+
+  // Corrects the muted revision while both play
+  function correct(side: Side, t: number) {
+    const el = audio(side);
+    if (!el) return;
+    const target = positionOf(side, t);
+    const inside = target >= 0 && target < durationOf(side);
+    if (el.paused || !inside) {
+      if (el.paused !== !inside) follow(side, t, offset, true);
+      return;
+    }
+    if (el.seeking || performance.now() - lastJump.current.at < SETTLE_MS) return;
+    const behind = target - el.currentTime;
+    if (Math.abs(behind) > TOLERANCE) {
+      // More than a second is a jump that got lost, that says nothing about the delay
+      if (!lastJump.current.checked && Math.abs(behind) < 1) lead.current += behind;
+      follow(side, t, offset, true);
+    } else {
+      lastJump.current.checked = true;
+    }
   }
 
   function pause() {
@@ -57,17 +88,16 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
     if (!el) return;
     if (!el.paused) return pause();
     // At the end it starts again, together with the other one
-    const start = el.ended ? timeAt(heard, 0) : time;
-    const position = Math.max(0, positionOf(heard, start));
-    setTime(timeAt(heard, position));
-    el.playbackRate = 1;
-    if (Math.abs(el.currentTime - position) > 0.01) el.currentTime = position;
+    const position = el.ended ? 0 : Math.max(0, positionOf(heard));
+    const start = timeAt(heard, position);
+    setTime(start);
+    jump(el, position);
     el.play().catch((error: unknown) => {
       // Pausing right after starting is no error
       if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
     });
     // Both have to start with the tap, browsers do not allow it later
-    follow(OTHER[heard], timeAt(heard, position), offset, true);
+    follow(OTHER[heard], start, offset, true);
   }
 
   function seek(side: Side, position: number) {
@@ -75,7 +105,7 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
     const wanted = positionOf(heard, timeAt(side, position));
     const allowed = Math.min(Math.max(wanted, 0), durationOf(heard));
     const el = audio(heard);
-    if (el) el.currentTime = allowed;
+    if (el) jump(el, allowed);
     const next = timeAt(heard, allowed);
     setTime(next);
     follow(OTHER[heard], next, offset, playing);
@@ -85,12 +115,14 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
     const from = audio(heard);
     const to = audio(side);
     if (side === heard || !from || !to) return;
-    const now = playing ? timeAt(heard, from.currentTime) : time;
+    // Until it has arrived after a jump, the time is more reliable than the audio
+    const now = playing && arrive(from) ? timeAt(heard, from.currentTime) : time;
     const wanted = positionOf(side, now);
     const position = Math.min(Math.max(wanted, 0), durationOf(side));
-    to.playbackRate = 1;
-    if (Math.abs(to.currentTime - position) > 0.1) to.currentTime = position;
+    if (to.paused || Math.abs(to.currentTime - position) > SWITCH_TOLERANCE) jump(to, position);
     if (playing && to.paused) to.play().catch(() => setFailed(true));
+    release(from);
+    lastJump.current = { at: performance.now(), checked: true };
     to.muted = false;
     from.muted = true;
     setHeard(side);
@@ -107,33 +139,53 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
     follow(OTHER[heard], now, rounded, playing);
   }
 
+  // Runs whenever the audio could have lost its position
+  function check(side: Side) {
+    const el = audio(side);
+    if (side === heard && el) arrive(el);
+  }
+
   const audioProps = (side: Side) => ({
     ref: side === "a" ? audioA : audioB,
+    src: (side === "a" ? fileA : fileB).src ?? undefined,
     muted: side !== heard,
     preload: "auto",
-    // iOS only loads the file with the first tap on play, and until then ignores where it should start. The muted one
-    // is brought to its position by `follow` anyway.
     onLoadedMetadata: () => {
       const el = audio(side);
-      const position = Math.max(0, positionOf(side));
-      if (side === heard && el && Math.abs(el.currentTime - position) > 0.5) el.currentTime = position;
+      if (side === heard && el && time !== 0) jump(el, Math.max(0, positionOf(side)));
     },
     onPlay: () => side === heard && setPlaying(true),
+    onPlaying: () => check(side),
+    onSeeked: () => check(side),
     // Also when the phone pauses it, e.g. for a call
     onPause: () => {
-      if (side !== heard) return;
+      const el = audio(side);
+      if (side !== heard || !el) return;
+      hold(el);
       setPlaying(false);
       pause();
     },
     onTimeUpdate: () => {
       const el = audio(side);
-      if (side !== heard || !el) return;
+      if (side !== heard || !el || !arrive(el)) return;
       const now = timeAt(side, el.currentTime);
       setTime(now);
-      if (!el.paused) follow(OTHER[side], now, offset, true);
+      if (!el.paused) correct(OTHER[side], now);
     },
     onError: () => setFailed(true),
   });
 
-  return { heard, offset, playing, failed, positionOf, toggle, seek, listen, shift, audioProps };
+  return {
+    heard,
+    offset,
+    playing,
+    loading: !fileA.src || !fileB.src,
+    failed: failed || fileA.failed || fileB.failed,
+    positionOf,
+    toggle,
+    seek,
+    listen,
+    shift,
+    audioProps,
+  };
 }

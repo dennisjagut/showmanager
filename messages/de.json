@@ -941,6 +941,7 @@
   "songPlayer": {
     "play": "Abspielen",
     "pause": "Pause",
+    "loading": "Song wird geladen",
     "position": "Position im Song",
     "positionOf": "Position in v{number}",
     "time": "{position} von {duration}",

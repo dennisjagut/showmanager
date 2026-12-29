@@ -4,12 +4,13 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { audioUrl } from "@/features/songs/audio-url";
+import { arrive, hold, jump } from "@/features/songs/jump";
 import { formatTime } from "@/features/songs/time";
 import type { RevisionDetails } from "@/lib/api/types";
 import { Comments } from "./Comments";
 import { PlayButton } from "./PlayButton";
 import { Timeline } from "./Timeline";
+import { useAudioFile } from "./use-audio-file";
 import { useSelectedComments } from "./use-selected-comments";
 
 // Plays one revision, with its comments in the timeline and below it
@@ -26,6 +27,7 @@ export function SongPlayer({
 }) {
   const t = useTranslations("songPlayer");
   const { revision } = details;
+  const file = useAudioFile(revision.id);
   const audio = useRef<HTMLAudioElement>(null);
   const [position, setPosition] = useState(Math.min(startAt, revision.duration));
   const [playing, setPlaying] = useState(false);
@@ -34,15 +36,14 @@ export function SongPlayer({
 
   function seek(next: number) {
     setPosition(next);
-    if (audio.current) audio.current.currentTime = next;
+    if (audio.current) jump(audio.current, next);
   }
 
   function toggle() {
     const a = audio.current;
     if (!a) return;
     if (!a.paused) return a.pause();
-    // The start position, or a tap before the file was loaded
-    if (!a.ended && Math.abs(a.currentTime - position) > 0.5) a.currentTime = position;
+    jump(a, a.ended ? 0 : position);
     a.play().catch((error: unknown) => {
       // Pausing right after starting is no error
       if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
@@ -54,26 +55,30 @@ export function SongPlayer({
       <Card>
         <audio
           ref={audio}
-          src={audioUrl(revision.id)}
-          preload="metadata"
-          // iOS only loads the file with the first tap on play, and until then ignores where it should start
-          onLoadedMetadata={(e) => {
-            if (Math.abs(e.currentTarget.currentTime - position) > 0.5) e.currentTarget.currentTime = position;
-          }}
+          src={file.src ?? undefined}
+          preload="auto"
+          onLoadedMetadata={(e) => position > 0 && jump(e.currentTarget, position)}
           onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
+          onPlaying={(e) => arrive(e.currentTarget)}
+          onSeeked={(e) => arrive(e.currentTarget)}
+          onPause={(e) => {
+            hold(e.currentTarget);
+            setPlaying(false);
+          }}
+          onTimeUpdate={(e) => {
+            if (arrive(e.currentTarget)) setPosition(e.currentTarget.currentTime);
+          }}
           onError={() => setFailed(true)}
         />
         <Timeline details={details} position={position} onSeek={seek} onSelect={select} label={t("position")} />
         <div className="flex items-center gap-3">
-          <PlayButton playing={playing} onClick={toggle} />
+          <PlayButton playing={playing} loading={!file.src && !file.failed} onClick={toggle} />
           <span className="text-sm text-zinc-500 tabular-nums">
             <span className="font-medium text-zinc-900 dark:text-zinc-100">{formatTime(position)}</span> /{" "}
             {formatTime(revision.duration)}
           </span>
         </div>
-        {failed && <Notice tone="danger">{t("error")}</Notice>}
+        {(failed || file.failed) && <Notice tone="danger">{t("error")}</Notice>}
         {children}
       </Card>
       <Comments details={details} position={position} onSeek={seek} selected={selected} />

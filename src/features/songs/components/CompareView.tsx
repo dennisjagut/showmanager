@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/Card";
 import { SelectField } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { segmentClass, Segmented } from "@/components/ui/Segmented";
-import { audioUrl } from "@/features/songs/audio-url";
 import { formatTime } from "@/features/songs/time";
 import type { RevisionDetails } from "@/lib/api/types";
 import { Comments } from "./Comments";
@@ -68,7 +67,7 @@ export function CompareView({
 
         {SIDES.map((side) => (
           <div key={side}>
-            <audio src={audioUrl(sides[side].revision.id)} {...player.audioProps(side)} />
+            <audio {...player.audioProps(side)} />
             <div className="flex items-baseline gap-2 text-sm">
               <span className="font-semibold">
                 {t("listen", { side: side.toUpperCase(), number: sides[side].revision.number })}
@@ -90,7 +89,7 @@ export function CompareView({
         ))}
 
         <div className="flex flex-wrap items-center gap-3">
-          <PlayButton playing={player.playing} onClick={player.toggle} />
+          <PlayButton playing={player.playing} loading={player.loading && !player.failed} onClick={player.toggle} />
           <div role="group" aria-label={t("heard")}>
             <Segmented>
               {SIDES.map((side) => (
@@ -116,23 +115,28 @@ export function CompareView({
           <div
             role="group"
             aria-label={t("offset", { side: "B" })}
-            className="flex flex-wrap items-center gap-2 text-sm"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
           >
-            <span className="text-zinc-600 dark:text-zinc-400">{t("offset", { side: "B" })}</span>
-            <span role="status" className="min-w-14 font-medium tabular-nums">
-              {t("offsetValue", { seconds: seconds(player.offset, "exceptZero") })}
-            </span>
-            {OFFSET_STEPS.map((step) => (
-              <button
-                key={step}
-                type="button"
-                onClick={() => player.shift(player.offset + step)}
-                aria-label={t(step < 0 ? "earlier" : "later", { seconds: seconds(step, "never") })}
-                className="btn-secondary px-2.5 py-1.5 tabular-nums pointer-coarse:min-h-11"
-              >
-                {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(step)}
-              </button>
-            ))}
+            <div className="flex items-center gap-2">
+              <span className="text-zinc-600 dark:text-zinc-400">{t("offset", { side: "B" })}</span>
+              <span role="status" className="min-w-14 font-medium tabular-nums">
+                {t("offsetValue", { seconds: seconds(player.offset, "exceptZero") })}
+              </span>
+            </div>
+            {/* A row of their own on the phone, so none of them wraps */}
+            <div className="grid w-full grid-cols-4 gap-2 sm:w-auto">
+              {OFFSET_STEPS.map((step) => (
+                <button
+                  key={step}
+                  type="button"
+                  onClick={() => player.shift(player.offset + step)}
+                  aria-label={t(step < 0 ? "earlier" : "later", { seconds: seconds(step, "never") })}
+                  className="btn-secondary px-2.5 py-1.5 tabular-nums pointer-coarse:min-h-11"
+                >
+                  {new Intl.NumberFormat(locale, { signDisplay: "always" }).format(step)}
+                </button>
+              ))}
+            </div>
             {player.offset !== 0 && (
               <button type="button" onClick={() => player.shift(0)} className="link pointer-coarse:min-h-11">
                 {t("reset")}
