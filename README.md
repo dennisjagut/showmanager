@@ -4,96 +4,20 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 ## Features
 
-- **Applications:** festivals with deadline and contacts from the contact list, status per season, search and filters, deadlines that are close are highlighted.
-- **Shows:** gigs with fee, travel and hotel; venue, promoters and people to talk to are picked from the contacts. Also a running order from editable templates, a guest list with quota and a daysheet as PDF.
-- **Contacts:** people and organizations (promoters, venues, booking agencies, festivals, labels …) with one or more roles each. People are linked to the organizations they work for, with their position there. Search and filters by kind and role. Each contact shows the shows it is linked to.
-- **Master data:** data the shows build on, in tabs. So far packing lists (e.g. minimal and full setup), which a show picks and checks off item by item.
-- **Calculator:** fixed costs of a gig from vehicles, accommodation, crew and other items plus a buffer. Saved automatically for the whole band.
-- **Export:** CSV per module and a full backup as JSON.
-- **Accounts:** every band member logs in with their own account. After 5 wrong passwords in a row, an account is locked for 15 minutes. Admins create accounts, set new passwords and unlock accounts.
-- Can be added to the phone's home screen as an app.
+- **Applications:** festivals with deadline, contacts and status per season. Close deadlines are highlighted
+- **Shows:** fee, travel, hotel and contacts, a running order from templates, a guest list with quota and a daysheet as PDF
+- **Contacts:** people and organizations with their roles, linked to each other and to the shows
+- **Master data:** packing lists, which a show picks and checks off item by item
+- **Calculator:** fixed costs of a gig plus a buffer, saved for the whole band. Also available as a [single file](#calculator-as-a-single-file)
+- **Export:** CSV per module and a full backup as JSON
+- **Accounts:** one login per band member, managed by admins
+- **Phone:** can be added to the home screen as an app
 
-The frontend is Next.js (`src/`), the backend a Python API with FastAPI (`backend/`). The data is in a SQLite file. The API is reachable under `/api/v1`, its documentation at `/api/v1/docs`.
+## How it is built
 
-## Deployment with Docker
-
-The app runs in two containers: `web` is the Next.js frontend and `api` the Python API. The database is a SQLite file in the Docker volume `showmanager_data`. CI publishes the images after every change to `main`, tagged `latest` and with the SHA of the commit.
-
-`deploy/stack.yml` is made for an x86-64 server with Docker Swarm, where [Traefik](https://traefik.io) already takes the requests. Traefik needs a network called `traefik-public`, an entrypoint `websecure` and a certificate resolver `letsencrypt`. The app only works over HTTPS: without it, the browser does not keep the login.
-
-1. Create a DNS record that points your domain to the server.
-2. Copy `deploy/stack.yml` to the server and start the app. `IMAGE_TAG` is the full SHA of the commit on `main`. The API creates the tables on its first start.
-
-   ```bash
-   DOMAIN=showmanager.example.com IMAGE_TAG=<SHA> docker stack deploy -c stack.yml showmanager
-   ```
-
-3. Open the app right away and create the first account: as long as there is none, whoever opens the app first creates it and becomes admin. Under _👤 your name_ (top right) you then create the accounts for the others.
-
-The same command with another SHA updates the app, or brings it back to an older version. Then open the app: if a new version does not start, Docker goes back to the old one, but it does not notice when the app cannot be reached from the outside.
-
-If the app cannot be reached although `docker service ls` shows `1/1`, restart Docker with `sudo systemctl restart docker`, which takes everything on the server offline for about a minute. Do the same before an update if Traefik failed to start in the meantime, e.g. because its port was taken: Docker 29 then miscounts the containers in the networks of Traefik and may cut off the app during the update.
-
-To build the images and try them on your own machine:
-
-```bash
-docker compose -f deploy/compose.local.yml up --build
-```
-
-The app then runs at https://localhost:8443, with its own database. The browser warns about the certificate, because it is self-signed.
-
-### Deploy script
-
-`deploy/deploy.sh` does an update in one step. It stops before changing anything if the images of the commit do not exist, and checks afterwards that the app can be reached. Copy it to the server next to `stack.yml`, together with one file per stage. `live.env`:
-
-```bash
-APP=showmanager
-DOMAIN=showmanager.example.com
-```
-
-`test.env`, for the [test environment](#test-environment):
-
-```bash
-APP=showmanager-test
-DOMAIN=test.showmanager.example.com
-TRAEFIK_NETWORK=traefik-test
-MEMORY_LIMIT=384M
-```
-
-Without a stage, the version goes to `test`:
-
-```bash
-sudo ./deploy.sh <SHA>
-sudo ./deploy.sh <SHA> live
-```
-
-### Test environment
-
-To try a branch before it goes to `main`, run a second copy of the app on the same server. It has its own domain, database and accounts, and its own network to Traefik, so that an update there does not cut off the real app.
-
-1. Create a DNS record for the test domain.
-2. Create the network, and add it to the Traefik service in Traefik's own stack file, next to `traefik-public`. Traefik restarts for this, so all apps on the server are offline for a moment.
-
-   ```bash
-   docker network create --driver overlay traefik-test
-   ```
-
-3. Publish the images of the branch:
-
-   ```bash
-   gh workflow run ci.yml --ref <branch>
-   ```
-
-4. When the run has finished, start the test environment on the server with the `stack.yml` of the branch. `APP` has to differ from the real app (`showmanager`), because Traefik knows the routers by it. `MEMORY_LIMIT` applies to each of the two containers and leaves enough memory for the real app.
-
-   ```bash
-   APP=showmanager-test TRAEFIK_NETWORK=traefik-test MEMORY_LIMIT=384M \
-     DOMAIN=test.showmanager.example.com IMAGE_TAG=<SHA> docker stack deploy -c stack.yml showmanager-test
-   ```
-
-5. Open it right away and create the first account.
-
-For a newer state of the branch, repeat steps 3 and 4. `docker stack rm showmanager-test` stops the test environment, `docker volume rm showmanager-test_data` then deletes its data.
+- **Frontend:** Next.js (`src/`)
+- **Backend:** a Python API with FastAPI (`backend/`), under `/api/v1`, documentation at `/api/v1/docs`
+- **Data:** one SQLite file
 
 ## Running locally
 
@@ -106,37 +30,106 @@ python3.12 -m venv .venv
 npm run dev        # http://localhost:3000, the API runs on port 8000
 ```
 
-The settings are in `.env.example`. Locally, the SQLite file `data/showmanager.db` is used. It is created with the starting data on the first start, then the app asks you to create the first account.
+- **First start:** creates `data/showmanager.db` with the starting data and asks you to create the first account
+- **Settings:** see `.env.example`
+- **After changing the API:** `npm run api:types` updates the TypeScript types of the frontend
+- **Start over with an empty database:** `.venv/bin/python -m backend.reset --yes`
+- **Try the Docker images:** `docker compose -f deploy/compose.local.yml up --build` serves the app at https://localhost:8443, with its own database. The browser warns about the self-signed certificate
 
-After changing the API, run `npm run api:types`: it updates the TypeScript types of the frontend (`src/lib/api/schema.ts`) from the API.
+## Deployment
 
-To start over with an empty database: `.venv/bin/python -m backend.reset --yes`.
+The app runs in two containers, `web` and `api`. The database is in the Docker volume `showmanager_data`.
+
+What the server needs:
+
+- x86-64 and Docker Swarm
+- [Traefik](https://traefik.io) with a network `traefik-public`, an entrypoint `websecure` and a certificate resolver `letsencrypt`
+- A domain that points to it. The app only works over HTTPS
+
+### First start
+
+1. Copy `deploy/stack.yml` and `deploy/deploy.sh` into a folder on the server.
+2. Create `live.env` next to them:
+
+   ```bash
+   APP=showmanager
+   DOMAIN=showmanager.example.com
+   ```
+
+3. Start the app with the full SHA of a commit on `main`:
+
+   ```bash
+   sudo ./deploy.sh <SHA> live
+   ```
+
+4. Open the app right away and create the first account: whoever does this first becomes admin.
+5. Create the accounts for the others under _👤 your name_ (top right).
+
+### Updates
+
+```bash
+sudo ./deploy.sh <SHA>        # to the test environment
+sudo ./deploy.sh <SHA> live   # to the real app
+```
+
+- **Images:** CI publishes them for every commit on `main`. For another branch, start it with `gh workflow run ci.yml --ref <branch>`
+- **Going back:** the same command with the older SHA. This changes the app, not the data
+- **Checks:** the script changes nothing if the images do not exist. Afterwards it checks that the new version runs and that all stages can be reached
+- **Changes to `deploy/stack.yml`:** copy the file to the server again before the update
+
+### Test environment
+
+A second copy of the app on the same server, to try a branch before it goes to `main`. It has its own domain, database and accounts, and its own network, so that an update there does not cut off the real app.
+
+1. Create the network: `docker network create --driver overlay traefik-test`
+2. Add it to Traefik in Traefik's own stack file, next to `traefik-public`, and update Traefik. All apps on the server are offline for a moment.
+3. Create `test.env` next to `live.env`. The memory limit applies to each of the two containers:
+
+   ```bash
+   APP=showmanager-test
+   DOMAIN=test.showmanager.example.com
+   TRAEFIK_NETWORK=traefik-test
+   MEMORY_LIMIT=384M
+   ```
+
+4. Start it with `sudo ./deploy.sh <SHA>`, open it right away and create the first account.
+
+To remove it, delete `test.env` and run `docker stack rm showmanager-test`. `docker volume rm showmanager-test_data` also deletes its data.
+
+### If the app cannot be reached
+
+- **Although `docker service ls` shows `1/1`:** restart Docker with `sudo systemctl restart docker`. Everything on the server is offline for about a minute
+- **After Traefik failed to start**, e.g. because its port was taken: restart Docker as well before the next update. Docker 29 then miscounts the containers in the networks of Traefik and may cut off the app
 
 ## Security
 
-- Passwords are stored as scrypt hashes, never in plain text. A login creates a session with a random token: the browser keeps it in an HTTP-only cookie, the database only its SHA-256. Sessions end after 90 days, on logout, and when the password changes (changing your own password keeps the current session).
-- After 5 wrong passwords in a row, the account is locked for 15 minutes, and every further wrong password locks it again until a login succeeds or an admin unlocks it. Unknown usernames get the same answer as wrong passwords.
-- The backup (JSON) does not contain the accounts.
+- **Passwords** are stored as scrypt hashes
+- **Sessions** use a random token: an HTTP-only cookie in the browser, only its SHA-256 in the database. They end after 90 days, on logout and when the password changes. If you change it yourself, you stay logged in on that device
+- **Wrong passwords:** after 5 in a row, the account is locked for 15 minutes, and again with every further one. An admin can unlock it. Unknown usernames get the same answer
+- **The JSON backup** does not contain the accounts
 
 ## Calculator as a single file
 
-The calculator also exists on its own: one HTML file without a server or database, which saves in the browser. It is for anyone who only needs the calculator and does not want to set up the app. The data stays on that one device, a backup (JSON) moves it to another device or browser. A backup of the app can be loaded there as well.
+The calculator also exists as one HTML file without a server, for anyone who does not need the rest of the app.
+
+- **Data:** stays in the browser. A backup (JSON) moves it to another device, a backup of the app can be loaded as well
+- **Code:** the same components as in the app, only saving is different (`src/standalone/calculator/`). Built with Vite
 
 ```bash
 npm run calculator:build   # → dist/kalkulator.html
 npm run calculator:dev     # with reload while working on it
 ```
 
-The file is built with Vite (`vite.calculator.config.mts`) from the same components as the app; only saving is different (`src/standalone/calculator/`). Changes to the calculator in the app therefore also end up in the file.
-
-**Publishing:** a tag like `calculator-v1.0.0` builds the file, attaches it to a GitHub release and puts it on GitHub Pages. The latest version can always be downloaded at `https://github.com/<owner>/<repo>/releases/latest/download/kalkulator.html`. On the phone, the Pages address works better than the downloaded file: it can be added to the home screen.
+To publish it, push a tag. This creates a GitHub release and updates GitHub Pages:
 
 ```bash
 git tag calculator-v1.0.0
 git push origin calculator-v1.0.0
 ```
 
-Set up once: under _Settings → Pages_, choose _GitHub Actions_ as the source, and under _Settings → Environments → github-pages_ allow the tags `calculator-v*` to deploy (by default only the main branch may).
+- **Download:** `https://github.com/<owner>/<repo>/releases/latest/download/kalkulator.html`
+- **On the phone:** use the Pages address, it can be added to the home screen
+- **Set up once:** choose _GitHub Actions_ under _Settings → Pages_, and allow the tags `calculator-v*` under _Settings → Environments → github-pages_
 
 ## License
 
