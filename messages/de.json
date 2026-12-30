@@ -17,6 +17,7 @@
     "map": "Karte ↗",
     "remove": "{name} entfernen",
     "delete": "{name} löschen",
+    "swipeDelete": "Löschen",
     "yes": "ja",
     "no": "nein",
     "saved": "Gespeichert ✓",
@@ -348,7 +349,6 @@
   "shows": {
     "title": "Shows",
     "summary": "{confirmed} bestätigte und {options} optionale Shows stehen an",
-    "templates": "Ablauf-Vorlagen",
     "newShow": "+ Show",
     "showtime": "Showtime {time}",
     "toShow": "Zur Show →",
@@ -406,8 +406,6 @@
     "guestListCount": "Gästeliste ({count, plural, one {# Person} other {# Personen}})",
     "via": "über {name}",
     "plusOnes": "Begleitung",
-    "addedBy": "Eingetragen von",
-    "addedByPlaceholder": "z. B. Dennis",
     "infos": "Infos",
     "open": "Noch offen",
     "deleteConfirm": "Show „{title}“ inklusive Ablauf und Gästeliste löschen?",
@@ -417,9 +415,7 @@
     "page": "Seite {page}/{total}",
     "time": "Zeit",
     "item": "Programmpunkt",
-    "itemPlaceholder": "Vorlage wählen oder frei eingeben",
-    "repeatableHint": "Wird bei mehrfacher Verwendung durchnummeriert",
-    "manageTemplates": "Vorlagen verwalten",
+    "itemPlaceholder": "z. B. Soundcheck",
     "packingList": "Packliste",
     "noPackingList": "Keine Packliste ausgewählt.",
     "addPackingList": "+ Packliste",
@@ -462,18 +458,6 @@
     "packingListHint": "Packlisten pflegt ihr unter Basisdaten.",
     "saveChanges": "Änderungen speichern",
     "create": "Show anlegen"
-  },
-  "templates": {
-    "title": "Vorlagen für den Tagesablauf",
-    "intro": "Diese Programmpunkte stehen bei jeder Show zur Auswahl, in dieser Reihenfolge. Punkte mit „mehrfach“ werden automatisch durchnummeriert, sobald sie in einer Show öfter vorkommen, z. B. Support 1, Support 2.",
-    "moveUp": "{name} nach oben",
-    "moveDown": "{name} nach unten",
-    "repeatable": "mehrfach",
-    "empty": "Noch keine Vorlagen.",
-    "new": "Neue Vorlage",
-    "newPlaceholder": "z. B. Meet & Greet",
-    "duplicate": "„{name}“ gibt es schon.",
-    "removed": "„{name}“ wird beim Speichern entfernt"
   },
   "calculator": {
     "title": "Gig-Kalkulator",
@@ -869,7 +853,6 @@
     "done": "erledigt am {date}",
     "delete": "ToDo löschen",
     "deleteConfirm": "„{title}“ löschen?",
-    "swipeDelete": "Löschen",
     "hasNotes": "Mit Notizen"
   },
   "todoProjects": {

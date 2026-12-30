@@ -14,7 +14,7 @@ type Touch = { x: number; y: number; from: number; width: number };
 /**
  * List row that is deleted by swiping it to the left, like in the apps of the iPhone: a short swipe uncovers a delete
  * button, a swipe over more than half of the row deletes right away. Only for touch, so there has to be another way to
- * delete, e.g. on the page of the entry.
+ * delete, e.g. on the page of the entry or with a button for the mouse.
  */
 export function SwipeToDelete({
   action,

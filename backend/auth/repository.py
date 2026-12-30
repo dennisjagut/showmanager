@@ -71,11 +71,13 @@ def update_admin(user_id: int, is_admin: bool) -> None:
 def delete_user(user_id: int) -> None:
     with db.write() as w:
         # Foreign keys are not enforced by SQLite unless switched on, so the sessions go explicitly.
-        # The to-dos of the account stay, without an assignee, and what it did in the songs, without a name.
+        # The to-dos of the account stay, without an assignee, and so do the guests it put on a list and what it did in
+        # the songs, without a name.
         w.execute("update todos set assignee_id = null where assignee_id = ?", (user_id,))
         w.execute("update song_revisions set uploader_id = null where uploader_id = ?", (user_id,))
         w.execute("update song_comments set author_id = null where author_id = ?", (user_id,))
         w.execute("update song_replies set author_id = null where author_id = ?", (user_id,))
+        w.execute("update show_guests set added_by_id = null where added_by_id = ?", (user_id,))
         w.execute("delete from show_band_drivers where user_id = ?", (user_id,))
         w.execute("delete from sessions where user_id = ?", (user_id,))
         w.execute("delete from users where id = ?", (user_id,))

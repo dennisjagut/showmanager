@@ -1,10 +1,14 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..auth.dependencies import require_login
+from ..auth.models import User
 from ..core.base import Created
 from . import service
-from .models import BandMember, ScheduleTemplate
+from .models import BandMember
 from .schemas import (
     ContactShow,
     GuestIn,
@@ -14,10 +18,11 @@ from .schemas import (
     ShowDetails,
     ShowIn,
     ShowList,
-    TemplatesSaveIn,
 )
 
 router = APIRouter(tags=["shows"])
+
+LoggedIn = Annotated[User, Depends(require_login)]
 
 
 @router.get("/shows/details")
@@ -73,8 +78,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 
 
 @router.post("/shows/{show_id}/guests")
-def add_guest(show_id: int, body: GuestIn) -> None:
-    service.add_guest(show_id, body)
+def add_guest(show_id: int, body: GuestIn, user: LoggedIn) -> None:
+    service.add_guest(show_id, body, user)
 
 
 @router.delete("/shows/{show_id}/guests/{guest_id}")
@@ -104,14 +109,3 @@ def set_packing_list(show_id: int, body: PackingListChoiceIn) -> None:
 def set_packing_mark(show_id: int, item_id: int, body: PackingMarkIn) -> None:
     """Checks an item of the show's packing list off (or not) as packed for the trip there or packed again after it"""
     service.set_mark(show_id, item_id, body)
-
-
-@router.get("/templates")
-def templates() -> list[ScheduleTemplate]:
-    return service.templates()
-
-
-@router.put("/templates")
-def save_templates(body: TemplatesSaveIn) -> list[ScheduleTemplate]:
-    """Saves all templates at once, in this order: what is missing is deleted, what has no ID is added"""
-    return service.save_templates(body)

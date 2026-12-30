@@ -1,4 +1,4 @@
-"""Database access of the module: the SQL for shows, their schedule and guests, and the schedule templates."""
+"""Database access of the module: the SQL for shows, their schedule and guests."""
 
 from ..core import db
 from .models import (
@@ -7,12 +7,10 @@ from .models import (
     PackingMarks,
     PackingStage,
     ScheduleItem,
-    ScheduleTemplate,
     Show,
     ShowContactRole,
     ShowPeople,
 )
-from .schemas import TemplateIn
 
 SHOW_FIELDS = [
     "date",
@@ -109,11 +107,8 @@ def find_schedule(show_id: int | None = None) -> list[ScheduleItem]:
     return [ScheduleItem.model_validate(r) for r in rows]
 
 
-def add_schedule_item(show_id: int, time: str, item: str, rename: tuple[str, str] | None = None) -> None:
-    """Adds an item; with rename=(old, new), an existing item of the show is renamed in the same transaction"""
+def add_schedule_item(show_id: int, time: str, item: str) -> None:
     with db.write() as w:
-        if rename:
-            w.execute("update show_schedule set item = ? where show_id = ? and item = ?", (rename[1], show_id, rename[0]))
         w.execute("insert into show_schedule (show_id, time, item) values (?, ?, ?)", (show_id, time, item))
 
 
@@ -127,18 +122,20 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 
 def find_guests(show_id: int | None = None) -> list[Guest]:
     """Guests of one show, or of all shows without show_id, by name"""
+    select = """select g.id, g.show_id, g.name, g.plus_ones, g.note, coalesce(u.username, g.added_by) added_by
+                from show_guests g left join users u on u.id = g.added_by_id"""
     if show_id is None:
-        rows = db.query("select * from show_guests order by name")
+        rows = db.query(f"{select} order by g.name")
     else:
-        rows = db.query("select * from show_guests where show_id = ? order by name", (show_id,))
+        rows = db.query(f"{select} where g.show_id = ? order by g.name", (show_id,))
     return [Guest.model_validate(r) for r in rows]
 
 
-def insert_guest(show_id: int, name: str, plus_ones: int, added_by: str | None, note: str | None) -> None:
+def insert_guest(show_id: int, name: str, plus_ones: int, added_by_id: int, note: str | None) -> None:
     with db.write() as w:
         w.execute(
-            "insert into show_guests (show_id, name, plus_ones, added_by, note) values (?, ?, ?, ?, ?)",
-            (show_id, name, plus_ones, added_by, note),
+            "insert into show_guests (show_id, name, plus_ones, added_by_id, note) values (?, ?, ?, ?, ?)",
+            (show_id, name, plus_ones, added_by_id, note),
         )
 
 
@@ -225,38 +222,3 @@ def set_mark(show_id: int, item_id: int, stage: PackingStage, done: bool) -> Non
                 "delete from show_packing_marks where show_id = ? and item_id = ? and stage = ?",
                 (show_id, item_id, stage),
             )
-
-
-# --- Templates for the running order ---------------------------------------------------------------------------------
-
-
-def find_templates() -> list[ScheduleTemplate]:
-    rows = db.query("select * from schedule_templates order by sort_order, id")
-    return [ScheduleTemplate.model_validate(r) for r in rows]
-
-
-def find_template_by_name(name: str) -> ScheduleTemplate | None:
-    row = db.one("select * from schedule_templates where name = ?", (name,))
-    return ScheduleTemplate.model_validate(row) if row else None
-
-
-def save_templates(templates: list[TemplateIn]) -> None:
-    """
-    Saves all templates in one transaction, numbered in the given order (10, 20, 30 …). Templates with an ID are
-    updated, the others added; whatever is no longer in the list is deleted. The IDs must exist and the names be unique.
-    """
-    kept = [t.id for t in templates if t.id is not None]
-    with db.write() as w:
-        not_kept = f"where id not in ({', '.join('?' * len(kept))})" if kept else ""
-        w.execute(f"delete from schedule_templates {not_kept}", kept)
-        # The names are unique: kept templates first get a placeholder, so that two of them can swap their names
-        for template_id in kept:
-            w.execute("update schedule_templates set name = ? where id = ?", (f"\0{template_id}", template_id))
-        for index, t in enumerate(templates):
-            values = (t.name, t.repeatable, (index + 1) * 10)
-            if t.id is None:
-                w.execute("insert into schedule_templates (name, repeatable, sort_order) values (?, ?, ?)", values)
-            else:
-                w.execute(
-                    "update schedule_templates set name = ?, repeatable = ?, sort_order = ? where id = ?", (*values, t.id)
-                )

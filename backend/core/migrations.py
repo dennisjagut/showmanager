@@ -530,4 +530,15 @@ CREATE TABLE `show_band_drivers` (
 );""",
         ],
     ),
+    (
+        "0016_show_guests_user",
+        [
+            """-- The account that put a guest on the list. added_by only keeps names from before that belong to no account.
+ALTER TABLE `show_guests` ADD `added_by_id` integer REFERENCES `users`(`id`) ON DELETE set null;""",
+            """UPDATE `show_guests` SET `added_by_id` = (
+	SELECT `id` FROM `users` WHERE `users`.`username` = trim(`show_guests`.`added_by`)
+);""",
+            """UPDATE `show_guests` SET `added_by` = NULL WHERE `added_by_id` IS NOT NULL;""",
+        ],
+    ),
 ]

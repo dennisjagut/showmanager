@@ -1,5 +1,5 @@
-"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts,
-show_band_drivers and schedule_templates."""
+"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts
+and show_band_drivers."""
 
 from typing import Literal
 
@@ -54,6 +54,7 @@ class Guest(ApiModel):
     name: str
     # Additional people (+1, +2 …)
     plus_ones: int
+    # Name of the account that added the guest, or a name from before that belongs to no account
     added_by: str | None
     note: str | None
 
@@ -63,14 +64,6 @@ class BandMember(ApiModel):
 
     id: int
     username: str
-
-
-class ScheduleTemplate(ApiModel):
-    id: int
-    name: str
-    sort_order: int
-    # May occur several times per show and is then numbered (Support 1, Support 2 …)
-    repeatable: bool
 
 
 class PackingMarks(ApiModel):

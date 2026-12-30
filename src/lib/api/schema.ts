@@ -424,27 +424,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Templates */
-        get: operations["templates_api_v1_templates_get"];
-        /**
-         * Save Templates
-         * @description Saves all templates at once, in this order: what is missing is deleted, what has no ID is added
-         */
-        put: operations["save_templates_api_v1_templates_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/contacts": {
         parameters: {
             query?: never;
@@ -1717,8 +1696,6 @@ export interface components {
             name: string;
             /** Plusones */
             plusOnes?: number | null;
-            /** Addedby */
-            addedBy?: string | null;
             /** Note */
             note?: string | null;
         };
@@ -2030,17 +2007,6 @@ export interface components {
             /** Item */
             item: string;
         };
-        /** ScheduleTemplate */
-        ScheduleTemplate: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Sortorder */
-            sortOrder: number;
-            /** Repeatable */
-            repeatable: boolean;
-        };
         /** Seasons */
         Seasons: {
             /** Current */
@@ -2288,29 +2254,6 @@ export interface components {
             p256Dh: string;
             /** Auth */
             auth: string;
-        };
-        /** TemplateIn */
-        TemplateIn: {
-            /** Id */
-            id?: number | null;
-            /** Name */
-            name: string;
-            /**
-             * Repeatable
-             * @default false
-             */
-            repeatable: boolean;
-        };
-        /**
-         * TemplatesSaveIn
-         * @description All templates as they should be afterwards, in this order: what is missing is deleted, what has no ID is added
-         */
-        TemplatesSaveIn: {
-            /**
-             * Templates
-             * @default []
-             */
-            templates: components["schemas"]["TemplateIn"][];
         };
         /** Todo */
         Todo: {
@@ -3315,59 +3258,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    templates_api_v1_templates_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleTemplate"][];
-                };
-            };
-        };
-    };
-    save_templates_api_v1_templates_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TemplatesSaveIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleTemplate"][];
                 };
             };
             /** @description Validation Error */

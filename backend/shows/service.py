@@ -4,6 +4,7 @@ import re
 from collections.abc import Container
 
 from ..auth import repository as accounts
+from ..auth.models import User
 from ..contacts import service as contacts
 from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
@@ -18,7 +19,6 @@ from .models import (
     Guest,
     PackingMarks,
     ScheduleItem,
-    ScheduleTemplate,
     Show,
     ShowContactRole,
     ShowPeople,
@@ -38,7 +38,6 @@ from .schemas import (
     ShowPacking,
     ShowPeopleIn,
     ShowRow,
-    TemplatesSaveIn,
 )
 
 # The item names are free text in the band's language
@@ -256,28 +255,8 @@ def band_members() -> list[BandMember]:
 # --- Running order ---------------------------------------------------------------------------------------------------
 
 
-def next_number(base: str, existing: list[str]) -> tuple[str, bool]:
-    """
-    Next name for a schedule item that occurs several times: the second "Support" becomes "Support 2" and the
-    existing "Support" becomes "Support 1". Returns the new name and whether the existing one has to be renamed.
-    """
-    pattern = re.compile(rf"^{re.escape(base)} (\d+)$")
-    numbers = [1 if item == base else int(m.group(1)) for item in existing if item == base or (m := pattern.match(item))]
-    if not numbers:
-        return base, False
-    return f"{base} {max(numbers) + 1}", base in existing
-
-
 def add_schedule_item(show_id: int, body: ScheduleItemIn) -> None:
-    """Items from a repeatable template are numbered when they occur more than once"""
-    template = repository.find_template_by_name(body.item)
-    if not template or not template.repeatable:
-        repository.add_schedule_item(show_id, body.time, body.item)
-        return
-    existing = [p.item for p in repository.find_schedule(show_id)]
-    name, rename_first = next_number(body.item, existing)
-    rename = (body.item, f"{body.item} 1") if rename_first else None
-    repository.add_schedule_item(show_id, body.time, name, rename)
+    repository.add_schedule_item(show_id, body.time, body.item)
 
 
 def delete_schedule_item(show_id: int, item_id: int) -> None:
@@ -287,8 +266,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 # --- Guest list ------------------------------------------------------------------------------------------------------
 
 
-def add_guest(show_id: int, body: GuestIn) -> None:
-    repository.insert_guest(show_id, body.name, body.plus_ones or 0, body.added_by, body.note)
+def add_guest(show_id: int, body: GuestIn, user: User) -> None:
+    repository.insert_guest(show_id, body.name, body.plus_ones or 0, user.id, body.note)
 
 
 def delete_guest(show_id: int, guest_id: int) -> None:
@@ -313,27 +292,3 @@ def set_mark(show_id: int, item_id: int, body: PackingMarkIn) -> None:
         return
     if any(i.id == item_id for i in masterdata.find_items(show.packing_list_id)):
         repository.set_mark(show_id, item_id, body.stage, body.done)
-
-
-# --- Templates for the running order ---------------------------------------------------------------------------------
-
-
-def templates() -> list[ScheduleTemplate]:
-    return repository.find_templates()
-
-
-def save_templates(body: TemplatesSaveIn) -> list[ScheduleTemplate]:
-    """
-    Saves the whole list of templates and returns it with the IDs of new ones. IDs that no longer exist (e.g. deleted
-    in a second tab meanwhile) are added as new; an ID sent twice is kept only by the first.
-    """
-    existing = {t.id for t in repository.find_templates()}
-    seen: set[int] = set()
-    templates = []
-    for t in body.templates:
-        keep = t.id in existing and t.id not in seen
-        if keep and t.id is not None:
-            seen.add(t.id)
-        templates.append(t if keep else t.model_copy(update={"id": None}))
-    repository.save_templates(templates)
-    return repository.find_templates()

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, formBody } from "@/lib/api/client";
 import { idOf } from "@/lib/api/path";
-import type { Created, ScheduleTemplate, ShowSave, TemplatesSave } from "@/lib/api/types";
+import type { Created, ShowSave } from "@/lib/api/types";
 
 // The Server Actions only pass the forms on to the API, which validates and saves.
 
@@ -40,10 +40,9 @@ export async function addScheduleItem(formData: FormData) {
   refresh(showId);
 }
 
-export async function deleteScheduleItem(formData: FormData) {
-  const showId = idOf(formData.get("showId"));
-  await api.delete(`/shows/${showId}/schedule/${idOf(formData.get("id"))}`);
-  refresh(showId);
+export async function deleteScheduleItem(showId: number, itemId: number) {
+  await api.delete(`/shows/${idOf(String(showId))}/schedule/${idOf(String(itemId))}`);
+  refresh(String(showId));
 }
 
 export async function addGuest(formData: FormData) {
@@ -52,10 +51,9 @@ export async function addGuest(formData: FormData) {
   refresh(showId);
 }
 
-export async function deleteGuest(formData: FormData) {
-  const showId = idOf(formData.get("showId"));
-  await api.delete(`/shows/${showId}/guests/${idOf(formData.get("id"))}`);
-  refresh(showId);
+export async function deleteGuest(showId: number, guestId: number) {
+  await api.delete(`/shows/${idOf(String(showId))}/guests/${idOf(String(guestId))}`);
+  refresh(String(showId));
 }
 
 // Picks the show's packing list right on the show page, without the edit form
@@ -73,18 +71,4 @@ export async function setPackingMark(formData: FormData) {
     done: formData.get("done") === "true",
   });
   refresh(showId);
-}
-
-// --- Templates for the running order ---
-
-function refreshTemplates() {
-  revalidatePath("/shows/templates");
-  revalidatePath("/shows/[id]", "page");
-}
-
-// The editor sends the whole list; the answer has the IDs of new templates
-export async function saveTemplates(body: TemplatesSave): Promise<ScheduleTemplate[]> {
-  const list = await api.put<ScheduleTemplate[]>("/templates", body);
-  refreshTemplates();
-  return list;
 }

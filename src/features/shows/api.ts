@@ -1,6 +1,6 @@
 import { api, query } from "@/lib/api/client";
 import { idOf } from "@/lib/api/path";
-import type { BandMember, ContactShow, ScheduleTemplate, ShowDetails, ShowList } from "@/lib/api/types";
+import type { BandMember, ContactShow, ShowDetails, ShowList } from "@/lib/api/types";
 import { param, type SearchParams } from "@/lib/search-params";
 
 // Reading from the API
@@ -21,10 +21,6 @@ export function allShowDetails() {
 
 export function getTours() {
   return api.get<string[]>("/tours");
-}
-
-export function getTemplates() {
-  return api.get<ScheduleTemplate[]>("/templates");
 }
 
 // Everyone with an account, by name, to choose the drivers from

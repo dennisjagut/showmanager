@@ -30,14 +30,9 @@ export default async function ShowOverview({ searchParams }: { searchParams: Pro
         title={t("title")}
         description={t("summary", { confirmed, options })}
         actions={
-          <>
-            <Link href="/shows/templates" className="btn-secondary">
-              {t("templates")}
-            </Link>
-            <Link href="/shows/new" className="btn-primary">
-              {t("newShow")}
-            </Link>
-          </>
+          <Link href="/shows/new" className="btn-primary">
+            {t("newShow")}
+          </Link>
         }
       />
 
