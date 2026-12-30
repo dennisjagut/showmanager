@@ -74,6 +74,20 @@ class ShowList(ApiModel):
     shows: list[ShowRow]
 
 
+class ShowPeopleIn(ApiModel):
+    """Everyone linked to a show as they should be afterwards, by contact ID and in this order"""
+
+    # An organization; None: no venue yet
+    venue: int | None
+    promoters: list[int] = Field(max_length=50)
+    contacts: list[int] = Field(max_length=50)
+    crew: list[int] = Field(max_length=50)
+    photo: list[int] = Field(max_length=50)
+    drivers: list[int] = Field(max_length=50)
+    # Account IDs of the band members who drive
+    band_drivers: list[int] = Field(max_length=50)
+
+
 class ShowIn(ApiModel):
     date: IsoDate
     title: RequiredText
@@ -86,6 +100,7 @@ class ShowIn(ApiModel):
     tech: OptionalText = None
     notes: OptionalText = None
     packing_list_id: OptionalId = None
+    people: ShowPeopleIn
 
 
 class ScheduleItemIn(ApiModel):
@@ -106,25 +121,6 @@ class ContactShow(ApiModel):
     show: Show
     # Everything the contact is for this show, e.g. venue and promoter at once; in the order of SHOW_CONTACT_ROLES
     roles: list[ShowContactRole]
-
-
-class ShowContactsIn(ApiModel):
-    """Venue, promoters and people to talk to as they should be afterwards, by contact ID and in this order"""
-
-    # An organization; None: no venue yet
-    venue: int | None = None
-    promoters: list[int] = Field(default=[], max_length=50)
-    contacts: list[int] = Field(default=[], max_length=50)
-
-
-class ShowCrewIn(ApiModel):
-    """Everyone who comes along as they should be afterwards, by contact ID and in this order"""
-
-    crew: list[int] = Field(default=[], max_length=50)
-    photo: list[int] = Field(default=[], max_length=50)
-    drivers: list[int] = Field(default=[], max_length=50)
-    # Account IDs of the band members who drive
-    band_drivers: list[int] = Field(default=[], max_length=50)
 
 
 class PackingListChoiceIn(ApiModel):

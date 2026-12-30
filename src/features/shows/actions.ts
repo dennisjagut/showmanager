@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, formBody } from "@/lib/api/client";
 import { idOf } from "@/lib/api/path";
-import type { Created, ScheduleTemplate, ShowContacts, ShowCrew, TemplatesSave } from "@/lib/api/types";
+import type { Created, ScheduleTemplate, ShowSave, TemplatesSave } from "@/lib/api/types";
 
 // The Server Actions only pass the forms on to the API, which validates and saves.
 
@@ -16,17 +16,15 @@ function refresh(showId: string) {
   revalidatePath(`/shows/${showId}/daysheet`);
 }
 
-export async function saveShow(formData: FormData) {
-  const body = formBody(formData, { omit: ["id"] });
-  let id: string;
-  if (formData.get("id")) {
-    id = idOf(formData.get("id"));
-    await api.put(`/shows/${id}`, body);
-  } else {
-    id = String((await api.post<Created>("/shows", body)).id);
-  }
-  refresh(id);
-  redirect(`/shows/${id}`);
+// The form sends the whole show with its contacts and crew, null for a new one; the answer is its ID
+export async function saveShow(showId: number | null, body: ShowSave): Promise<number> {
+  let id = showId;
+  if (id === null) id = (await api.post<Created>("/shows", body)).id;
+  else await api.put(`/shows/${idOf(String(id))}`, body);
+  refresh(String(id));
+  // The contacts show their shows
+  revalidatePath("/contacts/[id]", "page");
+  return id;
 }
 
 export async function deleteShow(formData: FormData) {
@@ -58,23 +56,6 @@ export async function deleteGuest(formData: FormData) {
   const showId = idOf(formData.get("showId"));
   await api.delete(`/shows/${showId}/guests/${idOf(formData.get("id"))}`);
   refresh(showId);
-}
-
-// Links venue, promoters and people to talk to from the contact list, all of them at once in their order. The contacts
-// show their shows, so their pages are refreshed too.
-export async function setShowContacts(showId: number, body: ShowContacts) {
-  const id = idOf(String(showId));
-  await api.put(`/shows/${id}/contacts`, body);
-  refresh(id);
-  revalidatePath("/contacts/[id]", "page");
-}
-
-// Sets crew, photographers and drivers, all of them at once like the contacts
-export async function setShowCrew(showId: number, body: ShowCrew) {
-  const id = idOf(String(showId));
-  await api.put(`/shows/${id}/crew`, body);
-  refresh(id);
-  revalidatePath("/contacts/[id]", "page");
 }
 
 // Picks the show's packing list right on the show page, without the edit form

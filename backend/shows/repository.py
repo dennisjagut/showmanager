@@ -10,6 +10,7 @@ from .models import (
     ScheduleTemplate,
     Show,
     ShowContactRole,
+    ShowPeople,
 )
 from .schemas import TemplateIn
 
@@ -44,21 +45,24 @@ def find_tours() -> list[str]:
     return [r["tour"] for r in db.query("select distinct tour from shows where tour is not null order by tour")]
 
 
-def insert(values: dict[str, object]) -> int:
+def insert(values: dict[str, object], people: ShowPeople) -> int:
     with db.write() as w:
-        return w.execute(
+        show_id = w.execute(
             f"insert into shows ({', '.join(SHOW_FIELDS)}) values ({', '.join('?' * len(SHOW_FIELDS))})",
             [values[k] for k in SHOW_FIELDS],
         )
+        _save_people(w, show_id, people)
+        return show_id
 
 
-def update(show_id: int, values: dict[str, object]) -> None:
+def update(show_id: int, values: dict[str, object], people: ShowPeople) -> None:
     """Marks for items that are not on the show's packing list (any more) are dropped"""
     with db.write() as w:
         w.execute(
             f"update shows set {', '.join(f'{k} = ?' for k in SHOW_FIELDS)}, updated_at = datetime('now') where id = ?",
             [*(values[k] for k in SHOW_FIELDS), show_id],
         )
+        _save_people(w, show_id, people)
         drop_stale_marks(w, show_id)
 
 
@@ -143,7 +147,7 @@ def delete_guest(show_id: int, guest_id: int) -> None:
         w.execute("delete from show_guests where id = ? and show_id = ?", (guest_id, show_id))
 
 
-# --- Contacts ----------------------------------------------------------------------------------------------------------
+# --- Contacts and band members ---------------------------------------------------------------------------------------
 
 
 def find_contact_links(show_id: int | None = None) -> list[tuple[int, int, ShowContactRole]]:
@@ -165,32 +169,18 @@ def find_shows_of_contact(contact_id: int) -> list[tuple[Show, ShowContactRole]]
     return [(Show.model_validate(r), r["sc_role"]) for r in rows]
 
 
-def _replace_contacts(w: db.Writer, show_id: int, links: dict[ShowContactRole, list[int]]) -> None:
-    """Replaces the contacts in the given roles, in the given order; the other roles stay as they are"""
-    for role, contact_ids in links.items():
-        w.execute("delete from show_contacts where show_id = ? and role = ?", (show_id, role))
+def _save_people(w: db.Writer, show_id: int, people: ShowPeople) -> None:
+    """Replaces the contacts of the show in all roles, in the given order, and the band members who drive"""
+    w.execute("delete from show_contacts where show_id = ?", (show_id,))
+    for role, contact_ids in people.contacts.items():
         for index, contact_id in enumerate(contact_ids):
             w.execute(
                 "insert into show_contacts (show_id, contact_id, role, sort_order) values (?, ?, ?, ?)",
                 (show_id, contact_id, role, (index + 1) * 10),
             )
-
-
-def save_contacts(show_id: int, links: dict[ShowContactRole, list[int]]) -> None:
-    with db.write() as w:
-        _replace_contacts(w, show_id, links)
-
-
-# --- Crew --------------------------------------------------------------------------------------------------------------
-
-
-def save_crew(show_id: int, links: dict[ShowContactRole, list[int]], band_driver_ids: list[int]) -> None:
-    """Replaces the contacts in the given roles and the band members who drive"""
-    with db.write() as w:
-        _replace_contacts(w, show_id, links)
-        w.execute("delete from show_band_drivers where show_id = ?", (show_id,))
-        for user_id in band_driver_ids:
-            w.execute("insert into show_band_drivers (show_id, user_id) values (?, ?)", (show_id, user_id))
+    w.execute("delete from show_band_drivers where show_id = ?", (show_id,))
+    for user_id in people.band_drivers:
+        w.execute("insert into show_band_drivers (show_id, user_id) values (?, ?)", (show_id, user_id))
 
 
 def find_band_drivers(show_id: int | None = None) -> dict[int, list[BandMember]]:

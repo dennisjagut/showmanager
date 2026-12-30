@@ -11,6 +11,7 @@
     "add": "Hinzufügen",
     "done": "Fertig",
     "edit": "Bearbeiten",
+    "change": "Ändern",
     "loading": "Wird geladen",
     "name": "Name",
     "map": "Karte ↗",
@@ -321,8 +322,8 @@
     "notes": "Sonstige Hinweise"
   },
   "showContacts": {
-    "title": "Kontakte",
-    "crewTitle": "Crew, Foto & Fahrer",
+    "onSite": "Vor Ort",
+    "comingAlong": "Wer kommt mit",
     "roles": {
       "venue": "Venue",
       "promoter": "Veranstalter",
@@ -331,36 +332,10 @@
       "photo": "Foto",
       "driver": "Fahrer"
     },
-    "add": {
-      "venue": "+ Venue",
-      "promoter": "+ Veranstalter",
-      "contact": "+ Ansprechperson",
-      "crew": "+ Crew",
-      "photo": "+ Foto",
-      "driver": "+ Fahrer"
-    },
-    "empty": {
-      "venue": "Noch keine Venue verknüpft.",
-      "promoter": "Noch kein Veranstalter verknüpft.",
-      "contact": "Noch keine Ansprechperson verknüpft.",
-      "crew": "Noch keine Crew eingetragen.",
-      "photo": "Noch niemand für Fotos eingetragen.",
-      "driver": "Noch kein Fahrer eingetragen."
-    },
-    "pick": {
-      "venue": "Venue auswählen",
-      "promoter": "Veranstalter auswählen",
-      "contact": "Ansprechpersonen auswählen",
-      "crew": "Crew auswählen",
-      "photo": "Foto auswählen",
-      "driver": "Fahrer auswählen"
-    },
-    "pickHint": "Nur Kontakte aus eurer Kontaktliste.",
+    "suggested": "Vorschläge",
     "fromBand": "Aus der Band",
-    "change": "Ändern",
-    "theVenue": "Die Venue",
-    "atOrganizations": "Bei {names}",
-    "remove": "{name} von der Show entfernen",
+    "band": "Band",
+    "searchPlaceholder": "Name, Ort, Organisation …",
     "roleAtShow": {
       "venue": "Venue",
       "promoter": "Veranstalter",
@@ -422,7 +397,10 @@
     "schedule": "Tagesablauf",
     "daysheetSchedule": "Ablauf",
     "noSchedule": "Noch kein Ablauf eingetragen.",
+    "addScheduleItem": "+ Punkt",
     "guestList": "Gästeliste",
+    "addGuest": "+ Gast",
+    "noGuests": "Noch keine Gäste.",
     "people": "{count, plural, one {# Person} other {# Personen}}",
     "peopleOfQuota": "{count, plural, one {# Person} other {# Personen}} von {quota} Plätzen",
     "guestListCount": "Gästeliste ({count, plural, one {# Person} other {# Personen}})",
@@ -431,8 +409,7 @@
     "addedBy": "Eingetragen von",
     "addedByPlaceholder": "z. B. Dennis",
     "infos": "Infos",
-    "noInfos": "Noch keine Infos.",
-    "addInfos": "Jetzt ergänzen",
+    "open": "Noch offen",
     "deleteConfirm": "Show „{title}“ inklusive Ablauf und Gästeliste löschen?",
     "delete": "Show löschen",
     "print": "Drucken",
@@ -445,6 +422,7 @@
     "manageTemplates": "Vorlagen verwalten",
     "packingList": "Packliste",
     "noPackingList": "Keine Packliste ausgewählt.",
+    "addPackingList": "+ Packliste",
     "choosePackingList": "Packliste auswählen",
     "usePackingList": "Übernehmen",
     "changePackingListConfirm": "Packliste ändern? Häkchen bei Teilen, die nicht auf der neuen Liste stehen, gehen dabei verloren.",
@@ -472,8 +450,6 @@
     "tour": "Tour / Reihe",
     "tourPlaceholder": "optional, z. B. Sommer 2027",
     "deal": "Deal",
-    "contactsHint": "Venue, Veranstalter, Ansprechpersonen und Crew tragt ihr auf der Show-Seite ein.",
-    "contactsHintNew": "Venue, Veranstalter, Ansprechpersonen und Crew tragt ihr nach dem Anlegen auf der Show-Seite ein.",
     "feePlaceholder": "z. B. 400 € + Catering + Fahrtkosten",
     "guestQuota": "Gästelistenplätze",
     "logistics": "Logistik",
@@ -834,6 +810,13 @@
       "person": "z. B. am besten per Signal erreichbar, isst vegan",
       "organization": "z. B. Kapazität, Bühnenmaße, Ladezone, Deal-Konditionen"
     }
+  },
+  "select": {
+    "choose": "Auswählen …",
+    "more": "Weitere …",
+    "change": "Ändern …",
+    "search": "{label} suchen",
+    "noResults": "Nichts gefunden."
   },
   "contactPicker": {
     "search": "Suche",

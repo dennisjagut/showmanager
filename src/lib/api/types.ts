@@ -23,8 +23,7 @@ export type ShowList = Schemas["ShowList"];
 export type ShowRow = Schemas["ShowRow"];
 export type ShowPacking = Schemas["ShowPacking"];
 export type ShowContact = Schemas["ShowContact"];
-export type ShowContacts = Schemas["ShowContactsIn"];
-export type ShowCrew = Schemas["ShowCrewIn"];
+export type ShowSave = Schemas["ShowIn"];
 export type BandMember = Schemas["BandMember"];
 export type ContactShow = Schemas["ContactShow"];
 

@@ -78,3 +78,10 @@ class PackingMarks(ApiModel):
 
     packed: set[int] = set()
     repacked: set[int] = set()
+
+
+class ShowPeople(ApiModel):
+    """Everyone linked to a show, ready to be saved: contact IDs per role in their order, and accounts who drive"""
+
+    contacts: dict[ShowContactRole, list[int]]
+    band_drivers: list[int]

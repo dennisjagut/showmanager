@@ -11,8 +11,6 @@ from .schemas import (
     PackingListChoiceIn,
     PackingMarkIn,
     ScheduleItemIn,
-    ShowContactsIn,
-    ShowCrewIn,
     ShowDetails,
     ShowIn,
     ShowList,
@@ -54,7 +52,9 @@ def create_show(body: ShowIn) -> Created:
 
 @router.put("/shows/{show_id}")
 def update_show(show_id: int, body: ShowIn) -> None:
-    service.update_show(show_id, body)
+    """Saves the show with everyone linked to it; whoever is missing in `people` is removed from it"""
+    if not service.update_show(show_id, body):
+        raise HTTPException(status_code=404, detail="Show not found")
 
 
 @router.delete("/shows/{show_id}")
@@ -80,24 +80,6 @@ def add_guest(show_id: int, body: GuestIn) -> None:
 @router.delete("/shows/{show_id}/guests/{guest_id}")
 def delete_guest(show_id: int, guest_id: int) -> None:
     service.delete_guest(show_id, guest_id)
-
-
-@router.put("/shows/{show_id}/contacts")
-def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails:
-    """Links promoters and people to talk to from the contact list; contacts that are missing are unlinked"""
-    details = service.set_contacts(show_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail="Show not found")
-    return details
-
-
-@router.put("/shows/{show_id}/crew")
-def set_crew(show_id: int, body: ShowCrewIn) -> ShowDetails:
-    """Sets crew, photographers and drivers of the show; whoever is missing is removed from it"""
-    details = service.set_crew(show_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail="Show not found")
-    return details
 
 
 @router.get("/band-members")

@@ -38,6 +38,9 @@ export function guestCount(guests: { plusOnes: number }[]): number {
 export const CREW_ROLES = ["crew", "photo", "driver"] as const satisfies readonly ShowContact["role"][];
 export type CrewRole = (typeof CREW_ROLES)[number];
 
+// Who is there already: where the show takes place, who runs it and who to talk to
+export const ON_SITE_ROLES = ["venue", "promoter", "contact"] as const satisfies readonly ShowContact["role"][];
+
 // The people of a show for the daysheet and the export; the venue has a place of its own there. The labels are in the
 // messages under "showContacts.roles".
 export const PEOPLE_ROLES = ["promoter", "contact", ...CREW_ROLES] as const satisfies readonly ShowContact["role"][];

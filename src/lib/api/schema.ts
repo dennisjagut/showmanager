@@ -246,7 +246,10 @@ export interface paths {
         };
         /** Show Details */
         get: operations["show_details_api_v1_shows__show_id__get"];
-        /** Update Show */
+        /**
+         * Update Show
+         * @description Saves the show with everyone linked to it; whoever is missing in `people` is removed from it
+         */
         put: operations["update_show_api_v1_shows__show_id__put"];
         post?: never;
         /** Delete Show */
@@ -336,46 +339,6 @@ export interface paths {
         post?: never;
         /** Delete Guest */
         delete: operations["delete_guest_api_v1_shows__show_id__guests__guest_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shows/{show_id}/contacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Contacts
-         * @description Links promoters and people to talk to from the contact list; contacts that are missing are unlinked
-         */
-        put: operations["set_contacts_api_v1_shows__show_id__contacts_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shows/{show_id}/crew": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Set Crew
-         * @description Sets crew, photographers and drivers of the show; whoever is missing is removed from it
-         */
-        put: operations["set_crew_api_v1_shows__show_id__crew_put"];
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2138,50 +2101,6 @@ export interface components {
             role: "venue" | "promoter" | "contact" | "crew" | "photo" | "driver";
             details: components["schemas"]["ContactDetails"];
         };
-        /**
-         * ShowContactsIn
-         * @description Venue, promoters and people to talk to as they should be afterwards, by contact ID and in this order
-         */
-        ShowContactsIn: {
-            /** Venue */
-            venue?: number | null;
-            /**
-             * Promoters
-             * @default []
-             */
-            promoters: number[];
-            /**
-             * Contacts
-             * @default []
-             */
-            contacts: number[];
-        };
-        /**
-         * ShowCrewIn
-         * @description Everyone who comes along as they should be afterwards, by contact ID and in this order
-         */
-        ShowCrewIn: {
-            /**
-             * Crew
-             * @default []
-             */
-            crew: number[];
-            /**
-             * Photo
-             * @default []
-             */
-            photo: number[];
-            /**
-             * Drivers
-             * @default []
-             */
-            drivers: number[];
-            /**
-             * Banddrivers
-             * @default []
-             */
-            bandDrivers: number[];
-        };
         /** ShowDetails */
         ShowDetails: {
             show: components["schemas"]["Show"];
@@ -2223,6 +2142,7 @@ export interface components {
             notes?: string | null;
             /** Packinglistid */
             packingListId?: number | null;
+            people: components["schemas"]["ShowPeopleIn"];
         };
         /** ShowList */
         ShowList: {
@@ -2241,6 +2161,26 @@ export interface components {
             packingList: components["schemas"]["PackingList"];
             /** Groups */
             groups: components["schemas"]["PackingGroup"][];
+        };
+        /**
+         * ShowPeopleIn
+         * @description Everyone linked to a show as they should be afterwards, by contact ID and in this order
+         */
+        ShowPeopleIn: {
+            /** Venue */
+            venue: number | null;
+            /** Promoters */
+            promoters: number[];
+            /** Contacts */
+            contacts: number[];
+            /** Crew */
+            crew: number[];
+            /** Photo */
+            photo: number[];
+            /** Drivers */
+            drivers: number[];
+            /** Banddrivers */
+            bandDrivers: number[];
         };
         /** ShowRow */
         ShowRow: {
@@ -3253,76 +3193,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_contacts_api_v1_shows__show_id__contacts_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                show_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShowContactsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShowDetails"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_crew_api_v1_shows__show_id__crew_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                show_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShowCrewIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShowDetails"];
                 };
             };
             /** @description Validation Error */

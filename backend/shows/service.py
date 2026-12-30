@@ -21,6 +21,7 @@ from .models import (
     ScheduleTemplate,
     Show,
     ShowContactRole,
+    ShowPeople,
 )
 from .schemas import (
     ContactShow,
@@ -31,12 +32,11 @@ from .schemas import (
     PackingItem,
     ScheduleItemIn,
     ShowContact,
-    ShowContactsIn,
-    ShowCrewIn,
     ShowDetails,
     ShowIn,
     ShowList,
     ShowPacking,
+    ShowPeopleIn,
     ShowRow,
     TemplatesSaveIn,
 )
@@ -190,47 +190,53 @@ def tours() -> list[str]:
 
 def show_values(body: ShowIn) -> dict[str, object]:
     """A packing list that no longer exists (deleted meanwhile) is not saved"""
-    values = body.model_dump()
+    values = body.model_dump(exclude={"people"})
     if body.packing_list_id and not masterdata.find_packing_list(body.packing_list_id):
         values["packing_list_id"] = None
     return values
 
 
+def show_people(body: ShowPeopleIn) -> ShowPeople:
+    """
+    Contacts and accounts that do not exist (any more) are left out, someone listed twice in one role only counts
+    once, and only an organization can be the venue
+    """
+    kinds = {d.contact.id: d.contact.kind for d in contacts.all_details()}
+    return ShowPeople(
+        contacts={
+            "venue": [body.venue] if body.venue is not None and kinds.get(body.venue) == "organization" else [],
+            "promoter": known_ids(body.promoters, kinds),
+            "contact": known_ids(body.contacts, kinds),
+            "crew": known_ids(body.crew, kinds),
+            "photo": known_ids(body.photo, kinds),
+            "driver": known_ids(body.drivers, kinds),
+        },
+        band_drivers=known_ids(body.band_drivers, {m.id for m in band_members()}),
+    )
+
+
 def create_show(body: ShowIn) -> int:
-    return repository.insert(show_values(body))
+    return repository.insert(show_values(body), show_people(body.people))
 
 
-def update_show(show_id: int, body: ShowIn) -> None:
-    repository.update(show_id, show_values(body))
+def update_show(show_id: int, body: ShowIn) -> bool:
+    """False if the show does not exist (any more)"""
+    if not repository.find_by_id(show_id):
+        return False
+    repository.update(show_id, show_values(body), show_people(body.people))
+    return True
 
 
 def delete_show(show_id: int) -> None:
     repository.delete(show_id)
 
 
-# --- Contacts --------------------------------------------------------------------------------------------------------
+# --- Contacts and band members ---------------------------------------------------------------------------------------
 
 
 def known_ids(ids: list[int], existing: Container[int]) -> list[int]:
     """Without IDs that do not exist (any more), and each only once"""
     return [i for i in dict.fromkeys(ids) if i in existing]
-
-
-def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails | None:
-    """
-    Links venue, promoters and people to talk to from the contact list and returns the show as saved. IDs of contacts
-    that do not exist (any more) are left out, a contact listed twice in one role only counts once, and only an
-    organization can be the venue. None if the show does not exist.
-    """
-    if not repository.find_by_id(show_id):
-        return None
-    kinds = {d.contact.id: d.contact.kind for d in contacts.all_details()}
-    venue = [body.venue] if body.venue is not None and kinds.get(body.venue) == "organization" else []
-    repository.save_contacts(
-        show_id,
-        {"venue": venue, "promoter": known_ids(body.promoters, kinds), "contact": known_ids(body.contacts, kinds)},
-    )
-    return show_details(show_id)
 
 
 def shows_of_contact(contact_id: int) -> list[ContactShow]:
@@ -243,31 +249,8 @@ def shows_of_contact(contact_id: int) -> list[ContactShow]:
     return list(shows.values())
 
 
-# --- Crew ------------------------------------------------------------------------------------------------------------
-
-
 def band_members() -> list[BandMember]:
     return [BandMember(id=u.id, username=u.username) for u in accounts.find_users()]
-
-
-def set_crew(show_id: int, body: ShowCrewIn) -> ShowDetails | None:
-    """
-    Sets crew, photographers and drivers and returns the show as saved. Contacts and accounts that do not exist (any
-    more) are left out. None if the show does not exist.
-    """
-    if not repository.find_by_id(show_id):
-        return None
-    contact_ids = {d.contact.id for d in contacts.all_details()}
-    repository.save_crew(
-        show_id,
-        {
-            "crew": known_ids(body.crew, contact_ids),
-            "photo": known_ids(body.photo, contact_ids),
-            "driver": known_ids(body.drivers, contact_ids),
-        },
-        known_ids(body.band_drivers, {m.id for m in band_members()}),
-    )
-    return show_details(show_id)
 
 
 # --- Running order ---------------------------------------------------------------------------------------------------
