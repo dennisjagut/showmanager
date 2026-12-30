@@ -12,6 +12,7 @@ TABLES = [
     "schedule_templates",
     "show_packing_marks",
     "show_contacts",
+    "show_band_drivers",
     "contacts",
     "contact_roles",
     "contact_affiliations",

@@ -1,7 +1,16 @@
 """Database access of the module: the SQL for shows, their schedule and guests, and the schedule templates."""
 
 from ..core import db
-from .models import Guest, PackingMarks, PackingStage, ScheduleItem, ScheduleTemplate, Show, ShowContactRole
+from .models import (
+    BandMember,
+    Guest,
+    PackingMarks,
+    PackingStage,
+    ScheduleItem,
+    ScheduleTemplate,
+    Show,
+    ShowContactRole,
+)
 from .schemas import TemplateIn
 
 SHOW_FIELDS = [
@@ -74,12 +83,13 @@ def drop_stale_marks(w: db.Writer, show_id: int) -> None:
 
 
 def delete(show_id: int) -> None:
-    """Deletes the show with its schedule, guest list, packing marks and links to contacts; the contacts stay"""
+    """Deletes the show with its schedule, guest list, packing marks, drivers and links to contacts; the contacts stay"""
     with db.write() as w:
         w.execute("delete from show_packing_marks where show_id = ?", (show_id,))
         w.execute("delete from show_schedule where show_id = ?", (show_id,))
         w.execute("delete from show_guests where show_id = ?", (show_id,))
         w.execute("delete from show_contacts where show_id = ?", (show_id,))
+        w.execute("delete from show_band_drivers where show_id = ?", (show_id,))
         w.execute("delete from shows where id = ?", (show_id,))
 
 
@@ -155,16 +165,46 @@ def find_shows_of_contact(contact_id: int) -> list[tuple[Show, ShowContactRole]]
     return [(Show.model_validate(r), r["sc_role"]) for r in rows]
 
 
+def _replace_contacts(w: db.Writer, show_id: int, links: dict[ShowContactRole, list[int]]) -> None:
+    """Replaces the contacts in the given roles, in the given order; the other roles stay as they are"""
+    for role, contact_ids in links.items():
+        w.execute("delete from show_contacts where show_id = ? and role = ?", (show_id, role))
+        for index, contact_id in enumerate(contact_ids):
+            w.execute(
+                "insert into show_contacts (show_id, contact_id, role, sort_order) values (?, ?, ?, ?)",
+                (show_id, contact_id, role, (index + 1) * 10),
+            )
+
+
 def save_contacts(show_id: int, links: dict[ShowContactRole, list[int]]) -> None:
-    """Replaces all contacts of the show, in the given order per role"""
     with db.write() as w:
-        w.execute("delete from show_contacts where show_id = ?", (show_id,))
-        for role, contact_ids in links.items():
-            for index, contact_id in enumerate(contact_ids):
-                w.execute(
-                    "insert into show_contacts (show_id, contact_id, role, sort_order) values (?, ?, ?, ?)",
-                    (show_id, contact_id, role, (index + 1) * 10),
-                )
+        _replace_contacts(w, show_id, links)
+
+
+# --- Crew --------------------------------------------------------------------------------------------------------------
+
+
+def save_crew(show_id: int, links: dict[ShowContactRole, list[int]], band_driver_ids: list[int]) -> None:
+    """Replaces the contacts in the given roles and the band members who drive"""
+    with db.write() as w:
+        _replace_contacts(w, show_id, links)
+        w.execute("delete from show_band_drivers where show_id = ?", (show_id,))
+        for user_id in band_driver_ids:
+            w.execute("insert into show_band_drivers (show_id, user_id) values (?, ?)", (show_id, user_id))
+
+
+def find_band_drivers(show_id: int | None = None) -> dict[int, list[BandMember]]:
+    """Band members who drive per show, by name, for one show or for all without show_id"""
+    where, params = ("", ()) if show_id is None else ("where d.show_id = ?", (show_id,))
+    rows = db.query(
+        f"""select d.show_id, u.id, u.username from show_band_drivers d join users u on u.id = d.user_id
+            {where} order by u.username""",
+        params,
+    )
+    drivers: dict[int, list[BandMember]] = {}
+    for r in rows:
+        drivers.setdefault(r["show_id"], []).append(BandMember.model_validate(r))
+    return drivers
 
 
 # --- Packing list ----------------------------------------------------------------------------------------------------

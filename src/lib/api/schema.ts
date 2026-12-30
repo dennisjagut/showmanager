@@ -361,6 +361,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shows/{show_id}/crew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Crew
+         * @description Sets crew, photographers and drivers of the show; whoever is missing is removed from it
+         */
+        put: operations["set_crew_api_v1_shows__show_id__crew_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/band-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Band Members
+         * @description Everyone with an account, by name, to choose the drivers of a show from
+         */
+        get: operations["band_members_api_v1_band_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contacts/{contact_id}/shows": {
         parameters: {
             query?: never;
@@ -1252,6 +1292,16 @@ export interface components {
             mode: "setup" | "accounts";
             user: components["schemas"]["CurrentUser"] | null;
         };
+        /**
+         * BandMember
+         * @description An account as the driver of a show (table show_band_drivers)
+         */
+        BandMember: {
+            /** Id */
+            id: number;
+            /** Username */
+            username: string;
+        };
         /** CalculatorData */
         CalculatorData: {
             inquiry: components["schemas"]["CalculatorInquiry"];
@@ -1539,7 +1589,7 @@ export interface components {
         ContactShow: {
             show: components["schemas"]["Show"];
             /** Roles */
-            roles: ("venue" | "promoter" | "contact")[];
+            roles: ("venue" | "promoter" | "contact" | "crew" | "photo" | "driver")[];
         };
         /**
          * Created
@@ -2085,12 +2135,12 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "venue" | "promoter" | "contact";
+            role: "venue" | "promoter" | "contact" | "crew" | "photo" | "driver";
             details: components["schemas"]["ContactDetails"];
         };
         /**
          * ShowContactsIn
-         * @description All contacts of the show as they should be afterwards, by contact ID and in this order
+         * @description Venue, promoters and people to talk to as they should be afterwards, by contact ID and in this order
          */
         ShowContactsIn: {
             /** Venue */
@@ -2106,6 +2156,32 @@ export interface components {
              */
             contacts: number[];
         };
+        /**
+         * ShowCrewIn
+         * @description Everyone who comes along as they should be afterwards, by contact ID and in this order
+         */
+        ShowCrewIn: {
+            /**
+             * Crew
+             * @default []
+             */
+            crew: number[];
+            /**
+             * Photo
+             * @default []
+             */
+            photo: number[];
+            /**
+             * Drivers
+             * @default []
+             */
+            drivers: number[];
+            /**
+             * Banddrivers
+             * @default []
+             */
+            bandDrivers: number[];
+        };
         /** ShowDetails */
         ShowDetails: {
             show: components["schemas"]["Show"];
@@ -2116,6 +2192,8 @@ export interface components {
             packing: components["schemas"]["ShowPacking"] | null;
             /** Contacts */
             contacts: components["schemas"]["ShowContact"][];
+            /** Banddrivers */
+            bandDrivers: components["schemas"]["BandMember"][];
         };
         /** ShowIn */
         ShowIn: {
@@ -2172,6 +2250,14 @@ export interface components {
             showtime: string | null;
             /** Guestcount */
             guestCount: number;
+            /** Crew */
+            crew: components["schemas"]["Contact"][];
+            /** Photo */
+            photo: components["schemas"]["Contact"][];
+            /** Drivers */
+            drivers: components["schemas"]["Contact"][];
+            /** Banddrivers */
+            bandDrivers: components["schemas"]["BandMember"][];
         };
         /** Song */
         Song: {
@@ -3211,6 +3297,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_crew_api_v1_shows__show_id__crew_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                show_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShowCrewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShowDetails"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    band_members_api_v1_band_members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BandMember"][];
                 };
             };
         };

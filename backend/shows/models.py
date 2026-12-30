@@ -1,5 +1,5 @@
-"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts and
-schedule_templates."""
+"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts,
+show_band_drivers and schedule_templates."""
 
 from typing import Literal
 
@@ -7,10 +7,11 @@ from ..core.base import ApiModel
 
 ShowStatus = Literal["option", "confirmed", "cancelled"]
 
-# What a linked contact is for a show: the venue where it takes place (one organization), its promoters, or a person to
-# talk to (on site, production, booking …)
-ShowContactRole = Literal["venue", "promoter", "contact"]
-SHOW_CONTACT_ROLES: list[ShowContactRole] = ["venue", "promoter", "contact"]
+# What a linked contact is for a show: the venue where it takes place (one organization), its promoters, a person to
+# talk to (on site, production, booking …), or someone who comes along: crew (sound, light …), photographer or driver.
+# Band members who drive are not contacts but accounts, see BandMember.
+ShowContactRole = Literal["venue", "promoter", "contact", "crew", "photo", "driver"]
+SHOW_CONTACT_ROLES: list[ShowContactRole] = ["venue", "promoter", "contact", "crew", "photo", "driver"]
 
 # Packed for the trip to the show, or packed again after it
 PackingStage = Literal["packed", "repacked"]
@@ -55,6 +56,13 @@ class Guest(ApiModel):
     plus_ones: int
     added_by: str | None
     note: str | None
+
+
+class BandMember(ApiModel):
+    """An account as the driver of a show (table show_band_drivers)"""
+
+    id: int
+    username: str
 
 
 class ScheduleTemplate(ApiModel):

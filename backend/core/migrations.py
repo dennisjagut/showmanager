@@ -516,4 +516,18 @@ CREATE TABLE `song_comments` (
             """CREATE INDEX `song_replies_comment` ON `song_replies` (`comment_id`);""",
         ],
     ),
+    (
+        "0015_show_band_drivers",
+        [
+            """-- Band members (accounts) who drive to a show. Drivers from outside the band, crew and photographers are contacts
+-- in show_contacts, with the roles 'driver', 'crew' and 'photo'.
+CREATE TABLE `show_band_drivers` (
+	`show_id` integer NOT NULL,
+	`user_id` integer NOT NULL,
+	PRIMARY KEY (`show_id`, `user_id`),
+	FOREIGN KEY (`show_id`) REFERENCES `shows`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
+);""",
+        ],
+    ),
 ]

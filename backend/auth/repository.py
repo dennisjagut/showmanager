@@ -76,6 +76,7 @@ def delete_user(user_id: int) -> None:
         w.execute("update song_revisions set uploader_id = null where uploader_id = ?", (user_id,))
         w.execute("update song_comments set author_id = null where author_id = ?", (user_id,))
         w.execute("update song_replies set author_id = null where author_id = ?", (user_id,))
+        w.execute("delete from show_band_drivers where user_id = ?", (user_id,))
         w.execute("delete from sessions where user_id = ?", (user_id,))
         w.execute("delete from users where id = ?", (user_id,))
 

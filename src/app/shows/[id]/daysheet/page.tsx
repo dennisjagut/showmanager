@@ -73,7 +73,7 @@ export default async function Daysheet({ params }: { params: Promise<{ id: strin
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2 print:grid-cols-2">
-          <ContactsInfo contacts={data.contacts} />
+          <ContactsInfo contacts={data.contacts} bandDrivers={data.bandDrivers} />
           <LogisticsInfo show={s} />
         </section>
 

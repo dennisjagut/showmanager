@@ -12,30 +12,32 @@ import { DateBlock } from "@/features/shows/components/DateBlock";
 import { RelativeDay } from "@/features/shows/components/RelativeDay";
 import { LogisticsInfo } from "@/features/shows/components/Infos";
 import { ShowContactsCard } from "@/features/shows/components/ShowContactsCard";
+import { ShowCrewCard } from "@/features/shows/components/ShowCrewCard";
 import { getContacts } from "@/features/contacts/api";
 import { getPackingLists } from "@/features/masterdata/api";
 import { PackingListCard } from "@/features/shows/components/PackingListCard";
 import { ScheduleInput } from "@/features/shows/components/ScheduleInput";
 import { formatLongDate } from "@/lib/dates";
 import { guestCount, mapsLink, place, venueOf } from "@/features/shows/infos";
-import { getShow, getTemplates } from "@/features/shows/api";
+import { getBandMembers, getShow, getTemplates } from "@/features/shows/api";
 import { SHOW_STATUS_TONE } from "@/features/shows/status";
 
 export const dynamic = "force-dynamic";
 
 export default async function ShowPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [data, templateList, packingLists, contactList, t, tc, ts, locale] = await Promise.all([
+  const [data, templateList, packingLists, contactList, bandMembers, t, tc, ts, locale] = await Promise.all([
     getShow(id),
     getTemplates(),
     getPackingLists(),
     getContacts(),
+    getBandMembers(),
     getTranslations("show"),
     getTranslations("common"),
     getTranslations("showStatus"),
     getLocale(),
   ]);
-  const { show: s, schedule, guests, packing, contacts } = data;
+  const { show: s, schedule, guests, packing, contacts, bandDrivers } = data;
 
   const people = guestCount(guests);
   const venue = venueOf(contacts);
@@ -157,6 +159,14 @@ export default async function ShowPage({ params }: { params: Promise<{ id: strin
 
         <div className="space-y-6">
           <ShowContactsCard showId={s.id} contacts={contacts} allContacts={contactList.rows} />
+
+          <ShowCrewCard
+            showId={s.id}
+            contacts={contacts}
+            bandDrivers={bandDrivers}
+            allContacts={contactList.rows}
+            bandMembers={bandMembers}
+          />
 
           <Card title={t("infos")} className="space-y-4">
             <LogisticsInfo show={s} />

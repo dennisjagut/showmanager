@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 
 from ..core.base import Created
 from . import service
-from .models import ScheduleTemplate
+from .models import BandMember, ScheduleTemplate
 from .schemas import (
     ContactShow,
     GuestIn,
@@ -12,6 +12,7 @@ from .schemas import (
     PackingMarkIn,
     ScheduleItemIn,
     ShowContactsIn,
+    ShowCrewIn,
     ShowDetails,
     ShowIn,
     ShowList,
@@ -88,6 +89,21 @@ def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails:
     if not details:
         raise HTTPException(status_code=404, detail="Show not found")
     return details
+
+
+@router.put("/shows/{show_id}/crew")
+def set_crew(show_id: int, body: ShowCrewIn) -> ShowDetails:
+    """Sets crew, photographers and drivers of the show; whoever is missing is removed from it"""
+    details = service.set_crew(show_id, body)
+    if not details:
+        raise HTTPException(status_code=404, detail="Show not found")
+    return details
+
+
+@router.get("/band-members")
+def band_members() -> list[BandMember]:
+    """Everyone with an account, by name, to choose the drivers of a show from"""
+    return service.band_members()
 
 
 @router.get("/contacts/{contact_id}/shows")

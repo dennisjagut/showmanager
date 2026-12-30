@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { PEOPLE_ROLES, contactsOf, guestCount, venueOf } from "@/features/shows/infos";
+import { PEOPLE_ROLES, bandIn, contactsOf, guestCount, venueOf } from "@/features/shows/infos";
 import { allShowDetails } from "@/features/shows/api";
 import { csvResponse, csvText } from "@/lib/csv";
 import { formatDate } from "@/lib/dates";
@@ -15,6 +15,9 @@ const COLUMNS = [
   "address",
   "promoters",
   "contacts",
+  "crew",
+  "photo",
+  "drivers",
   "fee",
   "guestQuota",
   "guests",
@@ -35,7 +38,7 @@ export async function GET() {
     getLocale(),
   ]);
 
-  const content = list.map(({ show: s, schedule, guests, contacts }) => {
+  const content = list.map(({ show: s, schedule, guests, contacts, bandDrivers }) => {
     return [
       formatDate(s.date, locale),
       s.title,
@@ -44,9 +47,12 @@ export async function GET() {
       venueOf(contacts)?.name,
       [venueOf(contacts)?.street, venueOf(contacts)?.location].filter(Boolean).join(", "),
       ...PEOPLE_ROLES.map((role) =>
-        contactsOf(contacts, role)
-          .map((d) => [d.contact.name, d.contact.phone, d.contact.email].filter(Boolean).join(", "))
-          .join("\n"),
+        [
+          ...bandIn(bandDrivers, role).map((m) => m.username),
+          ...contactsOf(contacts, role).map((d) =>
+            [d.contact.name, d.contact.phone, d.contact.email].filter(Boolean).join(", "),
+          ),
+        ].join("\n"),
       ),
       s.fee,
       s.guestQuota,

@@ -24,6 +24,8 @@ export type ShowRow = Schemas["ShowRow"];
 export type ShowPacking = Schemas["ShowPacking"];
 export type ShowContact = Schemas["ShowContact"];
 export type ShowContacts = Schemas["ShowContactsIn"];
+export type ShowCrew = Schemas["ShowCrewIn"];
+export type BandMember = Schemas["BandMember"];
 export type ContactShow = Schemas["ContactShow"];
 
 export type Contact = Schemas["Contact"];

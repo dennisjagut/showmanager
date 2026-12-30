@@ -1,15 +1,27 @@
 """Business logic of the module. The router calls only this, this calls the repository."""
 
 import re
+from collections.abc import Container
 
+from ..auth import repository as accounts
 from ..contacts import service as contacts
+from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
 from ..core.dates import today_iso
 from ..masterdata import repository as masterdata
 from ..masterdata.models import PackingList, PackingListCategory, PackingListItem
 from ..masterdata.service import group_items
 from . import repository
-from .models import SHOW_CONTACT_ROLES, Guest, PackingMarks, ScheduleItem, ScheduleTemplate, Show, ShowContactRole
+from .models import (
+    SHOW_CONTACT_ROLES,
+    BandMember,
+    Guest,
+    PackingMarks,
+    ScheduleItem,
+    ScheduleTemplate,
+    Show,
+    ShowContactRole,
+)
 from .schemas import (
     ContactShow,
     GuestIn,
@@ -20,6 +32,7 @@ from .schemas import (
     ScheduleItemIn,
     ShowContact,
     ShowContactsIn,
+    ShowCrewIn,
     ShowDetails,
     ShowIn,
     ShowList,
@@ -81,7 +94,7 @@ def packing(
 def show_contacts(
     show_id: int, links: list[tuple[int, int, ShowContactRole]], details: dict[int, ContactDetails]
 ) -> list[ShowContact]:
-    """The contacts of one show: promoters first, then the people to talk to, each in their order"""
+    """The contacts of one show by role (see SHOW_CONTACT_ROLES), each in their order"""
     return [
         ShowContact(role=role, details=details[contact_id])
         for role in SHOW_CONTACT_ROLES
@@ -104,6 +117,7 @@ def all_show_details() -> list[ShowDetails]:
     categories = masterdata.find_categories()
     items = masterdata.find_items()
     marks = repository.find_marks()
+    band_drivers = repository.find_band_drivers()
     return [
         ShowDetails(
             show=show,
@@ -111,9 +125,14 @@ def all_show_details() -> list[ShowDetails]:
             guests=[g for g in guests if g.show_id == show.id],
             packing=packing(show, lists, categories, items, marks.get(show.id, PackingMarks())),
             contacts=show_contacts(show.id, links, details),
+            band_drivers=band_drivers.get(show.id, []),
         )
         for show in repository.find_all()
     ]
+
+
+def in_role(show: ShowDetails, role: ShowContactRole) -> list[Contact]:
+    return [c.details.contact for c in show.contacts if c.role == role]
 
 
 def list_shows(view: str, tour: str) -> ShowList:
@@ -121,9 +140,13 @@ def list_shows(view: str, tour: str) -> ShowList:
     rows = [
         ShowRow(
             show=d.show,
-            venue=next((c.details.contact for c in d.contacts if c.role == "venue"), None),
+            venue=next(iter(in_role(d, "venue")), None),
             showtime=next((p.time for p in d.schedule if SHOWTIME.search(p.item)), None),
             guest_count=guest_count(d.guests),
+            crew=in_role(d, "crew"),
+            photo=in_role(d, "photo"),
+            drivers=in_role(d, "driver"),
+            band_drivers=d.band_drivers,
         )
         for d in all_show_details()
     ]
@@ -157,6 +180,7 @@ def show_details(show_id: int) -> ShowDetails | None:
             repository.find_marks(show_id).get(show_id, PackingMarks()),
         ),
         contacts=show_contacts(show_id, links, contact_details() if links else {}),
+        band_drivers=repository.find_band_drivers(show_id).get(show_id, []),
     )
 
 
@@ -187,22 +211,24 @@ def delete_show(show_id: int) -> None:
 # --- Contacts --------------------------------------------------------------------------------------------------------
 
 
+def known_ids(ids: list[int], existing: Container[int]) -> list[int]:
+    """Without IDs that do not exist (any more), and each only once"""
+    return [i for i in dict.fromkeys(ids) if i in existing]
+
+
 def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails | None:
     """
-    Links contacts from the contact list to the show and returns it as saved. IDs of contacts that do not exist (any
-    more) are left out, a contact listed twice in one role only counts once, and only an organization can be the venue.
-    None if the show does not exist.
+    Links venue, promoters and people to talk to from the contact list and returns the show as saved. IDs of contacts
+    that do not exist (any more) are left out, a contact listed twice in one role only counts once, and only an
+    organization can be the venue. None if the show does not exist.
     """
     if not repository.find_by_id(show_id):
         return None
     kinds = {d.contact.id: d.contact.kind for d in contacts.all_details()}
-
-    def known(ids: list[int]) -> list[int]:
-        return [i for n, i in enumerate(ids) if i in kinds and i not in ids[:n]]
-
     venue = [body.venue] if body.venue is not None and kinds.get(body.venue) == "organization" else []
     repository.save_contacts(
-        show_id, {"venue": venue, "promoter": known(body.promoters), "contact": known(body.contacts)}
+        show_id,
+        {"venue": venue, "promoter": known_ids(body.promoters, kinds), "contact": known_ids(body.contacts, kinds)},
     )
     return show_details(show_id)
 
@@ -215,6 +241,33 @@ def shows_of_contact(contact_id: int) -> list[ContactShow]:
     for entry in shows.values():
         entry.roles.sort(key=SHOW_CONTACT_ROLES.index)
     return list(shows.values())
+
+
+# --- Crew ------------------------------------------------------------------------------------------------------------
+
+
+def band_members() -> list[BandMember]:
+    return [BandMember(id=u.id, username=u.username) for u in accounts.find_users()]
+
+
+def set_crew(show_id: int, body: ShowCrewIn) -> ShowDetails | None:
+    """
+    Sets crew, photographers and drivers and returns the show as saved. Contacts and accounts that do not exist (any
+    more) are left out. None if the show does not exist.
+    """
+    if not repository.find_by_id(show_id):
+        return None
+    contact_ids = {d.contact.id for d in contacts.all_details()}
+    repository.save_crew(
+        show_id,
+        {
+            "crew": known_ids(body.crew, contact_ids),
+            "photo": known_ids(body.photo, contact_ids),
+            "driver": known_ids(body.drivers, contact_ids),
+        },
+        known_ids(body.band_drivers, {m.id for m in band_members()}),
+    )
+    return show_details(show_id)
 
 
 # --- Running order ---------------------------------------------------------------------------------------------------

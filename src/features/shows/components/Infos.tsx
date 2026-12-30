@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { PhoneLink } from "@/features/contacts/components/ContactChannels";
-import type { Show, ShowContact } from "@/lib/api/types";
-import { PEOPLE_ROLES, contactsOf, logisticsBlocks, positionAt } from "@/features/shows/infos";
+import type { BandMember, Show, ShowContact } from "@/lib/api/types";
+import { PEOPLE_ROLES, bandIn, contactsOf, logisticsBlocks, positionAt } from "@/features/shows/infos";
 
 export function InfoBlock({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -12,18 +12,24 @@ export function InfoBlock({ title, children }: { title: string; children: React.
   );
 }
 
-// Promoters and people to talk to with phone and email, for the daysheet
-export function ContactsInfo({ contacts }: { contacts: ShowContact[] }) {
+// Promoters, people to talk to and crew with phone and email, for the daysheet
+export function ContactsInfo({ contacts, bandDrivers }: { contacts: ShowContact[]; bandDrivers: BandMember[] }) {
   const t = useTranslations("showContacts");
   const promoterIds = contactsOf(contacts, "promoter").map((d) => d.contact.id);
   return (
     <>
       {PEOPLE_ROLES.map((role) => {
         const list = contactsOf(contacts, role);
-        if (list.length === 0) return null;
+        const band = bandIn(bandDrivers, role);
+        if (list.length === 0 && band.length === 0) return null;
         return (
           <InfoBlock key={role} title={t(`roles.${role}`)}>
             <ul className="space-y-2 whitespace-normal">
+              {band.map((m) => (
+                <li key={`band-${m.id}`} className="font-medium">
+                  {m.username}
+                </li>
+              ))}
               {list.map((d) => {
                 const position = positionAt(d, promoterIds);
                 return (

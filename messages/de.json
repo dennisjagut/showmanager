@@ -250,6 +250,9 @@
         "address": "Adresse",
         "promoters": "Veranstalter",
         "contacts": "Ansprechpersonen",
+        "crew": "Crew",
+        "photo": "Foto",
+        "drivers": "Fahrer",
         "fee": "Gage / Deal",
         "guestQuota": "Gästeliste-Kontingent",
         "guests": "Gäste (Personen)",
@@ -319,27 +322,41 @@
   },
   "showContacts": {
     "title": "Kontakte",
+    "crewTitle": "Crew, Foto & Fahrer",
     "roles": {
       "venue": "Venue",
       "promoter": "Veranstalter",
-      "contact": "Ansprechpersonen"
+      "contact": "Ansprechpersonen",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer"
     },
     "add": {
       "venue": "+ Venue",
       "promoter": "+ Veranstalter",
-      "contact": "+ Ansprechperson"
+      "contact": "+ Ansprechperson",
+      "crew": "+ Crew",
+      "photo": "+ Foto",
+      "driver": "+ Fahrer"
     },
     "empty": {
       "venue": "Noch keine Venue verknüpft.",
       "promoter": "Noch kein Veranstalter verknüpft.",
-      "contact": "Noch keine Ansprechperson verknüpft."
+      "contact": "Noch keine Ansprechperson verknüpft.",
+      "crew": "Noch keine Crew eingetragen.",
+      "photo": "Noch niemand für Fotos eingetragen.",
+      "driver": "Noch kein Fahrer eingetragen."
     },
     "pick": {
       "venue": "Venue auswählen",
       "promoter": "Veranstalter auswählen",
-      "contact": "Ansprechpersonen auswählen"
+      "contact": "Ansprechpersonen auswählen",
+      "crew": "Crew auswählen",
+      "photo": "Foto auswählen",
+      "driver": "Fahrer auswählen"
     },
     "pickHint": "Nur Kontakte aus eurer Kontaktliste.",
+    "fromBand": "Aus der Band",
     "change": "Ändern",
     "theVenue": "Die Venue",
     "atOrganizations": "Bei {names}",
@@ -347,7 +364,10 @@
     "roleAtShow": {
       "venue": "Venue",
       "promoter": "Veranstalter",
-      "contact": "Ansprechperson"
+      "contact": "Ansprechperson",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer"
     }
   },
   "shows": {
@@ -366,9 +386,17 @@
     "venueOpen": "Venue noch offen",
     "time": "{time} Uhr",
     "guests": "Gäste {count}",
-    "guestsOfQuota": "Gäste {count} / {quota}",
     "emptyUpcoming": "Keine anstehenden Shows.",
     "empty": "Keine Shows gefunden.",
+    "columns": {
+      "date": "Datum",
+      "show": "Show",
+      "venue": "Venue",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer",
+      "guests": "Gäste"
+    },
     "create": "Show anlegen",
     "countdown": {
       "today": "Heute",
@@ -377,7 +405,8 @@
       "in": "in",
       "show": "Show",
       "days": "Tagen"
-    }
+    },
+    "nothing": "Nichts eingetragen"
   },
   "show": {
     "newTitle": "Neue Show",
@@ -443,12 +472,12 @@
     "tour": "Tour / Reihe",
     "tourPlaceholder": "optional, z. B. Sommer 2027",
     "deal": "Deal",
-    "contactsHint": "Venue, Veranstalter und Ansprechpersonen verknüpft ihr auf der Show-Seite, nur aus euren Kontakten.",
-    "contactsHintNew": "Venue, Veranstalter und Ansprechpersonen verknüpft ihr nach dem Anlegen auf der Show-Seite, nur aus euren Kontakten.",
+    "contactsHint": "Venue, Veranstalter, Ansprechpersonen und Crew tragt ihr auf der Show-Seite ein.",
+    "contactsHintNew": "Venue, Veranstalter, Ansprechpersonen und Crew tragt ihr nach dem Anlegen auf der Show-Seite ein.",
     "feePlaceholder": "z. B. 400 € + Catering + Fahrtkosten",
     "guestQuota": "Gästelistenplätze",
     "logistics": "Logistik",
-    "travelPlaceholder": "Abfahrt, Treffpunkt, Fahrer, Parken …",
+    "travelPlaceholder": "Abfahrt, Treffpunkt, Parken …",
     "hotelPlaceholder": "Name, Adresse, Check-in, Zimmer …",
     "techPlaceholder": "Backline vor Ort, Bühnengröße, Stageplot, Ton …",
     "notesPlaceholder": "Catering, Merch, WLAN, Garderobe …",
