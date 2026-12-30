@@ -4,6 +4,7 @@ export const MODULES = [
   { id: "dashboard", href: "/", icon: "🏠", isActive: (p: string) => p === "/" },
   { id: "todos", href: "/todos", icon: "✅", isActive: (p: string) => p.startsWith("/todos") },
   { id: "shows", href: "/shows", icon: "🎤", isActive: (p: string) => p.startsWith("/shows") },
+  { id: "songs", href: "/songs", icon: "💿", isActive: (p: string) => p.startsWith("/songs") },
   {
     id: "applications",
     href: "/applications",

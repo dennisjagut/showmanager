@@ -1,8 +1,10 @@
-"""Deletes ALL tables of the configured database, so the next start of the API sets it up from scratch.
+"""Deletes ALL tables of the configured database and the audio files of the songs, so the next start of the API sets it
+up from scratch.
 
 Usage: .venv/bin/python -m backend.reset --yes
 """
 
+import shutil
 import sys
 
 from .core import config
@@ -10,7 +12,7 @@ from .core import config
 
 def main() -> None:
     if "--yes" not in sys.argv:
-        print(f"This deletes all data in {config.DATABASE_PATH}. Run it again with --yes to confirm.")
+        print(f"This deletes all data in {config.DATABASE_PATH} and {config.SONGS_PATH}. Run it again with --yes to confirm.")
         sys.exit(1)
     from .core import db
 
@@ -23,6 +25,7 @@ def main() -> None:
     for (name, _) in rows:
         conn.execute(f'drop table if exists "{name}"')
     conn.commit()
+    shutil.rmtree(config.SONGS_PATH, ignore_errors=True)
     names = ", ".join(name for name, _ in rows)
     print(f"Dropped {names} from {config.DATABASE_PATH}" if rows else f"{config.DATABASE_PATH} was already empty")
 

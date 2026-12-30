@@ -22,6 +22,10 @@ TABLES = [
     "calculator_inquiry",
     "todo_projects",
     "todos",
+    "songs",
+    "song_revisions",
+    "song_comments",
+    "song_replies",
 ]
 
 

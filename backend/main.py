@@ -1,6 +1,6 @@
 """The FastAPI app. All routes live under /api/v1, the frontend reaches them through a rewrite in next.config.ts.
 
-Each module (applications, shows, contacts, masterdata, calculator, todos, push, backup, auth) is a package with the
+Each module (applications, shows, contacts, masterdata, calculator, todos, songs, push, backup, auth) is a package with the
 same layers: router.py (HTTP) → service.py (business logic) → repository.py (SQL), plus models.py (entities) and
 schemas.py (what the API receives and returns). Shared parts are in core/.
 """
@@ -21,6 +21,7 @@ from .contacts.router import router as contacts
 from .masterdata.router import router as masterdata
 from .push.router import router as push
 from .shows.router import router as shows
+from .songs.router import router as songs
 from .todos import reminders
 from .todos.router import router as todos
 
@@ -45,7 +46,7 @@ app = FastAPI(
 
 # Everything except the login and the setup of the first account needs a login
 protected = APIRouter(dependencies=[Depends(require_login)])
-for router in (applications, shows, contacts, masterdata, calculator, todos, push, backup):
+for router in (applications, shows, contacts, masterdata, calculator, todos, songs, push, backup):
     protected.include_router(router)
 protected.include_router(users, dependencies=[Depends(require_admin)])
 
