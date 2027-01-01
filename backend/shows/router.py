@@ -1,24 +1,28 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from fastapi import APIRouter, HTTPException
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException
+
+from ..auth.dependencies import require_login
+from ..auth.models import User
 from ..core.base import Created
 from . import service
-from .models import ScheduleTemplate
+from .models import BandMember
 from .schemas import (
     ContactShow,
     GuestIn,
     PackingListChoiceIn,
     PackingMarkIn,
     ScheduleItemIn,
-    ShowContactsIn,
     ShowDetails,
     ShowIn,
     ShowList,
-    TemplatesSaveIn,
 )
 
 router = APIRouter(tags=["shows"])
+
+LoggedIn = Annotated[User, Depends(require_login)]
 
 
 @router.get("/shows/details")
@@ -53,7 +57,9 @@ def create_show(body: ShowIn) -> Created:
 
 @router.put("/shows/{show_id}")
 def update_show(show_id: int, body: ShowIn) -> None:
-    service.update_show(show_id, body)
+    """Saves the show with everyone linked to it; whoever is missing in `people` is removed from it"""
+    if not service.update_show(show_id, body):
+        raise HTTPException(status_code=404, detail="Show not found")
 
 
 @router.delete("/shows/{show_id}")
@@ -72,8 +78,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 
 
 @router.post("/shows/{show_id}/guests")
-def add_guest(show_id: int, body: GuestIn) -> None:
-    service.add_guest(show_id, body)
+def add_guest(show_id: int, body: GuestIn, user: LoggedIn) -> None:
+    service.add_guest(show_id, body, user)
 
 
 @router.delete("/shows/{show_id}/guests/{guest_id}")
@@ -81,13 +87,10 @@ def delete_guest(show_id: int, guest_id: int) -> None:
     service.delete_guest(show_id, guest_id)
 
 
-@router.put("/shows/{show_id}/contacts")
-def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails:
-    """Links promoters and people to talk to from the contact list; contacts that are missing are unlinked"""
-    details = service.set_contacts(show_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail="Show not found")
-    return details
+@router.get("/band-members")
+def band_members() -> list[BandMember]:
+    """Everyone with an account, by name, to choose the drivers of a show from"""
+    return service.band_members()
 
 
 @router.get("/contacts/{contact_id}/shows")
@@ -106,14 +109,3 @@ def set_packing_list(show_id: int, body: PackingListChoiceIn) -> None:
 def set_packing_mark(show_id: int, item_id: int, body: PackingMarkIn) -> None:
     """Checks an item of the show's packing list off (or not) as packed for the trip there or packed again after it"""
     service.set_mark(show_id, item_id, body)
-
-
-@router.get("/templates")
-def templates() -> list[ScheduleTemplate]:
-    return service.templates()
-
-
-@router.put("/templates")
-def save_templates(body: TemplatesSaveIn) -> list[ScheduleTemplate]:
-    """Saves all templates at once, in this order: what is missing is deleted, what has no ID is added"""
-    return service.save_templates(body)

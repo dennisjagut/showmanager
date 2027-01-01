@@ -516,4 +516,29 @@ CREATE TABLE `song_comments` (
             """CREATE INDEX `song_replies_comment` ON `song_replies` (`comment_id`);""",
         ],
     ),
+    (
+        "0015_show_band_drivers",
+        [
+            """-- Band members (accounts) who drive to a show. Drivers from outside the band, crew and photographers are contacts
+-- in show_contacts, with the roles 'driver', 'crew' and 'photo'.
+CREATE TABLE `show_band_drivers` (
+	`show_id` integer NOT NULL,
+	`user_id` integer NOT NULL,
+	PRIMARY KEY (`show_id`, `user_id`),
+	FOREIGN KEY (`show_id`) REFERENCES `shows`(`id`) ON UPDATE no action ON DELETE cascade,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
+);""",
+        ],
+    ),
+    (
+        "0016_show_guests_user",
+        [
+            """-- The account that put a guest on the list. added_by only keeps names from before that belong to no account.
+ALTER TABLE `show_guests` ADD `added_by_id` integer REFERENCES `users`(`id`) ON DELETE set null;""",
+            """UPDATE `show_guests` SET `added_by_id` = (
+	SELECT `id` FROM `users` WHERE `users`.`username` = trim(`show_guests`.`added_by`)
+);""",
+            """UPDATE `show_guests` SET `added_by` = NULL WHERE `added_by_id` IS NOT NULL;""",
+        ],
+    ),
 ]

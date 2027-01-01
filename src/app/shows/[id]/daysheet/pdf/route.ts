@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { daysheetPdf } from "@/features/shows/daysheet-pdf";
-import { LOGISTICS_FIELDS } from "@/features/shows/infos";
+import { LOGISTICS_FIELDS, PEOPLE_ROLES, type PeopleRole } from "@/features/shows/infos";
 import { getShow } from "@/features/shows/api";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     status: data.show.status === "confirmed" ? null : ts(data.show.status),
     schedule: t("daysheetSchedule"),
     noSchedule: t("noSchedule"),
-    contacts: { promoter: tsc("roles.promoter"), contact: tsc("roles.contact") },
+    contacts: Object.fromEntries(PEOPLE_ROLES.map((r) => [r, tsc(`roles.${r}`)])) as Record<PeopleRole, string>,
     logistics: Object.fromEntries(LOGISTICS_FIELDS.map((f) => [f, ti(f)])) as Record<
       (typeof LOGISTICS_FIELDS)[number],
       string

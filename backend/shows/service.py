@@ -1,15 +1,28 @@
 """Business logic of the module. The router calls only this, this calls the repository."""
 
 import re
+from collections.abc import Container
 
+from ..auth import repository as accounts
+from ..auth.models import User
 from ..contacts import service as contacts
+from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
 from ..core.dates import today_iso
 from ..masterdata import repository as masterdata
 from ..masterdata.models import PackingList, PackingListCategory, PackingListItem
 from ..masterdata.service import group_items
 from . import repository
-from .models import SHOW_CONTACT_ROLES, Guest, PackingMarks, ScheduleItem, ScheduleTemplate, Show, ShowContactRole
+from .models import (
+    SHOW_CONTACT_ROLES,
+    BandMember,
+    Guest,
+    PackingMarks,
+    ScheduleItem,
+    Show,
+    ShowContactRole,
+    ShowPeople,
+)
 from .schemas import (
     ContactShow,
     GuestIn,
@@ -19,13 +32,12 @@ from .schemas import (
     PackingItem,
     ScheduleItemIn,
     ShowContact,
-    ShowContactsIn,
     ShowDetails,
     ShowIn,
     ShowList,
     ShowPacking,
+    ShowPeopleIn,
     ShowRow,
-    TemplatesSaveIn,
 )
 
 # The item names are free text in the band's language
@@ -81,7 +93,7 @@ def packing(
 def show_contacts(
     show_id: int, links: list[tuple[int, int, ShowContactRole]], details: dict[int, ContactDetails]
 ) -> list[ShowContact]:
-    """The contacts of one show: promoters first, then the people to talk to, each in their order"""
+    """The contacts of one show by role (see SHOW_CONTACT_ROLES), each in their order"""
     return [
         ShowContact(role=role, details=details[contact_id])
         for role in SHOW_CONTACT_ROLES
@@ -104,6 +116,7 @@ def all_show_details() -> list[ShowDetails]:
     categories = masterdata.find_categories()
     items = masterdata.find_items()
     marks = repository.find_marks()
+    band_drivers = repository.find_band_drivers()
     return [
         ShowDetails(
             show=show,
@@ -111,9 +124,14 @@ def all_show_details() -> list[ShowDetails]:
             guests=[g for g in guests if g.show_id == show.id],
             packing=packing(show, lists, categories, items, marks.get(show.id, PackingMarks())),
             contacts=show_contacts(show.id, links, details),
+            band_drivers=band_drivers.get(show.id, []),
         )
         for show in repository.find_all()
     ]
+
+
+def in_role(show: ShowDetails, role: ShowContactRole) -> list[Contact]:
+    return [c.details.contact for c in show.contacts if c.role == role]
 
 
 def list_shows(view: str, tour: str) -> ShowList:
@@ -121,9 +139,13 @@ def list_shows(view: str, tour: str) -> ShowList:
     rows = [
         ShowRow(
             show=d.show,
-            venue=next((c.details.contact for c in d.contacts if c.role == "venue"), None),
+            venue=next(iter(in_role(d, "venue")), None),
             showtime=next((p.time for p in d.schedule if SHOWTIME.search(p.item)), None),
             guest_count=guest_count(d.guests),
+            crew=in_role(d, "crew"),
+            photo=in_role(d, "photo"),
+            drivers=in_role(d, "driver"),
+            band_drivers=d.band_drivers,
         )
         for d in all_show_details()
     ]
@@ -157,6 +179,7 @@ def show_details(show_id: int) -> ShowDetails | None:
             repository.find_marks(show_id).get(show_id, PackingMarks()),
         ),
         contacts=show_contacts(show_id, links, contact_details() if links else {}),
+        band_drivers=repository.find_band_drivers(show_id).get(show_id, []),
     )
 
 
@@ -166,45 +189,53 @@ def tours() -> list[str]:
 
 def show_values(body: ShowIn) -> dict[str, object]:
     """A packing list that no longer exists (deleted meanwhile) is not saved"""
-    values = body.model_dump()
+    values = body.model_dump(exclude={"people"})
     if body.packing_list_id and not masterdata.find_packing_list(body.packing_list_id):
         values["packing_list_id"] = None
     return values
 
 
+def show_people(body: ShowPeopleIn) -> ShowPeople:
+    """
+    Contacts and accounts that do not exist (any more) are left out, someone listed twice in one role only counts
+    once, and only an organization can be the venue
+    """
+    kinds = {d.contact.id: d.contact.kind for d in contacts.all_details()}
+    return ShowPeople(
+        contacts={
+            "venue": [body.venue] if body.venue is not None and kinds.get(body.venue) == "organization" else [],
+            "promoter": known_ids(body.promoters, kinds),
+            "contact": known_ids(body.contacts, kinds),
+            "crew": known_ids(body.crew, kinds),
+            "photo": known_ids(body.photo, kinds),
+            "driver": known_ids(body.drivers, kinds),
+        },
+        band_drivers=known_ids(body.band_drivers, {m.id for m in band_members()}),
+    )
+
+
 def create_show(body: ShowIn) -> int:
-    return repository.insert(show_values(body))
+    return repository.insert(show_values(body), show_people(body.people))
 
 
-def update_show(show_id: int, body: ShowIn) -> None:
-    repository.update(show_id, show_values(body))
+def update_show(show_id: int, body: ShowIn) -> bool:
+    """False if the show does not exist (any more)"""
+    if not repository.find_by_id(show_id):
+        return False
+    repository.update(show_id, show_values(body), show_people(body.people))
+    return True
 
 
 def delete_show(show_id: int) -> None:
     repository.delete(show_id)
 
 
-# --- Contacts --------------------------------------------------------------------------------------------------------
+# --- Contacts and band members ---------------------------------------------------------------------------------------
 
 
-def set_contacts(show_id: int, body: ShowContactsIn) -> ShowDetails | None:
-    """
-    Links contacts from the contact list to the show and returns it as saved. IDs of contacts that do not exist (any
-    more) are left out, a contact listed twice in one role only counts once, and only an organization can be the venue.
-    None if the show does not exist.
-    """
-    if not repository.find_by_id(show_id):
-        return None
-    kinds = {d.contact.id: d.contact.kind for d in contacts.all_details()}
-
-    def known(ids: list[int]) -> list[int]:
-        return [i for n, i in enumerate(ids) if i in kinds and i not in ids[:n]]
-
-    venue = [body.venue] if body.venue is not None and kinds.get(body.venue) == "organization" else []
-    repository.save_contacts(
-        show_id, {"venue": venue, "promoter": known(body.promoters), "contact": known(body.contacts)}
-    )
-    return show_details(show_id)
+def known_ids(ids: list[int], existing: Container[int]) -> list[int]:
+    """Without IDs that do not exist (any more), and each only once"""
+    return [i for i in dict.fromkeys(ids) if i in existing]
 
 
 def shows_of_contact(contact_id: int) -> list[ContactShow]:
@@ -217,31 +248,15 @@ def shows_of_contact(contact_id: int) -> list[ContactShow]:
     return list(shows.values())
 
 
+def band_members() -> list[BandMember]:
+    return [BandMember(id=u.id, username=u.username) for u in accounts.find_users()]
+
+
 # --- Running order ---------------------------------------------------------------------------------------------------
 
 
-def next_number(base: str, existing: list[str]) -> tuple[str, bool]:
-    """
-    Next name for a schedule item that occurs several times: the second "Support" becomes "Support 2" and the
-    existing "Support" becomes "Support 1". Returns the new name and whether the existing one has to be renamed.
-    """
-    pattern = re.compile(rf"^{re.escape(base)} (\d+)$")
-    numbers = [1 if item == base else int(m.group(1)) for item in existing if item == base or (m := pattern.match(item))]
-    if not numbers:
-        return base, False
-    return f"{base} {max(numbers) + 1}", base in existing
-
-
 def add_schedule_item(show_id: int, body: ScheduleItemIn) -> None:
-    """Items from a repeatable template are numbered when they occur more than once"""
-    template = repository.find_template_by_name(body.item)
-    if not template or not template.repeatable:
-        repository.add_schedule_item(show_id, body.time, body.item)
-        return
-    existing = [p.item for p in repository.find_schedule(show_id)]
-    name, rename_first = next_number(body.item, existing)
-    rename = (body.item, f"{body.item} 1") if rename_first else None
-    repository.add_schedule_item(show_id, body.time, name, rename)
+    repository.add_schedule_item(show_id, body.time, body.item)
 
 
 def delete_schedule_item(show_id: int, item_id: int) -> None:
@@ -251,8 +266,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 # --- Guest list ------------------------------------------------------------------------------------------------------
 
 
-def add_guest(show_id: int, body: GuestIn) -> None:
-    repository.insert_guest(show_id, body.name, body.plus_ones or 0, body.added_by, body.note)
+def add_guest(show_id: int, body: GuestIn, user: User) -> None:
+    repository.insert_guest(show_id, body.name, body.plus_ones or 0, user.id, body.note)
 
 
 def delete_guest(show_id: int, guest_id: int) -> None:
@@ -277,27 +292,3 @@ def set_mark(show_id: int, item_id: int, body: PackingMarkIn) -> None:
         return
     if any(i.id == item_id for i in masterdata.find_items(show.packing_list_id)):
         repository.set_mark(show_id, item_id, body.stage, body.done)
-
-
-# --- Templates for the running order ---------------------------------------------------------------------------------
-
-
-def templates() -> list[ScheduleTemplate]:
-    return repository.find_templates()
-
-
-def save_templates(body: TemplatesSaveIn) -> list[ScheduleTemplate]:
-    """
-    Saves the whole list of templates and returns it with the IDs of new ones. IDs that no longer exist (e.g. deleted
-    in a second tab meanwhile) are added as new; an ID sent twice is kept only by the first.
-    """
-    existing = {t.id for t in repository.find_templates()}
-    seen: set[int] = set()
-    templates = []
-    for t in body.templates:
-        keep = t.id in existing and t.id not in seen
-        if keep and t.id is not None:
-            seen.add(t.id)
-        templates.append(t if keep else t.model_copy(update={"id": None}))
-    repository.save_templates(templates)
-    return repository.find_templates()

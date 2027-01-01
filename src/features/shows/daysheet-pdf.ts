@@ -1,9 +1,10 @@
 import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from "pdf-lib";
-import type { Guest, ScheduleItem, Show, ShowContact } from "@/lib/api/types";
+import type { BandMember, Guest, ScheduleItem, Show, ShowContact } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/dates";
 import {
   PEOPLE_ROLES,
   type PeopleRole,
+  bandIn,
   contactsOf,
   guestCount,
   type LogisticsField,
@@ -23,7 +24,13 @@ const BLACK = rgb(0.09, 0.09, 0.11);
 const GREY = rgb(0.45, 0.45, 0.5);
 const LINE = rgb(0.88, 0.88, 0.9);
 
-type Data = { show: Show; schedule: ScheduleItem[]; guests: Guest[]; contacts: ShowContact[] };
+type Data = {
+  show: Show;
+  schedule: ScheduleItem[];
+  guests: Guest[];
+  contacts: ShowContact[];
+  bandDrivers: BandMember[];
+};
 
 // Translated texts, so this module does not depend on the request
 export type DaysheetTexts = {
@@ -34,7 +41,7 @@ export type DaysheetTexts = {
   status: string | null;
   schedule: string;
   noSchedule: string;
-  // Headings of promoters and people to talk to
+  // Headings of promoters, people to talk to and crew
   contacts: Record<PeopleRole, string>;
   logistics: Record<LogisticsField, string>;
   guestList: (people: number) => string;
@@ -53,7 +60,7 @@ type TextOptions = {
 
 /** Builds the daysheet as a PDF – independent of the browser's print dialog, so it also works on phones. */
 export async function daysheetPdf(
-  { show, schedule, guests, contacts }: Data,
+  { show, schedule, guests, contacts, bandDrivers }: Data,
   texts: DaysheetTexts,
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -85,7 +92,8 @@ export async function daysheetPdf(
     const people = contactsOf(contacts, role).map((d) =>
       [d.contact.name, positionAt(d, promoterIds), d.contact.phone, d.contact.email].filter(Boolean).join("\n"),
     );
-    if (people.length > 0) blocks.push([texts.contacts[role], people.join("\n\n")]);
+    const all = [...bandIn(bandDrivers, role).map((m) => m.username), ...people];
+    if (all.length > 0) blocks.push([texts.contacts[role], all.join("\n\n")]);
   }
   for (const [field, text] of logisticsBlocks(show)) blocks.push([texts.logistics[field], text]);
   for (const [title, content] of blocks) {

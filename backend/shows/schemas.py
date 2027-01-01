@@ -1,12 +1,12 @@
 """What the API receives and returns. The entities themselves are in models.py."""
 
-from pydantic import Field, model_validator
+from pydantic import Field
 
 from ..core.base import ApiModel, IsoDate, OptionalCount, OptionalId, OptionalText, RequiredText, Time
 from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
 from ..masterdata.models import PackingList, PackingListCategory, PackingListItem
-from .models import Guest, PackingStage, ScheduleItem, Show, ShowContactRole, ShowStatus
+from .models import BandMember, Guest, PackingStage, ScheduleItem, Show, ShowContactRole, ShowStatus
 
 
 class PackingItem(ApiModel):
@@ -45,8 +45,10 @@ class ShowDetails(ApiModel):
     guests: list[Guest]
     # None if the show has no packing list
     packing: ShowPacking | None
-    # First the venue, then the promoters and the people to talk to, each in their order
+    # First the venue, then promoters, people to talk to, crew, photographers and drivers, each in their order
     contacts: list[ShowContact]
+    # Band members who drive, by name; other drivers are in the contacts
+    band_drivers: list[BandMember]
 
 
 class ShowRow(ApiModel):
@@ -56,6 +58,11 @@ class ShowRow(ApiModel):
     # Time of the first schedule item that looks like the main show
     showtime: str | None
     guest_count: int
+    crew: list[Contact]
+    photo: list[Contact]
+    # Drivers from the contacts, and those from the band
+    drivers: list[Contact]
+    band_drivers: list[BandMember]
 
 
 class ShowList(ApiModel):
@@ -65,6 +72,20 @@ class ShowList(ApiModel):
     options: int
     tours: list[str]
     shows: list[ShowRow]
+
+
+class ShowPeopleIn(ApiModel):
+    """Everyone linked to a show as they should be afterwards, by contact ID and in this order"""
+
+    # An organization; None: no venue yet
+    venue: int | None
+    promoters: list[int] = Field(max_length=50)
+    contacts: list[int] = Field(max_length=50)
+    crew: list[int] = Field(max_length=50)
+    photo: list[int] = Field(max_length=50)
+    drivers: list[int] = Field(max_length=50)
+    # Account IDs of the band members who drive
+    band_drivers: list[int] = Field(max_length=50)
 
 
 class ShowIn(ApiModel):
@@ -79,6 +100,7 @@ class ShowIn(ApiModel):
     tech: OptionalText = None
     notes: OptionalText = None
     packing_list_id: OptionalId = None
+    people: ShowPeopleIn
 
 
 class ScheduleItemIn(ApiModel):
@@ -89,7 +111,6 @@ class ScheduleItemIn(ApiModel):
 class GuestIn(ApiModel):
     name: RequiredText
     plus_ones: OptionalCount = None
-    added_by: OptionalText = None
     note: OptionalText = None
 
 
@@ -97,17 +118,8 @@ class ContactShow(ApiModel):
     """A show a contact is linked to, seen from the contact"""
 
     show: Show
-    # Everything the contact is for this show, e.g. venue and promoter at once; in the order venue, promoter, contact
+    # Everything the contact is for this show, e.g. venue and promoter at once; in the order of SHOW_CONTACT_ROLES
     roles: list[ShowContactRole]
-
-
-class ShowContactsIn(ApiModel):
-    """All contacts of the show as they should be afterwards, by contact ID and in this order"""
-
-    # An organization; None: no venue yet
-    venue: int | None = None
-    promoters: list[int] = Field(default=[], max_length=50)
-    contacts: list[int] = Field(default=[], max_length=50)
 
 
 class PackingListChoiceIn(ApiModel):
@@ -118,24 +130,3 @@ class PackingListChoiceIn(ApiModel):
 class PackingMarkIn(ApiModel):
     stage: PackingStage
     done: bool
-
-
-class TemplateIn(ApiModel):
-    # None for a new template
-    id: int | None = None
-    name: RequiredText
-    repeatable: bool = False
-
-
-class TemplatesSaveIn(ApiModel):
-    """All templates as they should be afterwards, in this order: what is missing is deleted, what has no ID is added"""
-
-    templates: list[TemplateIn] = []
-
-    @model_validator(mode="after")
-    def unique_names(self) -> "TemplatesSaveIn":
-        names = [t.name for t in self.templates]
-        duplicates = sorted({n for n in names if names.count(n) > 1})
-        if duplicates:
-            raise ValueError(f"Template names must be unique: {', '.join(duplicates)}")
-        return self

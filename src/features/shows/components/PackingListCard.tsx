@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ActionButton } from "@/components/ui/ActionButton";
-import { Card } from "@/components/ui/Card";
+import { EditableCard } from "@/components/ui/EditableCard";
 import { SelectField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -137,13 +137,18 @@ export function PackingListCard({
 }) {
   const t = useTranslations("show");
   const tp = useTranslations("packingLists");
+  const tc = useTranslations("common");
 
   if (!packing) {
     return (
-      <Card title={t("packingList")}>
+      <EditableCard
+        key="none"
+        title={t("packingList")}
+        editLabel={t("addPackingList")}
+        form={<PackingListPicker showId={showId} packingLists={packingLists} />}
+      >
         <p className="text-sm text-zinc-500">{t("noPackingList")}</p>
-        <PackingListPicker showId={showId} packingLists={packingLists} />
-      </Card>
+      </EditableCard>
     );
   }
 
@@ -153,9 +158,11 @@ export function PackingListCard({
   const headings = groups.some((g) => g.category);
 
   return (
-    <Card
+    <EditableCard
+      // Choosing another list closes the form
+      key={list.id}
       title={`${t("packingList")}: ${list.name}`}
-      actions={
+      info={
         total.total > 0 && (
           <span
             className={cn(
@@ -166,6 +173,20 @@ export function PackingListCard({
             {t("packingProgress", total)}
           </span>
         )
+      }
+      editLabel={tc("change")}
+      form={
+        <div className="space-y-2">
+          <PackingListPicker
+            showId={showId}
+            packingLists={packingLists}
+            current={list.id}
+            marked={total.packed + total.repacked > 0}
+          />
+          <Link href={`/masterdata/packing-lists/${list.id}`} className="block text-sm link">
+            {t("editPackingList")}
+          </Link>
+        </div>
       }
     >
       {total.total === 0 && <p className="text-sm text-zinc-500">{t("packingListEmpty", { name: list.name })}</p>}
@@ -197,17 +218,6 @@ export function PackingListCard({
           </section>
         );
       })}
-      <Link href={`/masterdata/packing-lists/${list.id}`} className="block text-sm link">
-        {t("editPackingList")}
-      </Link>
-      <div className="border-t border-zinc-200 pt-3 dark:border-zinc-700">
-        <PackingListPicker
-          showId={showId}
-          packingLists={packingLists}
-          current={list.id}
-          marked={total.packed + total.repacked > 0}
-        />
-      </div>
-    </Card>
+    </EditableCard>
   );
 }

@@ -16,14 +16,13 @@ export type Seasons = Schemas["Seasons"];
 export type Show = Schemas["Show"];
 export type ScheduleItem = Schemas["ScheduleItem"];
 export type Guest = Schemas["Guest"];
-export type ScheduleTemplate = Schemas["ScheduleTemplate"];
-export type TemplatesSave = Schemas["TemplatesSaveIn"];
 export type ShowDetails = Schemas["ShowDetails"];
 export type ShowList = Schemas["ShowList"];
 export type ShowRow = Schemas["ShowRow"];
 export type ShowPacking = Schemas["ShowPacking"];
 export type ShowContact = Schemas["ShowContact"];
-export type ShowContacts = Schemas["ShowContactsIn"];
+export type ShowSave = Schemas["ShowIn"];
+export type BandMember = Schemas["BandMember"];
 export type ContactShow = Schemas["ContactShow"];
 
 export type Contact = Schemas["Contact"];

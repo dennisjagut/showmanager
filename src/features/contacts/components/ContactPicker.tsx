@@ -7,7 +7,6 @@ import { Drawer } from "@/components/ui/Drawer";
 import { SelectField, TextField } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Segmented, segmentClass } from "@/components/ui/Segmented";
-import { Spinner } from "@/components/ui/Spinner";
 import {
   CONTACT_KINDS,
   CONTACT_KIND_ICON,
@@ -24,8 +23,7 @@ export type PickerFilters = { kind: ContactKind | null; role: ContactRole | null
 /**
  * Picks contacts from the contact list, in the Drawer: a drawer on the right from tablet width, a sheet from the
  * bottom on the phone. Only contacts from the list can be chosen; a missing one is created right here with its name
- * and chosen at once. Nothing changes until "Übernehmen", which hands the chosen IDs over in the order they were picked. With `single`,
- * at most one can be chosen (picking another replaces it); with `onlyKind`, only people or only organizations.
+ * and chosen at once. Nothing changes until "Übernehmen", which hands the chosen IDs over in the order they were picked.
  */
 export function ContactPicker({
   open,
@@ -36,9 +34,6 @@ export function ContactPicker({
   selected,
   defaults,
   suggested,
-  single = false,
-  onlyKind,
-  saving = false,
   onConfirm,
 }: {
   open: boolean;
@@ -53,9 +48,6 @@ export function ContactPicker({
   defaults: PickerFilters;
   // Shown first, independent of the filters, e.g. the people of the show's promoter
   suggested?: { label: string; ids: number[] };
-  single?: boolean;
-  onlyKind?: ContactKind;
-  saving?: boolean;
   onConfirm: (ids: number[]) => void;
 }) {
   const t = useTranslations("contactPicker");
@@ -70,7 +62,7 @@ export function ContactPicker({
   const [newName, setNewName] = useState<string | null>(null);
   const router = useRouter();
 
-  // Every time it opens, it starts from the current state of the show
+  // Every time it opens, it starts from the current state
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -91,27 +83,25 @@ export function ContactPicker({
       .toLowerCase()
       .includes(query);
   const byId = new Map(contacts.map((d) => [d.contact.id, d]));
-  const allowed = (d: ContactDetails) => !onlyKind || d.contact.kind === onlyKind;
   const createdIds = new Set(created.map((d) => d.contact.id));
   const suggestions = (suggested?.ids ?? [])
     .flatMap((id) => byId.get(id) ?? [])
-    .filter((d) => !createdIds.has(d.contact.id) && allowed(d) && matches(d));
+    .filter((d) => !createdIds.has(d.contact.id) && matches(d));
   const shownAbove = new Set([...createdIds, ...suggestions.map((d) => d.contact.id)]);
   const rest = contacts.filter(
     (d) =>
       !shownAbove.has(d.contact.id) &&
-      allowed(d) &&
       (!filters.kind || d.contact.kind === filters.kind) &&
       (!filters.role || d.roles.includes(filters.role)) &&
       matches(d),
   );
   const filtered = !!(query || filters.kind || filters.role);
-  const newKind = onlyKind ?? filters.kind ?? "organization";
+  const newKind = filters.kind ?? "organization";
   const names = new Set([...contacts, ...created].map((d) => d.contact.name.toLowerCase()));
 
   function onCreated(details: ContactDetails) {
     setCreated((list) => [details, ...list]);
-    setPicked((list) => (single ? [details.contact.id] : [...list, details.contact.id]));
+    setPicked((list) => [...list, details.contact.id]);
     setNewName(null);
     setSearch("");
     // The page gets the new contact too, e.g. to show it once it is linked
@@ -119,10 +109,7 @@ export function ContactPicker({
   }
 
   function toggle(id: number) {
-    setPicked((list) => {
-      if (list.includes(id)) return list.filter((x) => x !== id);
-      return single ? [id] : [...list, id];
-    });
+    setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
   }
 
   return (
@@ -145,16 +132,9 @@ export function ContactPicker({
             <button
               type="button"
               onClick={() => onConfirm(picked)}
-              disabled={saving}
-              aria-busy={saving}
-              className="relative btn-primary flex-1 sm:flex-none pointer-coarse:min-h-11"
+              className="btn-primary flex-1 sm:flex-none pointer-coarse:min-h-11"
             >
-              {saving && (
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <Spinner />
-                </span>
-              )}
-              <span className={saving ? "invisible" : ""}>{t("confirm")}</span>
+              {t("confirm")}
             </button>
           </div>
         </div>
@@ -172,22 +152,20 @@ export function ContactPicker({
           inputClassName="py-1.5"
         />
         <div className="flex flex-wrap items-end gap-2">
-          {!onlyKind && (
-            <Segmented>
-              {[null, ...CONTACT_KINDS].map((k) => (
-                <button
-                  key={k ?? "all"}
-                  type="button"
-                  aria-pressed={filters.kind === k}
-                  onClick={() => setFilters({ ...filters, kind: k })}
-                  className={segmentClass(filters.kind === k)}
-                >
-                  {k && <span aria-hidden>{CONTACT_KIND_ICON[k]} </span>}
-                  {tk(k ?? "all")}
-                </button>
-              ))}
-            </Segmented>
-          )}
+          <Segmented>
+            {[null, ...CONTACT_KINDS].map((k) => (
+              <button
+                key={k ?? "all"}
+                type="button"
+                aria-pressed={filters.kind === k}
+                onClick={() => setFilters({ ...filters, kind: k })}
+                className={segmentClass(filters.kind === k)}
+              >
+                {k && <span aria-hidden>{CONTACT_KIND_ICON[k]} </span>}
+                {tk(k ?? "all")}
+              </button>
+            ))}
+          </Segmented>
           <SelectField
             label={t("role")}
             value={filters.role ?? ""}
@@ -202,7 +180,6 @@ export function ContactPicker({
           <QuickCreateContact
             defaultName={newName}
             defaultKind={newKind}
-            onlyKind={onlyKind}
             role={filters.role}
             existingNames={names}
             onCreated={onCreated}

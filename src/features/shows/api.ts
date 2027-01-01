@@ -1,6 +1,6 @@
 import { api, query } from "@/lib/api/client";
 import { idOf } from "@/lib/api/path";
-import type { ContactShow, ScheduleTemplate, ShowDetails, ShowList } from "@/lib/api/types";
+import type { BandMember, ContactShow, ShowDetails, ShowList } from "@/lib/api/types";
 import { param, type SearchParams } from "@/lib/search-params";
 
 // Reading from the API
@@ -23,8 +23,9 @@ export function getTours() {
   return api.get<string[]>("/tours");
 }
 
-export function getTemplates() {
-  return api.get<ScheduleTemplate[]>("/templates");
+// Everyone with an account, by name, to choose the drivers from
+export function getBandMembers() {
+  return api.get<BandMember[]>("/band-members");
 }
 
 // Shows a contact is linked to, newest first, with its role there

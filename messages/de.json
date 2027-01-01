@@ -11,11 +11,13 @@
     "add": "Hinzufügen",
     "done": "Fertig",
     "edit": "Bearbeiten",
+    "change": "Ändern",
     "loading": "Wird geladen",
     "name": "Name",
     "map": "Karte ↗",
     "remove": "{name} entfernen",
     "delete": "{name} löschen",
+    "swipeDelete": "Löschen",
     "yes": "ja",
     "no": "nein",
     "saved": "Gespeichert ✓",
@@ -250,6 +252,9 @@
         "address": "Adresse",
         "promoters": "Veranstalter",
         "contacts": "Ansprechpersonen",
+        "crew": "Crew",
+        "photo": "Foto",
+        "drivers": "Fahrer",
         "fee": "Gage / Deal",
         "guestQuota": "Gästeliste-Kontingent",
         "guests": "Gäste (Personen)",
@@ -318,42 +323,32 @@
     "notes": "Sonstige Hinweise"
   },
   "showContacts": {
-    "title": "Kontakte",
+    "onSite": "Vor Ort",
+    "comingAlong": "Wer kommt mit",
     "roles": {
       "venue": "Venue",
       "promoter": "Veranstalter",
-      "contact": "Ansprechpersonen"
+      "contact": "Ansprechpersonen",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer"
     },
-    "add": {
-      "venue": "+ Venue",
-      "promoter": "+ Veranstalter",
-      "contact": "+ Ansprechperson"
-    },
-    "empty": {
-      "venue": "Noch keine Venue verknüpft.",
-      "promoter": "Noch kein Veranstalter verknüpft.",
-      "contact": "Noch keine Ansprechperson verknüpft."
-    },
-    "pick": {
-      "venue": "Venue auswählen",
-      "promoter": "Veranstalter auswählen",
-      "contact": "Ansprechpersonen auswählen"
-    },
-    "pickHint": "Nur Kontakte aus eurer Kontaktliste.",
-    "change": "Ändern",
-    "theVenue": "Die Venue",
-    "atOrganizations": "Bei {names}",
-    "remove": "{name} von der Show entfernen",
+    "suggested": "Vorschläge",
+    "fromBand": "Aus der Band",
+    "band": "Band",
+    "searchPlaceholder": "Name, Ort, Organisation …",
     "roleAtShow": {
       "venue": "Venue",
       "promoter": "Veranstalter",
-      "contact": "Ansprechperson"
+      "contact": "Ansprechperson",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer"
     }
   },
   "shows": {
     "title": "Shows",
     "summary": "{confirmed} bestätigte und {options} optionale Shows stehen an",
-    "templates": "Ablauf-Vorlagen",
     "newShow": "+ Show",
     "showtime": "Showtime {time}",
     "toShow": "Zur Show →",
@@ -366,9 +361,17 @@
     "venueOpen": "Venue noch offen",
     "time": "{time} Uhr",
     "guests": "Gäste {count}",
-    "guestsOfQuota": "Gäste {count} / {quota}",
     "emptyUpcoming": "Keine anstehenden Shows.",
     "empty": "Keine Shows gefunden.",
+    "columns": {
+      "date": "Datum",
+      "show": "Show",
+      "venue": "Venue",
+      "crew": "Crew",
+      "photo": "Foto",
+      "driver": "Fahrer",
+      "guests": "Gäste"
+    },
     "create": "Show anlegen",
     "countdown": {
       "today": "Heute",
@@ -377,7 +380,8 @@
       "in": "in",
       "show": "Show",
       "days": "Tagen"
-    }
+    },
+    "nothing": "Nichts eingetragen"
   },
   "show": {
     "newTitle": "Neue Show",
@@ -393,17 +397,17 @@
     "schedule": "Tagesablauf",
     "daysheetSchedule": "Ablauf",
     "noSchedule": "Noch kein Ablauf eingetragen.",
+    "addScheduleItem": "+ Punkt",
     "guestList": "Gästeliste",
+    "addGuest": "+ Gast",
+    "noGuests": "Noch keine Gäste.",
     "people": "{count, plural, one {# Person} other {# Personen}}",
     "peopleOfQuota": "{count, plural, one {# Person} other {# Personen}} von {quota} Plätzen",
     "guestListCount": "Gästeliste ({count, plural, one {# Person} other {# Personen}})",
     "via": "über {name}",
     "plusOnes": "Begleitung",
-    "addedBy": "Eingetragen von",
-    "addedByPlaceholder": "z. B. Dennis",
     "infos": "Infos",
-    "noInfos": "Noch keine Infos.",
-    "addInfos": "Jetzt ergänzen",
+    "open": "Noch offen",
     "deleteConfirm": "Show „{title}“ inklusive Ablauf und Gästeliste löschen?",
     "delete": "Show löschen",
     "print": "Drucken",
@@ -411,11 +415,10 @@
     "page": "Seite {page}/{total}",
     "time": "Zeit",
     "item": "Programmpunkt",
-    "itemPlaceholder": "Vorlage wählen oder frei eingeben",
-    "repeatableHint": "Wird bei mehrfacher Verwendung durchnummeriert",
-    "manageTemplates": "Vorlagen verwalten",
+    "itemPlaceholder": "z. B. Soundcheck",
     "packingList": "Packliste",
     "noPackingList": "Keine Packliste ausgewählt.",
+    "addPackingList": "+ Packliste",
     "choosePackingList": "Packliste auswählen",
     "usePackingList": "Übernehmen",
     "changePackingListConfirm": "Packliste ändern? Häkchen bei Teilen, die nicht auf der neuen Liste stehen, gehen dabei verloren.",
@@ -443,12 +446,10 @@
     "tour": "Tour / Reihe",
     "tourPlaceholder": "optional, z. B. Sommer 2027",
     "deal": "Deal",
-    "contactsHint": "Venue, Veranstalter und Ansprechpersonen verknüpft ihr auf der Show-Seite, nur aus euren Kontakten.",
-    "contactsHintNew": "Venue, Veranstalter und Ansprechpersonen verknüpft ihr nach dem Anlegen auf der Show-Seite, nur aus euren Kontakten.",
     "feePlaceholder": "z. B. 400 € + Catering + Fahrtkosten",
     "guestQuota": "Gästelistenplätze",
     "logistics": "Logistik",
-    "travelPlaceholder": "Abfahrt, Treffpunkt, Fahrer, Parken …",
+    "travelPlaceholder": "Abfahrt, Treffpunkt, Parken …",
     "hotelPlaceholder": "Name, Adresse, Check-in, Zimmer …",
     "techPlaceholder": "Backline vor Ort, Bühnengröße, Stageplot, Ton …",
     "notesPlaceholder": "Catering, Merch, WLAN, Garderobe …",
@@ -457,18 +458,6 @@
     "packingListHint": "Packlisten pflegt ihr unter Basisdaten.",
     "saveChanges": "Änderungen speichern",
     "create": "Show anlegen"
-  },
-  "templates": {
-    "title": "Vorlagen für den Tagesablauf",
-    "intro": "Diese Programmpunkte stehen bei jeder Show zur Auswahl, in dieser Reihenfolge. Punkte mit „mehrfach“ werden automatisch durchnummeriert, sobald sie in einer Show öfter vorkommen, z. B. Support 1, Support 2.",
-    "moveUp": "{name} nach oben",
-    "moveDown": "{name} nach unten",
-    "repeatable": "mehrfach",
-    "empty": "Noch keine Vorlagen.",
-    "new": "Neue Vorlage",
-    "newPlaceholder": "z. B. Meet & Greet",
-    "duplicate": "„{name}“ gibt es schon.",
-    "removed": "„{name}“ wird beim Speichern entfernt"
   },
   "calculator": {
     "title": "Gig-Kalkulator",
@@ -806,6 +795,13 @@
       "organization": "z. B. Kapazität, Bühnenmaße, Ladezone, Deal-Konditionen"
     }
   },
+  "select": {
+    "choose": "Auswählen …",
+    "more": "Weitere …",
+    "change": "Ändern …",
+    "search": "{label} suchen",
+    "noResults": "Nichts gefunden."
+  },
   "contactPicker": {
     "search": "Suche",
     "searchPlaceholder": "Name, E-Mail, Ort, Organisation …",
@@ -857,7 +853,6 @@
     "done": "erledigt am {date}",
     "delete": "ToDo löschen",
     "deleteConfirm": "„{title}“ löschen?",
-    "swipeDelete": "Löschen",
     "hasNotes": "Mit Notizen"
   },
   "todoProjects": {

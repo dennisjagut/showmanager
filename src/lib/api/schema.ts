@@ -246,7 +246,10 @@ export interface paths {
         };
         /** Show Details */
         get: operations["show_details_api_v1_shows__show_id__get"];
-        /** Update Show */
+        /**
+         * Update Show
+         * @description Saves the show with everyone linked to it; whoever is missing in `people` is removed from it
+         */
         put: operations["update_show_api_v1_shows__show_id__put"];
         post?: never;
         /** Delete Show */
@@ -341,19 +344,19 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/shows/{show_id}/contacts": {
+    "/api/v1/band-members": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
         /**
-         * Set Contacts
-         * @description Links promoters and people to talk to from the contact list; contacts that are missing are unlinked
+         * Band Members
+         * @description Everyone with an account, by name, to choose the drivers of a show from
          */
-        put: operations["set_contacts_api_v1_shows__show_id__contacts_put"];
+        get: operations["band_members_api_v1_band_members_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -414,27 +417,6 @@ export interface paths {
          * @description Checks an item of the show's packing list off (or not) as packed for the trip there or packed again after it
          */
         put: operations["set_packing_mark_api_v1_shows__show_id__packing__item_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Templates */
-        get: operations["templates_api_v1_templates_get"];
-        /**
-         * Save Templates
-         * @description Saves all templates at once, in this order: what is missing is deleted, what has no ID is added
-         */
-        put: operations["save_templates_api_v1_templates_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1252,6 +1234,16 @@ export interface components {
             mode: "setup" | "accounts";
             user: components["schemas"]["CurrentUser"] | null;
         };
+        /**
+         * BandMember
+         * @description An account as the driver of a show (table show_band_drivers)
+         */
+        BandMember: {
+            /** Id */
+            id: number;
+            /** Username */
+            username: string;
+        };
         /** CalculatorData */
         CalculatorData: {
             inquiry: components["schemas"]["CalculatorInquiry"];
@@ -1539,7 +1531,7 @@ export interface components {
         ContactShow: {
             show: components["schemas"]["Show"];
             /** Roles */
-            roles: ("venue" | "promoter" | "contact")[];
+            roles: ("venue" | "promoter" | "contact" | "crew" | "photo" | "driver")[];
         };
         /**
          * Created
@@ -1704,8 +1696,6 @@ export interface components {
             name: string;
             /** Plusones */
             plusOnes?: number | null;
-            /** Addedby */
-            addedBy?: string | null;
             /** Note */
             note?: string | null;
         };
@@ -2017,17 +2007,6 @@ export interface components {
             /** Item */
             item: string;
         };
-        /** ScheduleTemplate */
-        ScheduleTemplate: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Sortorder */
-            sortOrder: number;
-            /** Repeatable */
-            repeatable: boolean;
-        };
         /** Seasons */
         Seasons: {
             /** Current */
@@ -2085,26 +2064,8 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "venue" | "promoter" | "contact";
+            role: "venue" | "promoter" | "contact" | "crew" | "photo" | "driver";
             details: components["schemas"]["ContactDetails"];
-        };
-        /**
-         * ShowContactsIn
-         * @description All contacts of the show as they should be afterwards, by contact ID and in this order
-         */
-        ShowContactsIn: {
-            /** Venue */
-            venue?: number | null;
-            /**
-             * Promoters
-             * @default []
-             */
-            promoters: number[];
-            /**
-             * Contacts
-             * @default []
-             */
-            contacts: number[];
         };
         /** ShowDetails */
         ShowDetails: {
@@ -2116,6 +2077,8 @@ export interface components {
             packing: components["schemas"]["ShowPacking"] | null;
             /** Contacts */
             contacts: components["schemas"]["ShowContact"][];
+            /** Banddrivers */
+            bandDrivers: components["schemas"]["BandMember"][];
         };
         /** ShowIn */
         ShowIn: {
@@ -2145,6 +2108,7 @@ export interface components {
             notes?: string | null;
             /** Packinglistid */
             packingListId?: number | null;
+            people: components["schemas"]["ShowPeopleIn"];
         };
         /** ShowList */
         ShowList: {
@@ -2164,6 +2128,26 @@ export interface components {
             /** Groups */
             groups: components["schemas"]["PackingGroup"][];
         };
+        /**
+         * ShowPeopleIn
+         * @description Everyone linked to a show as they should be afterwards, by contact ID and in this order
+         */
+        ShowPeopleIn: {
+            /** Venue */
+            venue: number | null;
+            /** Promoters */
+            promoters: number[];
+            /** Contacts */
+            contacts: number[];
+            /** Crew */
+            crew: number[];
+            /** Photo */
+            photo: number[];
+            /** Drivers */
+            drivers: number[];
+            /** Banddrivers */
+            bandDrivers: number[];
+        };
         /** ShowRow */
         ShowRow: {
             show: components["schemas"]["Show"];
@@ -2172,6 +2156,14 @@ export interface components {
             showtime: string | null;
             /** Guestcount */
             guestCount: number;
+            /** Crew */
+            crew: components["schemas"]["Contact"][];
+            /** Photo */
+            photo: components["schemas"]["Contact"][];
+            /** Drivers */
+            drivers: components["schemas"]["Contact"][];
+            /** Banddrivers */
+            bandDrivers: components["schemas"]["BandMember"][];
         };
         /** Song */
         Song: {
@@ -2262,29 +2254,6 @@ export interface components {
             p256Dh: string;
             /** Auth */
             auth: string;
-        };
-        /** TemplateIn */
-        TemplateIn: {
-            /** Id */
-            id?: number | null;
-            /** Name */
-            name: string;
-            /**
-             * Repeatable
-             * @default false
-             */
-            repeatable: boolean;
-        };
-        /**
-         * TemplatesSaveIn
-         * @description All templates as they should be afterwards, in this order: what is missing is deleted, what has no ID is added
-         */
-        TemplatesSaveIn: {
-            /**
-             * Templates
-             * @default []
-             */
-            templates: components["schemas"]["TemplateIn"][];
         };
         /** Todo */
         Todo: {
@@ -3180,20 +3149,14 @@ export interface operations {
             };
         };
     };
-    set_contacts_api_v1_shows__show_id__contacts_put: {
+    band_members_api_v1_band_members_get: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                show_id: number;
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ShowContactsIn"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -3201,16 +3164,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ShowDetails"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["BandMember"][];
                 };
             };
         };
@@ -3304,59 +3258,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    templates_api_v1_templates_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleTemplate"][];
-                };
-            };
-        };
-    };
-    save_templates_api_v1_templates_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TemplatesSaveIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScheduleTemplate"][];
                 };
             };
             /** @description Validation Error */

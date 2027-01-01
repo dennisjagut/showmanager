@@ -8,7 +8,7 @@ export type DraftStatus = "clean" | "dirty" | "saving" | "saved" | "invalid" | "
 const SAVED_MS = 2000;
 
 /**
- * The draft of one object (a packing list, the templates …): everything is changed here first and saved together with
+ * The draft of one object (a packing list, a show …): everything is changed here first and saved together with
  * one button, see SaveBar. Leaving the page with changes asks first, Ctrl/Cmd + S saves.
  *
  * `compare` says what differs from the saved state: a number of changes, or just whether something changed.

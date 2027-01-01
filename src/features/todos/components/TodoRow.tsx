@@ -20,7 +20,7 @@ function TodoRow({ details }: { details: TodoDetails }) {
     <li>
       <SwipeToDelete
         action={deleteTodoInList.bind(null, todo.id)}
-        label={t("swipeDelete")}
+        label={tc("swipeDelete")}
         name={tc("delete", { name: todo.title })}
       >
         <div className="relative isolate flex items-start rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800/60">

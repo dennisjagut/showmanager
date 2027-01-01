@@ -1,5 +1,5 @@
-"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts and
-schedule_templates."""
+"""Entities of the module, as they are stored in the tables shows, show_schedule, show_guests, show_contacts
+and show_band_drivers."""
 
 from typing import Literal
 
@@ -7,10 +7,11 @@ from ..core.base import ApiModel
 
 ShowStatus = Literal["option", "confirmed", "cancelled"]
 
-# What a linked contact is for a show: the venue where it takes place (one organization), its promoters, or a person to
-# talk to (on site, production, booking …)
-ShowContactRole = Literal["venue", "promoter", "contact"]
-SHOW_CONTACT_ROLES: list[ShowContactRole] = ["venue", "promoter", "contact"]
+# What a linked contact is for a show: the venue where it takes place (one organization), its promoters, a person to
+# talk to (on site, production, booking …), or someone who comes along: crew (sound, light …), photographer or driver.
+# Band members who drive are not contacts but accounts, see BandMember.
+ShowContactRole = Literal["venue", "promoter", "contact", "crew", "photo", "driver"]
+SHOW_CONTACT_ROLES: list[ShowContactRole] = ["venue", "promoter", "contact", "crew", "photo", "driver"]
 
 # Packed for the trip to the show, or packed again after it
 PackingStage = Literal["packed", "repacked"]
@@ -53,16 +54,16 @@ class Guest(ApiModel):
     name: str
     # Additional people (+1, +2 …)
     plus_ones: int
+    # Name of the account that added the guest, or a name from before that belongs to no account
     added_by: str | None
     note: str | None
 
 
-class ScheduleTemplate(ApiModel):
+class BandMember(ApiModel):
+    """An account as the driver of a show (table show_band_drivers)"""
+
     id: int
-    name: str
-    sort_order: int
-    # May occur several times per show and is then numbered (Support 1, Support 2 …)
-    repeatable: bool
+    username: str
 
 
 class PackingMarks(ApiModel):
@@ -70,3 +71,10 @@ class PackingMarks(ApiModel):
 
     packed: set[int] = set()
     repacked: set[int] = set()
+
+
+class ShowPeople(ApiModel):
+    """Everyone linked to a show, ready to be saved: contact IDs per role in their order, and accounts who drive"""
+
+    contacts: dict[ShowContactRole, list[int]]
+    band_drivers: list[int]

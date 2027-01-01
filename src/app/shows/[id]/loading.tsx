@@ -12,7 +12,7 @@ export default function Loading() {
           <Bar className="h-4 w-48" />
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Bar className="h-80" />
         <Bar className="h-64" />
       </div>
