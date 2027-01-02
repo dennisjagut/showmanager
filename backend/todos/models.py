@@ -8,8 +8,8 @@ class TodoProject(ApiModel):
 
     id: int
     name: str
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str
 
 
 class Todo(ApiModel):
@@ -23,5 +23,5 @@ class Todo(ApiModel):
     project_id: int | None
     # UTC, null while it is open
     done_at: str | None
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str

@@ -1,6 +1,6 @@
 """Database access of the module: the SQL for to-dos and their projects."""
 
-from ..core import db
+from ..core import audit, db
 from .models import Todo, TodoProject
 
 FIELDS = ["title", "notes", "due_date", "assignee_id", "project_id"]
@@ -23,7 +23,8 @@ def find_by_id(todo_id: int) -> Todo | None:
 def insert(values: dict[str, object], reminded_for: str | None) -> int:
     with db.write() as w:
         todo_id = w.execute(
-            f"insert into todos ({', '.join(FIELDS)}, reminded_for) values ({', '.join('?' * len(FIELDS))}, ?)",
+            f"""insert into todos ({', '.join(FIELDS)}, reminded_for, {audit.COLUMNS})
+                values ({', '.join('?' * len(FIELDS))}, ?, {audit.VALUES})""",
             [*(values[k] for k in FIELDS), reminded_for],
         )
         assert todo_id is not None
@@ -35,7 +36,7 @@ def update(todo_id: int, values: dict[str, object], reminded_for: str | None) ->
     with db.write() as w:
         w.execute(
             f"""update todos set {', '.join(f'{k} = ?' for k in FIELDS)}, reminded_for = coalesce(?, reminded_for),
-                  updated_at = datetime('now') where id = ?""",
+                  {audit.MODIFIED} where id = ?""",
             [*(values[k] for k in FIELDS), reminded_for, todo_id],
         )
 
@@ -44,9 +45,9 @@ def set_done(todo_id: int, done: bool, reminded_for: str | None) -> None:
     """Checking off a to-do that is already done keeps the first time"""
     with db.write() as w:
         w.execute(
-            """update todos set done_at = case when ? then coalesce(done_at, datetime('now')) end,
-                 reminded_for = coalesce(?, reminded_for), updated_at = datetime('now')
-               where id = ?""",
+            f"""update todos set done_at = case when ? then coalesce(done_at, datetime('now')) end,
+                  reminded_for = coalesce(?, reminded_for), {audit.MODIFIED}
+                where id = ?""",
             (done, reminded_for, todo_id),
         )
 
@@ -88,18 +89,18 @@ def find_project_by_id(project_id: int) -> TodoProject | None:
 
 def insert_project(name: str) -> int:
     with db.write() as w:
-        project_id = w.execute("insert into todo_projects (name) values (?)", (name,))
+        project_id = w.execute(f"insert into todo_projects (name, {audit.COLUMNS}) values (?, {audit.VALUES})", (name,))
         assert project_id is not None
         return project_id
 
 
 def update_project(project_id: int, name: str) -> None:
     with db.write() as w:
-        w.execute("update todo_projects set name = ?, updated_at = datetime('now') where id = ?", (name, project_id))
+        w.execute(f"update todo_projects set name = ?, {audit.MODIFIED} where id = ?", (name, project_id))
 
 
 def delete_project(project_id: int) -> None:
     """Deletes the project; its to-dos stay, without a project"""
     with db.write() as w:
-        w.execute("update todos set project_id = null where project_id = ?", (project_id,))
+        w.execute(f"update todos set project_id = null, {audit.MODIFIED} where project_id = ?", (project_id,))
         w.execute("delete from todo_projects where id = ?", (project_id,))

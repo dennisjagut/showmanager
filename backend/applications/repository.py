@@ -1,6 +1,6 @@
 """Database access of the module: the SQL for the tables festivals and applications."""
 
-from ..core import db
+from ..core import audit, db
 from .models import Application, ApplicationStatus, Festival
 from .schemas import ApplicationIn
 
@@ -18,7 +18,7 @@ def _application_of(row: db.Row) -> Application | None:
         status=row["a_status"],
         applied_on=row["a_applied_on"],
         note=row["a_note"],
-        updated_at=row["a_updated_at"],
+        last_modified_date=row["a_last_modified_date"],
     )
 
 
@@ -26,7 +26,7 @@ def find_all_with_application(season: int) -> list[tuple[Festival, Application |
     """All festivals by name, each with its application in the season (or None)"""
     rows = db.query(
         """select f.*, a.id a_id, a.season a_season, a.status a_status, a.applied_on a_applied_on, a.note a_note,
-                  a.updated_at a_updated_at
+                  a.last_modified_date a_last_modified_date
            from festivals f left join applications a on a.festival_id = f.id and a.season = ?
            order by f.name collate nocase""",
         (season,),
@@ -78,7 +78,8 @@ def _save_contacts(w: db.Writer, festival_id: int, contact_ids: list[int]) -> No
 def insert(values: dict[str, object], contact_ids: list[int]) -> int:
     with db.write() as w:
         festival_id = w.execute(
-            f"insert into festivals ({', '.join(FESTIVAL_FIELDS)}) values ({', '.join('?' * len(FESTIVAL_FIELDS))})",
+            f"""insert into festivals ({', '.join(FESTIVAL_FIELDS)}, {audit.COLUMNS})
+                values ({', '.join('?' * len(FESTIVAL_FIELDS))}, {audit.VALUES})""",
             [values[k] for k in FESTIVAL_FIELDS],
         )
         assert festival_id is not None
@@ -104,7 +105,7 @@ def save_with_applications(
     seasons = [a.season for a in applications]
     with db.write() as w:
         w.execute(
-            f"update festivals set {', '.join(f'{k} = ?' for k in FESTIVAL_FIELDS)}, updated_at = datetime('now') "
+            f"update festivals set {', '.join(f'{k} = ?' for k in FESTIVAL_FIELDS)}, {audit.MODIFIED} "
             "where id = ?",
             [*(values[k] for k in FESTIVAL_FIELDS), festival_id],
         )
@@ -112,10 +113,14 @@ def save_with_applications(
         w.execute(f"delete from applications where festival_id = ? {not_kept}", (festival_id, *seasons))
         for a in applications:
             w.execute(
-                """insert into applications (festival_id, season, status, applied_on, note) values (?, ?, ?, ?, ?)
-                   on conflict (festival_id, season) do update set
-                     status = excluded.status, applied_on = excluded.applied_on, note = excluded.note,
-                     updated_at = datetime('now')""",
+                # Seasons that stay as they are do not count as changed
+                f"""insert into applications (festival_id, season, status, applied_on, note, {audit.COLUMNS})
+                    values (?, ?, ?, ?, ?, {audit.VALUES})
+                    on conflict (festival_id, season) do update set
+                      status = excluded.status, applied_on = excluded.applied_on, note = excluded.note,
+                      {audit.MODIFIED}
+                    where (applications.status, applications.applied_on, applications.note)
+                      is not (excluded.status, excluded.applied_on, excluded.note)""",
                 (festival_id, a.season, a.status, a.applied_on, a.note),
             )
         _save_contacts(w, festival_id, contact_ids)
@@ -125,9 +130,10 @@ def save_status(festival_id: int, season: int, status: ApplicationStatus, applie
     """Sets the status of the season; an existing date is kept, applied_on only fills an empty one"""
     with db.write() as w:
         w.execute(
-            """insert into applications (festival_id, season, status, applied_on) values (?, ?, ?, ?)
-               on conflict (festival_id, season) do update set
-                 status = excluded.status, applied_on = coalesce(applications.applied_on, excluded.applied_on),
-                 updated_at = datetime('now')""",
+            f"""insert into applications (festival_id, season, status, applied_on, {audit.COLUMNS})
+                values (?, ?, ?, ?, {audit.VALUES})
+                on conflict (festival_id, season) do update set
+                  status = excluded.status, applied_on = coalesce(applications.applied_on, excluded.applied_on),
+                  {audit.MODIFIED}""",
             (festival_id, season, status, applied_on),
         )

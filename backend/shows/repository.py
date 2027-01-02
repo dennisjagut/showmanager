@@ -1,6 +1,6 @@
 """Database access of the module: the SQL for shows, their schedule and guests."""
 
-from ..core import db
+from ..core import audit, db
 from .models import (
     BandMember,
     Guest,
@@ -46,7 +46,8 @@ def find_tours() -> list[str]:
 def insert(values: dict[str, object], people: ShowPeople) -> int:
     with db.write() as w:
         show_id = w.execute(
-            f"insert into shows ({', '.join(SHOW_FIELDS)}) values ({', '.join('?' * len(SHOW_FIELDS))})",
+            f"""insert into shows ({', '.join(SHOW_FIELDS)}, {audit.COLUMNS})
+                values ({', '.join('?' * len(SHOW_FIELDS))}, {audit.VALUES})""",
             [values[k] for k in SHOW_FIELDS],
         )
         _save_people(w, show_id, people)
@@ -57,7 +58,7 @@ def update(show_id: int, values: dict[str, object], people: ShowPeople) -> None:
     """Marks for items that are not on the show's packing list (any more) are dropped"""
     with db.write() as w:
         w.execute(
-            f"update shows set {', '.join(f'{k} = ?' for k in SHOW_FIELDS)}, updated_at = datetime('now') where id = ?",
+            f"update shows set {', '.join(f'{k} = ?' for k in SHOW_FIELDS)}, {audit.MODIFIED} where id = ?",
             [*(values[k] for k in SHOW_FIELDS), show_id],
         )
         _save_people(w, show_id, people)
@@ -68,7 +69,7 @@ def set_packing_list(show_id: int, packing_list_id: int | None) -> None:
     """Marks for items that are not on the new packing list are dropped"""
     with db.write() as w:
         w.execute(
-            "update shows set packing_list_id = ?, updated_at = datetime('now') where id = ?",
+            f"update shows set packing_list_id = ?, {audit.MODIFIED} where id = ?",
             (packing_list_id, show_id),
         )
         drop_stale_marks(w, show_id)
@@ -109,7 +110,10 @@ def find_schedule(show_id: int | None = None) -> list[ScheduleItem]:
 
 def add_schedule_item(show_id: int, time: str, item: str) -> None:
     with db.write() as w:
-        w.execute("insert into show_schedule (show_id, time, item) values (?, ?, ?)", (show_id, time, item))
+        w.execute(
+            f"insert into show_schedule (show_id, time, item, {audit.COLUMNS}) values (?, ?, ?, {audit.VALUES})",
+            (show_id, time, item),
+        )
 
 
 def delete_schedule_item(show_id: int, item_id: int) -> None:
@@ -134,7 +138,8 @@ def find_guests(show_id: int | None = None) -> list[Guest]:
 def insert_guest(show_id: int, name: str, plus_ones: int, added_by_id: int, note: str | None) -> None:
     with db.write() as w:
         w.execute(
-            "insert into show_guests (show_id, name, plus_ones, added_by_id, note) values (?, ?, ?, ?, ?)",
+            f"""insert into show_guests (show_id, name, plus_ones, added_by_id, note, {audit.COLUMNS})
+                values (?, ?, ?, ?, ?, {audit.VALUES})""",
             (show_id, name, plus_ones, added_by_id, note),
         )
 

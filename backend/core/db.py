@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from . import config
+from . import audit, config
 from .migrations import MIGRATIONS
 
 Row = dict[str, Any]
@@ -17,7 +17,9 @@ _connection: sqlite3.Connection | None = None
 
 def _connect() -> sqlite3.Connection:
     config.DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    return sqlite3.connect(config.DATABASE_PATH, check_same_thread=False)
+    conn = sqlite3.connect(config.DATABASE_PATH, check_same_thread=False)
+    audit.register(conn)
+    return conn
 
 
 @contextmanager

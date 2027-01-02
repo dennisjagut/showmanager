@@ -5,7 +5,7 @@ SQLite does not enforce foreign keys unless switched on, so what belongs to a de
 
 import json
 
-from ..core import db
+from ..core import audit, db
 from .audio import AudioFile
 from .models import Comment, Reply, Revision, Song, SongStatus
 
@@ -14,7 +14,7 @@ from .models import Comment, Reply, Revision, Song, SongStatus
 
 def find_songs() -> list[Song]:
     """The one that changed last comes first"""
-    return [Song.model_validate(r) for r in db.query("select * from songs order by updated_at desc, id desc")]
+    return [Song.model_validate(r) for r in db.query("select * from songs order by last_modified_date desc, id desc")]
 
 
 def find_song(song_id: int) -> Song | None:
@@ -38,15 +38,17 @@ def count_open_comments() -> dict[int, int]:
 
 
 def _touch(w: db.Writer, song_id: int) -> None:
-    w.execute("update songs set updated_at = datetime('now') where id = ?", (song_id,))
+    w.execute(f"update songs set {audit.MODIFIED} where id = ?", (song_id,))
 
 
 def _insert_revision(
     w: db.Writer, song_id: int, note: str | None, file_name: str, audio: AudioFile, uploader_id: int
 ) -> int:
     revision_id = w.execute(
-        """insert into song_revisions (song_id, number, note, file_name, file, duration, waveform, uploader_id)
-           values (?, (select coalesce(max(number), 0) + 1 from song_revisions where song_id = ?), ?, ?, ?, ?, ?, ?)""",
+        f"""insert into song_revisions (song_id, number, note, file_name, file, duration, waveform, uploader_id,
+                                        {audit.COLUMNS})
+            values (?, (select coalesce(max(number), 0) + 1 from song_revisions where song_id = ?), ?, ?, ?, ?, ?, ?,
+                    {audit.VALUES})""",
         (song_id, song_id, note, file_name, audio.name, audio.duration, json.dumps(audio.waveform), uploader_id),
     )
     assert revision_id is not None
@@ -58,7 +60,9 @@ def insert_song(
 ) -> int:
     """The song together with its first revision"""
     with db.write() as w:
-        song_id = w.execute("insert into songs (title, status) values (?, ?)", (title, status))
+        song_id = w.execute(
+            f"insert into songs (title, status, {audit.COLUMNS}) values (?, ?, {audit.VALUES})", (title, status)
+        )
         assert song_id is not None
         _insert_revision(w, song_id, note, file_name, audio, uploader_id)
         return song_id
@@ -66,12 +70,12 @@ def insert_song(
 
 def update_title(song_id: int, title: str) -> None:
     with db.write() as w:
-        w.execute("update songs set title = ?, updated_at = datetime('now') where id = ?", (title, song_id))
+        w.execute(f"update songs set title = ?, {audit.MODIFIED} where id = ?", (title, song_id))
 
 
 def update_status(song_id: int, status: SongStatus) -> None:
     with db.write() as w:
-        w.execute("update songs set status = ?, updated_at = datetime('now') where id = ?", (status, song_id))
+        w.execute(f"update songs set status = ?, {audit.MODIFIED} where id = ?", (status, song_id))
 
 
 def _delete_revisions(w: db.Writer, where: str, params: tuple) -> list[str]:
@@ -166,7 +170,8 @@ def find_replies(song_id: int) -> list[Reply]:
 def insert_comment(revision: Revision, position: float, text: str, author_id: int) -> int:
     with db.write() as w:
         comment_id = w.execute(
-            "insert into song_comments (revision_id, position, text, author_id) values (?, ?, ?, ?)",
+            f"""insert into song_comments (revision_id, position, text, author_id, {audit.COLUMNS})
+                values (?, ?, ?, ?, {audit.VALUES})""",
             (revision.id, position, text, author_id),
         )
         assert comment_id is not None
@@ -178,7 +183,9 @@ def set_comment_done(comment_id: int, done: bool) -> None:
     """Checking off a comment that is already done keeps the first time"""
     with db.write() as w:
         w.execute(
-            "update song_comments set done_at = case when ? then coalesce(done_at, datetime('now')) end where id = ?",
+            f"""update song_comments set done_at = case when ? then coalesce(done_at, datetime('now')) end,
+                  {audit.MODIFIED}
+                where id = ?""",
             (done, comment_id),
         )
 
@@ -199,7 +206,8 @@ def insert_reply(comment_id: int, text: str, author_id: int) -> int | None:
         if not song:
             return None
         reply_id = w.execute(
-            "insert into song_replies (comment_id, text, author_id) values (?, ?, ?)", (comment_id, text, author_id)
+            f"insert into song_replies (comment_id, text, author_id, {audit.COLUMNS}) values (?, ?, ?, {audit.VALUES})",
+            (comment_id, text, author_id),
         )
         _touch(w, song[0]["song_id"])
         return reply_id

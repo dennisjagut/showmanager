@@ -14,7 +14,7 @@ class User(ApiModel):
     failed_logins: int
     # UTC time (YYYY-MM-DD HH:MM:SS) until which logins are refused
     locked_until: str | None
-    created_at: str
+    created_date: str
 
 
 class Credentials(ApiModel):

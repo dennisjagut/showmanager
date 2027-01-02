@@ -35,7 +35,7 @@ export default async function SongPage({ params, searchParams }: Props) {
   const details = revisions.find((r) => String(r.revision.number) === param(sp, "rev")) ?? revisions[0];
   const { revision, uploader } = details;
   const start = /^\d+$/.test(param(sp, "t")) ? Number(param(sp, "t")) : 0;
-  const date = formatTimestampDate(revision.createdAt, locale);
+  const date = formatTimestampDate(revision.createdDate, locale);
 
   return (
     <Page width="medium">
