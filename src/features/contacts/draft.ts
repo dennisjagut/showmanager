@@ -1,8 +1,9 @@
+import { fieldsFrom, isFieldChanged } from "@/components/ui/draft-fields";
 import type { ContactDetails, ContactSave } from "@/lib/api/types";
 import { CONTACT_ROLES, type ContactRole } from "./kinds";
 
-// The contact while it is being edited. Nothing is saved until "Speichern", then fields, roles and links are sent at
-// once. `key` identifies links in React: the ID of the linked contact, or a counter for a new contact that is only
+// The contact while it is being edited. Nothing is saved until submit, then fields, roles and links are sent at
+// once. `key` identifies links in React: the ID of the linked contact, or newKey() for a new contact that is only
 // created when saving.
 
 export const CONTACT_FIELDS = ["name", "email", "phone", "website", "street", "location", "notes"] as const;
@@ -22,20 +23,13 @@ export type ContactDraft = {
   links: LinkDraft[];
 };
 
-let counter = 0;
-export function newLinkKey(): string {
-  counter += 1;
-  return `new-${counter}`;
-}
-
 export function linkKey(contactId: number): string {
   return `contact-${contactId}`;
 }
 
 export function draftFrom({ contact, roles, links }: ContactDetails): ContactDraft {
-  const fields = Object.fromEntries(CONTACT_FIELDS.map((k) => [k, contact[k] ?? ""])) as Record<ContactField, string>;
   return {
-    fields,
+    fields: fieldsFrom(CONTACT_FIELDS, contact),
     roles,
     links: links.map((l) => ({
       key: linkKey(l.contact.id),
@@ -61,10 +55,6 @@ export function saveBody(draft: ContactDraft): ContactSave {
     roles: CONTACT_ROLES.filter((r) => draft.roles.includes(r)),
     links: linksBody(draft.links),
   };
-}
-
-export function isFieldChanged(draft: ContactDraft, saved: ContactDraft, field: ContactField): boolean {
-  return draft.fields[field].trim() !== saved.fields[field];
 }
 
 export function areRolesChanged(draft: ContactDraft, saved: ContactDraft): boolean {

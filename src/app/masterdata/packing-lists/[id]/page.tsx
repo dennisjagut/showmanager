@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Field";
 import { BackLink } from "@/components/ui/Page";
@@ -7,8 +7,6 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { copyPackingList, deletePackingList } from "@/features/masterdata/actions";
 import { getPackingList } from "@/features/masterdata/api";
 import { PackingListEditor } from "@/features/masterdata/components/PackingListEditor";
-
-export const dynamic = "force-dynamic";
 
 export default async function PackingListPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -37,15 +35,9 @@ export default async function PackingListPage({ params }: { params: Promise<{ id
         </form>
       </Card>
 
-      <ActionButton
-        action={deletePackingList}
-        values={{ id: list.id }}
-        confirm={t("deleteConfirm", { name: list.name })}
-        formClassName="text-right"
-        className="btn-danger text-xs"
-      >
+      <DeleteButton action={deletePackingList} id={list.id} confirm={t("deleteConfirm", { name: list.name })}>
         {t("delete")}
-      </ActionButton>
+      </DeleteButton>
     </div>
   );
 }

@@ -1,21 +1,20 @@
 """Business logic of the module. The router calls only this, this calls the repository."""
 
 import re
-from collections.abc import Container
 
-from ..auth import repository as accounts
-from ..auth.models import User
+from ..auth import service as accounts
+from ..auth.schemas import BandMember
 from ..contacts import service as contacts
 from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
 from ..core.dates import today_iso
+from ..core.links import known_ids
 from ..masterdata import repository as masterdata
 from ..masterdata.models import PackingList, PackingListCategory, PackingListItem
 from ..masterdata.service import group_items
 from . import repository
 from .models import (
     SHOW_CONTACT_ROLES,
-    BandMember,
     Guest,
     PackingMarks,
     ScheduleItem,
@@ -102,14 +101,10 @@ def show_contacts(
     ]
 
 
-def contact_details() -> dict[int, ContactDetails]:
-    return {d.contact.id: d for d in contacts.all_details()}
-
-
 def all_show_details() -> list[ShowDetails]:
     """All shows by date with schedule, guest list, packing list and contacts"""
     links = repository.find_contact_links()
-    details = contact_details() if links else {}
+    details = contacts.details_by_id() if links else {}
     schedule = repository.find_schedule()
     guests = repository.find_guests()
     lists = {p.id: p for p in masterdata.find_packing_lists()}
@@ -178,7 +173,7 @@ def show_details(show_id: int) -> ShowDetails | None:
             masterdata.find_items(packing_list.id) if packing_list else [],
             repository.find_marks(show_id).get(show_id, PackingMarks()),
         ),
-        contacts=show_contacts(show_id, links, contact_details() if links else {}),
+        contacts=show_contacts(show_id, links, contacts.details_by_id() if links else {}),
         band_drivers=repository.find_band_drivers(show_id).get(show_id, []),
     )
 
@@ -210,7 +205,7 @@ def show_people(body: ShowPeopleIn) -> ShowPeople:
             "photo": known_ids(body.photo, kinds),
             "driver": known_ids(body.drivers, kinds),
         },
-        band_drivers=known_ids(body.band_drivers, {m.id for m in band_members()}),
+        band_drivers=known_ids(body.band_drivers, {m.id for m in accounts.band_members()}),
     )
 
 
@@ -233,11 +228,6 @@ def delete_show(show_id: int) -> None:
 # --- Contacts and band members ---------------------------------------------------------------------------------------
 
 
-def known_ids(ids: list[int], existing: Container[int]) -> list[int]:
-    """Without IDs that do not exist (any more), and each only once"""
-    return [i for i in dict.fromkeys(ids) if i in existing]
-
-
 def shows_of_contact(contact_id: int) -> list[ContactShow]:
     """Shows the contact is linked to, newest first, each once with all its roles there"""
     shows: dict[int, ContactShow] = {}
@@ -249,7 +239,7 @@ def shows_of_contact(contact_id: int) -> list[ContactShow]:
 
 
 def band_members() -> list[BandMember]:
-    return [BandMember(id=u.id, username=u.username) for u in accounts.find_users()]
+    return accounts.band_members()
 
 
 # --- Running order ---------------------------------------------------------------------------------------------------
@@ -266,8 +256,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 # --- Guest list ------------------------------------------------------------------------------------------------------
 
 
-def add_guest(show_id: int, body: GuestIn, user: User) -> None:
-    repository.insert_guest(show_id, body.name, body.plus_ones or 0, user.id, body.note)
+def add_guest(show_id: int, body: GuestIn) -> None:
+    repository.insert_guest(show_id, body.name, body.plus_ones or 0, body.note)
 
 
 def delete_guest(show_id: int, guest_id: int) -> None:

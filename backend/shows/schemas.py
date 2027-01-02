@@ -2,11 +2,12 @@
 
 from pydantic import Field
 
+from ..auth.schemas import BandMember
 from ..core.base import ApiModel, IsoDate, OptionalCount, OptionalId, OptionalText, RequiredText, Time
 from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
 from ..masterdata.models import PackingList, PackingListCategory, PackingListItem
-from .models import BandMember, Guest, PackingStage, ScheduleItem, Show, ShowContactRole, ShowStatus
+from .models import Guest, PackingStage, ScheduleItem, Show, ShowContactRole, ShowStatus
 
 
 class PackingItem(ApiModel):

@@ -3,9 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { newKey } from "@/components/ui/draft-fields";
 import { TextField } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
 import { MoveButtons } from "@/components/ui/MoveButtons";
+import { RemoveIconButton } from "@/components/ui/RemoveIconButton";
 import { SaveBar } from "@/components/ui/SaveBar";
 import { useDraft } from "@/components/ui/use-draft";
 import { savePackingList } from "@/features/masterdata/actions";
@@ -14,15 +15,12 @@ import {
   draftFrom,
   isChanged,
   itemsOf,
-  newKey,
   saveBody,
   withItems,
   type ItemDraft,
 } from "@/features/masterdata/draft";
 import type { PackingListDetails } from "@/lib/api/types";
 import { swap } from "@/lib/lists";
-
-const REMOVE = "btn-danger shrink-0 px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11";
 
 /**
  * Name, categories and items of a packing list. Everything is changed here first and saved together with one button
@@ -113,8 +111,8 @@ export function PackingListEditor({ details }: { details: PackingListDetails }) 
                   aria-label={t("quantityOf", { name: item.name })}
                   className="input w-16 py-1.5 text-right tabular-nums"
                 />
-                <button
-                  type="button"
+                <RemoveIconButton
+                  label={tc("remove", { name: item.name })}
                   onClick={() =>
                     update(
                       withItems(
@@ -124,12 +122,7 @@ export function PackingListEditor({ details }: { details: PackingListDetails }) 
                       ),
                     )
                   }
-                  aria-label={tc("remove", { name: item.name })}
-                  title={tc("remove", { name: item.name })}
-                  className={REMOVE}
-                >
-                  <Icon name="cross" className="h-4 w-4" />
-                </button>
+                />
               </li>
             ))}
           </ul>
@@ -202,15 +195,10 @@ export function PackingListEditor({ details }: { details: PackingListDetails }) 
                 className="input min-w-0 flex-1 py-1.5 font-semibold"
               />
               <span className="shrink-0 text-xs text-zinc-500">{t("items", { count: category.items.length })}</span>
-              <button
-                type="button"
+              <RemoveIconButton
+                label={t("deleteCategory", { name: category.name })}
                 onClick={() => removeCategory(category.key)}
-                aria-label={t("deleteCategory", { name: category.name })}
-                title={t("deleteCategory", { name: category.name })}
-                className={REMOVE}
-              >
-                <Icon name="cross" className="h-4 w-4" />
-              </button>
+              />
             </div>
             {items(category.key)}
           </Card>

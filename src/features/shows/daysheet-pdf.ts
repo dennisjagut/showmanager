@@ -4,13 +4,11 @@ import { formatLongDate } from "@/lib/dates";
 import {
   PEOPLE_ROLES,
   type PeopleRole,
-  bandIn,
-  contactsOf,
   guestCount,
   type LogisticsField,
   logisticsBlocks,
+  peopleOf,
   place,
-  positionAt,
   venueOf,
 } from "./infos";
 
@@ -86,13 +84,12 @@ export async function daysheetPdf(
   if (schedule.length === 0) w.text(texts.noSchedule, { color: GREY });
   for (const p of schedule) w.timeRow(p.time, p.item);
 
-  const promoterIds = contactsOf(contacts, "promoter").map((d) => d.contact.id);
   const blocks: [string, string][] = [];
-  for (const role of PEOPLE_ROLES) {
-    const people = contactsOf(contacts, role).map((d) =>
-      [d.contact.name, positionAt(d, promoterIds), d.contact.phone, d.contact.email].filter(Boolean).join("\n"),
+  for (const { role, band, contacts: list } of peopleOf(PEOPLE_ROLES, contacts, bandDrivers)) {
+    const people = list.map(({ details: { contact }, position }) =>
+      [contact.name, position, contact.phone, contact.email].filter(Boolean).join("\n"),
     );
-    const all = [...bandIn(bandDrivers, role).map((m) => m.username), ...people];
+    const all = [...band.map((m) => m.username), ...people];
     if (all.length > 0) blocks.push([texts.contacts[role], all.join("\n\n")]);
   }
   for (const [field, text] of logisticsBlocks(show)) blocks.push([texts.logistics[field], text]);

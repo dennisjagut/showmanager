@@ -1,10 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { PEOPLE_ROLES, bandIn, contactsOf, guestCount, venueOf } from "@/features/shows/infos";
+import { PEOPLE_ROLES, guestCount, peopleOf, venueOf } from "@/features/shows/infos";
 import { allShowDetails } from "@/features/shows/api";
 import { csvResponse, csvText } from "@/lib/csv";
 import { formatDate } from "@/lib/dates";
-
-export const dynamic = "force-dynamic";
 
 const COLUMNS = [
   "date",
@@ -46,11 +44,11 @@ export async function GET() {
       ts(s.status),
       venueOf(contacts)?.name,
       [venueOf(contacts)?.street, venueOf(contacts)?.location].filter(Boolean).join(", "),
-      ...PEOPLE_ROLES.map((role) =>
+      ...peopleOf(PEOPLE_ROLES, contacts, bandDrivers).map(({ band, contacts: people }) =>
         [
-          ...bandIn(bandDrivers, role).map((m) => m.username),
-          ...contactsOf(contacts, role).map((d) =>
-            [d.contact.name, d.contact.phone, d.contact.email].filter(Boolean).join(", "),
+          ...band.map((m) => m.username),
+          ...people.map(({ details: { contact } }) =>
+            [contact.name, contact.phone, contact.email].filter(Boolean).join(", "),
           ),
         ].join("\n"),
       ),

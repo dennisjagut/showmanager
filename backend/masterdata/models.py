@@ -6,7 +6,7 @@ from ..core.base import ApiModel
 
 class PackingList(ApiModel):
     id: int
-    # e.g. "Minimales Setup" or "Volles Setup"
+    # e.g. "Minimal setup" or "Full setup"
     name: str
     created_date: str
     last_modified_date: str

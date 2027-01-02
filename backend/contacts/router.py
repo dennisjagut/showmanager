@@ -1,15 +1,13 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from ..core.base import Created
+from ..core.http import found
 from . import service
 from .schemas import ContactDetails, ContactFilters, ContactIn, ContactList, ContactRef, ContactSaveIn
 
 router = APIRouter(tags=["contacts"])
-
-NOT_FOUND = "Contact not found"
-
 
 @router.get("/contacts")
 def contact_list(q: str = "", kind: str = "", role: str = "") -> ContactList:
@@ -26,10 +24,7 @@ def contact_options(kind: str = "", role: str = "") -> list[ContactRef]:
 
 @router.get("/contacts/{contact_id}")
 def contact_details(contact_id: int) -> ContactDetails:
-    details = service.contact_details(contact_id)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.contact_details(contact_id), "Contact")
 
 
 @router.post("/contacts")
@@ -40,10 +35,7 @@ def create_contact(body: ContactIn) -> Created:
 @router.put("/contacts/{contact_id}")
 def save_contact(contact_id: int, body: ContactSaveIn) -> ContactDetails:
     """Saves fields, roles and links: links that are missing are removed, those without contact ID create a contact"""
-    details = service.save_contact(contact_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.save_contact(contact_id, body), "Contact")
 
 
 @router.delete("/contacts/{contact_id}")

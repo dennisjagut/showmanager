@@ -3,8 +3,6 @@ import { listFestivals } from "@/features/applications/api";
 import { csvResponse, csvText } from "@/lib/csv";
 import { formatDate, formatDayMonth, monthName } from "@/lib/dates";
 
-export const dynamic = "force-dynamic";
-
 const COLUMNS = [
   "name",
   "location",

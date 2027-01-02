@@ -1,8 +1,27 @@
-"""Database migrations, applied in order when the API starts (see db.migrate).
+"""Database migrations, applied in order when the API starts (see _migrate in db.py).
 
 Each migration is a list of SQL statements. Never change a migration that is already deployed: add a new one at the end.
-The first two come from the former drizzle-kit setup, so databases created by it are recognized as up to date.
 """
+
+
+def _rebuilt(table: str, definition: str, columns: str, copied: str, indexes: list[str]) -> list[str]:
+    """
+    SQLite cannot drop a column that a FOREIGN KEY clause of its table names, so the table is rebuilt without it.
+    `definition` is the new table, `columns` its columns and `copied` what goes into them from the old table. The
+    counter for new IDs is kept, so the ID of a deleted row is not given out again.
+    """
+    new = f"_{table}_new"
+    return [
+        f"CREATE TABLE `{new}` (\n{definition}\n);",
+        f"INSERT INTO `{new}` ({columns}) SELECT {copied} FROM `{table}`;",
+        f"DELETE FROM `sqlite_sequence` WHERE `name` = '{new}';",
+        f"""INSERT INTO `sqlite_sequence` (`name`, `seq`)
+SELECT '{new}', `seq` FROM `sqlite_sequence` WHERE `name` = '{table}';""",
+        f"DROP TABLE `{table}`;",
+        f"ALTER TABLE `{new}` RENAME TO `{table}`;",
+        *indexes,
+    ]
+
 
 MIGRATIONS: list[tuple[str, list[str]]] = [
     (
@@ -592,6 +611,80 @@ UPDATE `show_guests` SET `created_by` = `added_by_id`, `last_modified_by` = `add
             """UPDATE `song_comments` SET `created_by` = `author_id`,
 	`last_modified_by` = CASE WHEN `done_at` IS NULL THEN `author_id` END,
 	`last_modified_date` = coalesce(`done_at`, `created_date`);""",
+        ],
+    ),
+    (
+        "0018_remove_legacy",
+        [
+            """-- Free text of shows and festivals that became contacts in 0007 to 0009
+ALTER TABLE `shows` DROP COLUMN `venue`;""",
+            """ALTER TABLE `shows` DROP COLUMN `address`;""",
+            """ALTER TABLE `shows` DROP COLUMN `contact_name`;""",
+            """ALTER TABLE `shows` DROP COLUMN `contact_phone`;""",
+            """ALTER TABLE `shows` DROP COLUMN `contact_email`;""",
+            """ALTER TABLE `festivals` DROP COLUMN `contact`;""",
+            """-- The running order is typed in freely, without templates
+DROP TABLE `schedule_templates`;""",
+            """-- Left behind by the former drizzle-kit setup
+DROP TABLE IF EXISTS `__drizzle_migrations`;""",
+            """-- Who added a guest, uploaded a revision or wrote a comment or reply is created_by, like everywhere else.
+-- added_by stays for names from before that belong to no account.
+UPDATE `show_guests` SET `created_by` = `added_by_id` WHERE `created_by` IS NULL;""",
+            """ALTER TABLE `show_guests` DROP COLUMN `added_by_id`;""",
+            *_rebuilt(
+                "song_revisions",
+                """	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`song_id` integer NOT NULL,
+	`number` integer NOT NULL,
+	`note` text,
+	`file_name` text NOT NULL,
+	`file` text NOT NULL,
+	`duration` real NOT NULL,
+	`waveform` text NOT NULL,
+	`created_date` text DEFAULT (datetime('now')) NOT NULL,
+	`last_modified_date` text,
+	`created_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	`last_modified_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON UPDATE no action ON DELETE cascade""",
+                "`id`, `song_id`, `number`, `note`, `file_name`, `file`, `duration`, `waveform`, `created_date`, "
+                "`last_modified_date`, `created_by`, `last_modified_by`",
+                "`id`, `song_id`, `number`, `note`, `file_name`, `file`, `duration`, `waveform`, `created_date`, "
+                "`last_modified_date`, coalesce(`created_by`, `uploader_id`), `last_modified_by`",
+                ["CREATE UNIQUE INDEX `song_revisions_number` ON `song_revisions` (`song_id`, `number`);"],
+            ),
+            *_rebuilt(
+                "song_comments",
+                """	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`revision_id` integer NOT NULL,
+	`position` real NOT NULL,
+	`text` text NOT NULL,
+	`done_at` text,
+	`created_date` text DEFAULT (datetime('now')) NOT NULL,
+	`last_modified_date` text,
+	`created_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	`last_modified_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	FOREIGN KEY (`revision_id`) REFERENCES `song_revisions`(`id`) ON UPDATE no action ON DELETE cascade""",
+                "`id`, `revision_id`, `position`, `text`, `done_at`, `created_date`, `last_modified_date`, `created_by`, "
+                "`last_modified_by`",
+                "`id`, `revision_id`, `position`, `text`, `done_at`, `created_date`, `last_modified_date`, "
+                "coalesce(`created_by`, `author_id`), `last_modified_by`",
+                ["CREATE INDEX `song_comments_revision` ON `song_comments` (`revision_id`);"],
+            ),
+            *_rebuilt(
+                "song_replies",
+                """	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`comment_id` integer NOT NULL,
+	`text` text NOT NULL,
+	`created_date` text DEFAULT (datetime('now')) NOT NULL,
+	`last_modified_date` text,
+	`created_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	`last_modified_by` integer REFERENCES `users`(`id`) ON DELETE set null,
+	FOREIGN KEY (`comment_id`) REFERENCES `song_comments`(`id`) ON UPDATE no action ON DELETE cascade""",
+                "`id`, `comment_id`, `text`, `created_date`, `last_modified_date`, `created_by`, `last_modified_by`",
+                "`id`, `comment_id`, `text`, `created_date`, `last_modified_date`, coalesce(`created_by`, `author_id`), "
+                "`last_modified_by`",
+                ["CREATE INDEX `song_replies_comment` ON `song_replies` (`comment_id`);"],
+            ),
         ],
     ),
 ]

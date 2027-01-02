@@ -33,5 +33,5 @@ def delete_item(item_id: int) -> None:
 
 
 def reset() -> None:
-    """Clears location, distance and selection ("Anfrage zurücksetzen"). The items and the buffer stay."""
+    """Clears location, distance and selection, for the reset button. The items and the buffer stay."""
     repository.clear_inquiry()

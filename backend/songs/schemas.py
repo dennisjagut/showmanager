@@ -86,7 +86,7 @@ class SongSaveIn(ApiModel):
     title: RequiredText
 
 
-class StatusIn(ApiModel):
+class SongStatusIn(ApiModel):
     status: SongStatus
 
 
@@ -97,7 +97,3 @@ class CommentIn(ApiModel):
 
 class ReplyIn(ApiModel):
     text: RequiredText
-
-
-class DoneIn(ApiModel):
-    done: bool

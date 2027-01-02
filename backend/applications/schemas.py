@@ -125,5 +125,5 @@ class FestivalSaveIn(FestivalIn):
         return self
 
 
-class StatusIn(ApiModel):
+class ApplicationStatusIn(ApiModel):
     status: ApplicationStatus

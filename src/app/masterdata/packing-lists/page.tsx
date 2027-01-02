@@ -6,8 +6,6 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { createPackingList } from "@/features/masterdata/actions";
 import { getPackingLists } from "@/features/masterdata/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function PackingLists() {
   const [lists, t] = await Promise.all([getPackingLists(), getTranslations("packingLists")]);
 

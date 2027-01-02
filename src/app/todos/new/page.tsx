@@ -5,8 +5,6 @@ import { getTodoOptions } from "@/features/todos/api";
 import { TodoForm } from "@/features/todos/components/TodoForm";
 import { param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 // With ?project=3 that project is preselected
 export default async function NewTodo({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

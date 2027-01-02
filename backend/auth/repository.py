@@ -76,10 +76,6 @@ def delete_user(user_id: int) -> None:
         # The to-dos of the account stay, without an assignee, and so does everything it created or changed, without a
         # name.
         w.execute(f"update todos set assignee_id = null, {audit.MODIFIED} where assignee_id = ?", (user_id,))
-        w.execute("update song_revisions set uploader_id = null where uploader_id = ?", (user_id,))
-        w.execute("update song_comments set author_id = null where author_id = ?", (user_id,))
-        w.execute("update song_replies set author_id = null where author_id = ?", (user_id,))
-        w.execute("update show_guests set added_by_id = null where added_by_id = ?", (user_id,))
         for table in audit.TABLES:
             w.execute(f"update {table} set created_by = null where created_by = ?", (user_id,))
             w.execute(f"update {table} set last_modified_by = null where last_modified_by = ?", (user_id,))

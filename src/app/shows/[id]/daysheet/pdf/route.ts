@@ -3,8 +3,6 @@ import { daysheetPdf } from "@/features/shows/daysheet-pdf";
 import { LOGISTICS_FIELDS, PEOPLE_ROLES, type PeopleRole } from "@/features/shows/infos";
 import { getShow } from "@/features/shows/api";
 
-export const dynamic = "force-dynamic";
-
 const UMLAUTS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", Ä: "Ae", Ö: "Oe", Ü: "Ue", ß: "ss" };
 
 // Plain ASCII name: filename* (UTF-8) is not evaluated by every browser

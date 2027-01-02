@@ -77,7 +77,7 @@ function PackingItems({ showId, items }: { showId: number; items: Entry[] }) {
 }
 
 // Quick action on the show page: picks one of the packing lists from the master data, without the edit form
-// "Keine" removes it again. When items are already checked off, changing the list asks first, because the marks of
+// Choosing none removes it again. When items are already checked off, changing the list asks first, because the marks of
 // items that are not on the new list are dropped.
 function PackingListPicker({
   showId,

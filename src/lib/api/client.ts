@@ -79,3 +79,14 @@ export function formBody(
   for (const name of checkboxes) body[name] = formData.get(name) === "on";
   return body;
 }
+
+// A hidden field that holds a list as JSON, e.g. the IDs a picker chose. Anything else counts as an empty list, and
+// the API checks the entries.
+export function jsonList(formData: FormData, name: string): unknown[] {
+  try {
+    const value: unknown = JSON.parse(String(formData.get(name) ?? "[]"));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}

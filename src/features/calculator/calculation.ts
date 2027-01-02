@@ -1,31 +1,22 @@
 // Calculation logic of the gig calculator – without the database, so the page and the server calculate the same
 
-export const CATEGORIES = ["vehicle", "accommodation", "crew", "other"] as const;
-export type Category = (typeof CATEGORIES)[number];
+import type { CalculatorInquiry, CalculatorItem } from "@/lib/api/types";
 
-export const BILLING = ["per_day", "flat"] as const;
-export type Billing = (typeof BILLING)[number];
+export type Category = CalculatorItem["category"];
+export const CATEGORIES = ["vehicle", "accommodation", "crew", "other"] as const satisfies readonly Category[];
 
-export type ItemValues = {
-  id: number;
-  category: Category;
-  billing: Billing;
-  amount: number;
-  fuelPerKm: number;
-  freeKm: number;
-  selected: boolean;
-  quantity: number;
-  duration: number | null;
-};
+export type Billing = CalculatorItem["billing"];
+export const BILLING = ["per_day", "flat"] as const satisfies readonly Billing[];
 
-export type InquiryValues = {
-  oneWayKm: number | null;
-  days: number;
-  bufferPercent: number;
-  roundTrip: boolean;
-};
+// What the calculation needs of an item and of the inquiry
+export type ItemValues = Pick<
+  CalculatorItem,
+  "id" | "category" | "billing" | "amount" | "fuelPerKm" | "freeKm" | "selected" | "quantity" | "duration"
+>;
 
-// "Anfrage zurücksetzen" clears location, distance and selection. The items with their rates and the buffer stay.
+export type InquiryValues = Pick<CalculatorInquiry, "oneWayKm" | "days" | "bufferPercent" | "roundTrip">;
+
+// Resetting the inquiry clears location, distance and selection. The items with their rates and the buffer stay.
 export const EMPTY_INQUIRY = { location: null, oneWayKm: null, days: 1, roundTrip: true } as const;
 export const EMPTY_SELECTION = { selected: false, quantity: 1, duration: null } as const;
 

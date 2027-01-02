@@ -4,8 +4,6 @@ import { Page, PageHeader } from "@/components/ui/Page";
 import { getSong } from "@/features/songs/api";
 import { UploadForm } from "@/features/songs/components/UploadForm";
 
-export const dynamic = "force-dynamic";
-
 export default async function NewRevision({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [{ song }, t] = await Promise.all([getSong(id), getTranslations("song")]);

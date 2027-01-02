@@ -1,8 +1,8 @@
-"""Database access of the module: the SQL for shows, their schedule and guests."""
+"""Database access of the module: the SQL for shows, their schedule, guests, contacts, drivers and packing marks."""
 
-from ..core import audit, db
+from ..auth.schemas import BandMember
+from ..core import audit, db, links
 from .models import (
-    BandMember,
     Guest,
     PackingMarks,
     PackingStage,
@@ -45,11 +45,7 @@ def find_tours() -> list[str]:
 
 def insert(values: dict[str, object], people: ShowPeople) -> int:
     with db.write() as w:
-        show_id = w.execute(
-            f"""insert into shows ({', '.join(SHOW_FIELDS)}, {audit.COLUMNS})
-                values ({', '.join('?' * len(SHOW_FIELDS))}, {audit.VALUES})""",
-            [values[k] for k in SHOW_FIELDS],
-        )
+        show_id = w.execute(audit.insert_into("shows", SHOW_FIELDS), [values[k] for k in SHOW_FIELDS])
         _save_people(w, show_id, people)
         return show_id
 
@@ -57,10 +53,7 @@ def insert(values: dict[str, object], people: ShowPeople) -> int:
 def update(show_id: int, values: dict[str, object], people: ShowPeople) -> None:
     """Marks for items that are not on the show's packing list (any more) are dropped"""
     with db.write() as w:
-        w.execute(
-            f"update shows set {', '.join(f'{k} = ?' for k in SHOW_FIELDS)}, {audit.MODIFIED} where id = ?",
-            [*(values[k] for k in SHOW_FIELDS), show_id],
-        )
+        w.execute(audit.update_by_id("shows", SHOW_FIELDS), [*(values[k] for k in SHOW_FIELDS), show_id])
         _save_people(w, show_id, people)
         drop_stale_marks(w, show_id)
 
@@ -68,10 +61,7 @@ def update(show_id: int, values: dict[str, object], people: ShowPeople) -> None:
 def set_packing_list(show_id: int, packing_list_id: int | None) -> None:
     """Marks for items that are not on the new packing list are dropped"""
     with db.write() as w:
-        w.execute(
-            f"update shows set packing_list_id = ?, {audit.MODIFIED} where id = ?",
-            (packing_list_id, show_id),
-        )
+        w.execute(audit.update_by_id("shows", ["packing_list_id"]), (packing_list_id, show_id))
         drop_stale_marks(w, show_id)
 
 
@@ -127,7 +117,7 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 def find_guests(show_id: int | None = None) -> list[Guest]:
     """Guests of one show, or of all shows without show_id, by name"""
     select = """select g.id, g.show_id, g.name, g.plus_ones, g.note, coalesce(u.username, g.added_by) added_by
-                from show_guests g left join users u on u.id = g.added_by_id"""
+                from show_guests g left join users u on u.id = g.created_by"""
     if show_id is None:
         rows = db.query(f"{select} order by g.name")
     else:
@@ -135,12 +125,12 @@ def find_guests(show_id: int | None = None) -> list[Guest]:
     return [Guest.model_validate(r) for r in rows]
 
 
-def insert_guest(show_id: int, name: str, plus_ones: int, added_by_id: int, note: str | None) -> None:
+def insert_guest(show_id: int, name: str, plus_ones: int, note: str | None) -> None:
     with db.write() as w:
         w.execute(
-            f"""insert into show_guests (show_id, name, plus_ones, added_by_id, note, {audit.COLUMNS})
-                values (?, ?, ?, ?, ?, {audit.VALUES})""",
-            (show_id, name, plus_ones, added_by_id, note),
+            f"""insert into show_guests (show_id, name, plus_ones, note, {audit.COLUMNS})
+                values (?, ?, ?, ?, {audit.VALUES})""",
+            (show_id, name, plus_ones, note),
         )
 
 
@@ -175,11 +165,7 @@ def _save_people(w: db.Writer, show_id: int, people: ShowPeople) -> None:
     """Replaces the contacts of the show in all roles, in the given order, and the band members who drive"""
     w.execute("delete from show_contacts where show_id = ?", (show_id,))
     for role, contact_ids in people.contacts.items():
-        for index, contact_id in enumerate(contact_ids):
-            w.execute(
-                "insert into show_contacts (show_id, contact_id, role, sort_order) values (?, ?, ?, ?)",
-                (show_id, contact_id, role, (index + 1) * 10),
-            )
+        links.insert_in_order(w, "show_contacts", {"show_id": show_id, "role": role}, contact_ids)
     w.execute("delete from show_band_drivers where show_id = ?", (show_id,))
     for user_id in people.band_drivers:
         w.execute("insert into show_band_drivers (show_id, user_id) values (?, ?)", (show_id, user_id))

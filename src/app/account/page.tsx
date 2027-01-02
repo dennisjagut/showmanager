@@ -14,11 +14,12 @@ import { PushSettings } from "@/features/push/components/PushSettings";
 import type { CurrentUser, User } from "@/lib/api/types";
 import { type SearchParams, param } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 // As in backend/auth/service.py, for the explanation
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
+
+// The commit the server runs, set by deploy/stack.yml; locally there is none
+const COMMIT = process.env.COMMIT;
 
 const OK = ["password", "created", "reset", "unlocked", "saved", "deleted"] as const;
 const ERRORS = ["wrongPassword", "locked", "mismatch", "invalid", "taken", "self"] as const;
@@ -125,6 +126,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               </div>
             </form>
           </Card>
+
+          {COMMIT && (
+            <p className="text-center text-xs text-zinc-500">{t("version", { commit: COMMIT.slice(0, 7) })}</p>
+          )}
         </>
       )}
     </Page>

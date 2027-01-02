@@ -13,8 +13,6 @@ import { ProjectSection } from "@/features/todos/components/ProjectSection";
 import { TodoRows } from "@/features/todos/components/TodoRow";
 import { linkWith, param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 export default async function Todos({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const [list, push, store, t, tp] = await Promise.all([

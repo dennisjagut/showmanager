@@ -1,7 +1,8 @@
+import { fieldsFrom, isFieldChanged } from "@/components/ui/draft-fields";
 import type { State } from "@/features/applications/options";
 import type { Application, FestivalDetails, FestivalSave } from "@/lib/api/types";
 
-// The festival with its applications and contacts while it is being edited. Nothing is saved until "Speichern", then
+// The festival with its applications and contacts while it is being edited. Nothing is saved until submit, then
 // the festival is sent with all its applications and contacts at once. Applications are identified by their season;
 // removed ones stay in the list, marked, so they can be brought back until saving.
 
@@ -30,12 +31,8 @@ export function applicationKey(season: number): string {
 }
 
 export function draftFrom({ festival, applications, contacts }: FestivalDetails): FestivalDraft {
-  const fields = Object.fromEntries(FESTIVAL_FIELDS.map((k) => [k, String(festival[k] ?? "")])) as Record<
-    FestivalField,
-    string
-  >;
   return {
-    fields,
+    fields: fieldsFrom(FESTIVAL_FIELDS, festival),
     active: festival.active,
     applications: applications.map((a) => ({
       key: applicationKey(a.season),
@@ -62,10 +59,6 @@ export function saveBody(draft: FestivalDraft): FestivalSave {
       .filter((a) => !a.removed)
       .map((a) => ({ season: a.season, status: a.status, appliedOn: a.appliedOn || null, note: a.note })),
   };
-}
-
-export function isFieldChanged(draft: FestivalDraft, saved: FestivalDraft, field: FestivalField): boolean {
-  return draft.fields[field].trim() !== saved.fields[field];
 }
 
 // Whether status, date or note differ from the saved application

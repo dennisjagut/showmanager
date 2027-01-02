@@ -6,9 +6,10 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Facts } from "@/components/ui/Facts";
-import { Checkbox, SelectField, TextAreaField, TextField } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
-import { SaveBar } from "@/components/ui/SaveBar";
+import { fieldProps, isFieldChanged } from "@/components/ui/draft-fields";
+import { ChangedDot, Checkbox, SelectField, TextAreaField, TextField } from "@/components/ui/Field";
+import { RemoveIconButton } from "@/components/ui/RemoveIconButton";
+import { EditSaveBar } from "@/components/ui/SaveBar";
 import { useDraft } from "@/components/ui/use-draft";
 import { saveFestival } from "@/features/applications/actions";
 import { Deadline } from "@/features/applications/components/Deadline";
@@ -20,7 +21,6 @@ import {
   countContactChanges,
   draftFrom,
   isApplicationEdited,
-  isFieldChanged,
   saveBody,
   validate,
   type ApplicationDraft,
@@ -33,8 +33,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Edit mode of a festival: master data, contacts and the applications of all seasons in one draft, saved with one
- * button.
- * "Abbrechen" and saving both go back to the read view.
+ * button. Cancelling and saving both go back to the read view.
  */
 export function FestivalEditor({
   details,
@@ -78,14 +77,7 @@ export function FestivalEditor({
   const before = new Map(saved.applications.map((a) => [a.key, a]));
 
   function field(name: FestivalField) {
-    return {
-      name,
-      value: draft.fields[name],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-        update({ ...draft, fields: { ...draft.fields, [name]: e.target.value } }),
-      changed: isFieldChanged(draft, saved, name),
-      error: errors[name],
-    };
+    return { ...fieldProps(editor, name), error: errors[name] };
   }
 
   // A select field of the festival, with an empty option for "not known"
@@ -151,23 +143,14 @@ export function FestivalEditor({
                   <span className="inline-flex items-center gap-2">
                     {t("season", { season: a.season })}
                     {isNew && <Badge tone="info">{tc("new")}</Badge>}
-                    {!isNew && isApplicationEdited(a, before.get(a.key)) && (
-                      <span title={tc("changed")} className="h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400">
-                        <span className="sr-only">{tc("changed")}</span>
-                      </span>
-                    )}
+                    {!isNew && isApplicationEdited(a, before.get(a.key)) && <ChangedDot />}
                   </span>
                 }
                 actions={
-                  <button
-                    type="button"
+                  <RemoveIconButton
+                    label={t("removeSeason", { season: a.season })}
                     onClick={() => removeApplication(a)}
-                    aria-label={t("removeSeason", { season: a.season })}
-                    title={t("removeSeason", { season: a.season })}
-                    className="btn-danger shrink-0 px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-                  >
-                    <Icon name="cross" className="h-4 w-4" />
-                  </button>
+                  />
                 }
               >
                 <Facts
@@ -266,14 +249,7 @@ export function FestivalEditor({
         </section>
       </fieldset>
 
-      <SaveBar
-        status={editor.status}
-        changes={editor.changes}
-        errorCount={editor.errorCount}
-        onDiscard={() => router.push(readHref)}
-        discardLabel={tc("cancel")}
-        alwaysVisible
-      />
+      <EditSaveBar editor={editor} onCancel={() => router.push(readHref)} />
     </form>
   );
 }

@@ -2,19 +2,17 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from ..auth.dependencies import require_login
 from ..auth.models import User
-from ..core.base import Created
+from ..core.base import Created, DoneIn
+from ..core.http import found
 from . import service
 from .models import TodoProject
-from .schemas import DoneIn, ProjectIn, TodoDetails, TodoFilters, TodoIn, TodoList, TodoOptions
+from .schemas import ProjectIn, TodoDetails, TodoFilters, TodoIn, TodoList, TodoOptions
 
 router = APIRouter(tags=["todos"])
-
-NOT_FOUND = "To-do not found"
-PROJECT_NOT_FOUND = "Project not found"
 
 LoggedIn = Annotated[User, Depends(require_login)]
 
@@ -34,10 +32,7 @@ def todo_options() -> TodoOptions:
 
 @router.get("/todos/{todo_id}")
 def todo_details(todo_id: int) -> TodoDetails:
-    details = service.todo_details(todo_id)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.todo_details(todo_id), "To-do")
 
 
 @router.post("/todos")
@@ -49,10 +44,7 @@ def create_todo(body: TodoIn, user: LoggedIn) -> Created:
 @router.put("/todos/{todo_id}")
 def save_todo(todo_id: int, body: TodoIn, user: LoggedIn) -> TodoDetails:
     """Notifies the band member it is given to, if that changed"""
-    details = service.save_todo(todo_id, body, user)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.save_todo(todo_id, body, user), "To-do")
 
 
 @router.put("/todos/{todo_id}/done")
@@ -75,18 +67,12 @@ def create_project(body: ProjectIn) -> Created:
 
 @router.get("/todos/projects/{project_id}")
 def project(project_id: int) -> TodoProject:
-    found = service.project(project_id)
-    if not found:
-        raise HTTPException(status_code=404, detail=PROJECT_NOT_FOUND)
-    return found
+    return found(service.project(project_id), "Project")
 
 
 @router.put("/todos/projects/{project_id}")
 def save_project(project_id: int, body: ProjectIn) -> TodoProject:
-    saved = service.save_project(project_id, body)
-    if not saved:
-        raise HTTPException(status_code=404, detail=PROJECT_NOT_FOUND)
-    return saved
+    return found(service.save_project(project_id, body), "Project")
 
 
 @router.delete("/todos/projects/{project_id}")

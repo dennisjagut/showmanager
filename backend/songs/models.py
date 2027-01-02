@@ -23,7 +23,7 @@ class Revision(ApiModel):
     song_id: int
     # 1, 2, 3 … within the song
     number: int
-    # What is new, e.g. "Refrain gekürzt"
+    # What is new, e.g. "Chorus shortened"
     note: str | None
     # Name of the file as it was uploaded
     file_name: str
@@ -31,7 +31,8 @@ class Revision(ApiModel):
     duration: float
     # Loudness over the length of the song, from 0 to 100
     waveform: list[int]
-    uploader_id: int | None
+    # The account that uploaded it, null if it no longer exists
+    created_by: int | None
     created_date: str
 
 
@@ -41,7 +42,8 @@ class Comment(ApiModel):
     # Seconds from the start of the revision
     position: float
     text: str
-    author_id: int | None
+    # The account that wrote it, null if it no longer exists
+    created_by: int | None
     # UTC, null while it is open
     done_at: str | None
     created_date: str
@@ -51,5 +53,5 @@ class Reply(ApiModel):
     id: int
     comment_id: int
     text: str
-    author_id: int | None
+    created_by: int | None
     created_date: str

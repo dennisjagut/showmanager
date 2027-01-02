@@ -13,13 +13,11 @@ type FieldProps = {
   className?: string;
 };
 
-function ChangedDot() {
+// The dot that marks a value that differs from the saved one; `className` places it next to its label
+export function ChangedDot({ className }: { className?: string }) {
   const t = useTranslations("common");
   return (
-    <span
-      title={t("changed")}
-      className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-700 align-middle dark:bg-brand-400"
-    >
+    <span title={t("changed")} className={cn("h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400", className)}>
       <span className="sr-only">{t("changed")}</span>
     </span>
   );
@@ -39,7 +37,7 @@ export function Field({
     <Tag className={cn("block", className)}>
       <span className="label">
         {label}
-        {changed && <ChangedDot />}
+        {changed && <ChangedDot className="ml-1.5 inline-block align-middle" />}
       </span>
       {children}
       {error && <span className="mt-1 block text-xs text-rose-700 dark:text-rose-400">{error}</span>}

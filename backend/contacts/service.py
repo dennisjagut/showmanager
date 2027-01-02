@@ -51,6 +51,11 @@ def all_details() -> list[ContactDetails]:
     ]
 
 
+def details_by_id() -> dict[int, ContactDetails]:
+    """All contacts with roles and links by their ID, for other modules that link contacts"""
+    return {d.contact.id: d for d in all_details()}
+
+
 def contact_list(filters: ContactFilters) -> ContactList:
     """All contacts with roles and links. Search, kind and role filter; the counters show what each filter would give."""
     rows = all_details()

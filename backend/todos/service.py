@@ -1,12 +1,11 @@
 """Business logic of the module. The router calls only this, this calls the repository."""
 
-from ..auth import repository as accounts
+from ..auth import service as accounts
 from ..auth.models import User
 from ..core.dates import days_until
 from . import reminders, repository
 from .models import Todo, TodoProject
 from .schemas import (
-    Assignee,
     DueState,
     ProjectIn,
     TodoDetails,
@@ -32,13 +31,9 @@ def due_state(todo: Todo) -> DueState | None:
     return "soon" if days <= DUE_SOON_DAYS else "later"
 
 
-def _assignees() -> list[Assignee]:
-    return [Assignee(id=u.id, username=u.username) for u in accounts.find_users()]
-
-
 def _details(todos: list[Todo]) -> list[TodoDetails]:
     """The to-dos with the names of what they refer to. Accounts and projects that are gone are left out."""
-    assignees = {a.id: a for a in _assignees()}
+    assignees = {a.id: a for a in accounts.band_members()}
     projects = {p.id: p for p in repository.find_projects()}
     return [
         TodoDetails(
@@ -76,7 +71,7 @@ def todo_list(filters: TodoFilters, user: User) -> TodoList:
 
 
 def todo_options() -> TodoOptions:
-    return TodoOptions(assignees=_assignees(), projects=repository.find_projects())
+    return TodoOptions(assignees=accounts.band_members(), projects=repository.find_projects())
 
 
 def todo_details(todo_id: int) -> TodoDetails | None:

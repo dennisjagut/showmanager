@@ -42,6 +42,16 @@ VALUES = "current_user_id(), datetime('now'), current_user_id(), datetime('now')
 MODIFIED = "last_modified_by = current_user_id(), last_modified_date = datetime('now')"
 
 
+def insert_into(table: str, fields: list[str]) -> str:
+    """Insert of a row with the fields and the audit columns; one parameter per field"""
+    return f"insert into {table} ({', '.join(fields)}, {COLUMNS}) values ({', '.join('?' * len(fields))}, {VALUES})"
+
+
+def update_by_id(table: str, fields: list[str]) -> str:
+    """Update of the fields of the row with an ID; one parameter per field, then the ID"""
+    return f"update {table} set {', '.join(f'{k} = ?' for k in fields)}, {MODIFIED} where id = ?"
+
+
 def set_current_user(user_id: int) -> None:
     """For the rest of the request"""
     _user_id.set(user_id)

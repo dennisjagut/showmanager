@@ -1194,6 +1194,14 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** ApplicationStatusIn */
+        ApplicationStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
+        };
         /** ApplicationWithDeadline */
         ApplicationWithDeadline: {
             /** Id */
@@ -1215,16 +1223,6 @@ export interface components {
             lastModifiedDate: string;
             deadline: components["schemas"]["Deadline"] | null;
         };
-        /**
-         * Assignee
-         * @description A band member to-dos can be given to
-         */
-        Assignee: {
-            /** Id */
-            id: number;
-            /** Username */
-            username: string;
-        };
         /** AuthStatus */
         AuthStatus: {
             /**
@@ -1236,7 +1234,7 @@ export interface components {
         };
         /**
          * BandMember
-         * @description An account as the driver of a show (table show_band_drivers)
+         * @description An account as the others see it, e.g. to choose the driver of a show or who a to-do is given to
          */
         BandMember: {
             /** Id */
@@ -1350,8 +1348,8 @@ export interface components {
             position: number;
             /** Text */
             text: string;
-            /** Authorid */
-            authorId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Doneat */
             doneAt: string | null;
             /** Createddate */
@@ -1563,7 +1561,10 @@ export interface components {
              */
             state: "passed" | "soon" | "later";
         };
-        /** DoneIn */
+        /**
+         * DoneIn
+         * @description Checks something off, or not
+         */
         DoneIn: {
             /** Done */
             done: boolean;
@@ -1929,8 +1930,8 @@ export interface components {
             commentId: number;
             /** Text */
             text: string;
-            /** Authorid */
-            authorId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Createddate */
             createdDate: string;
         };
@@ -1964,8 +1965,8 @@ export interface components {
             duration: number;
             /** Waveform */
             waveform: number[];
-            /** Uploaderid */
-            uploaderId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Createddate */
             createdDate: string;
         };
@@ -2229,6 +2230,14 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SongStatusIn */
+        SongStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "demo" | "pre_production" | "production_ready" | "finished";
+        };
         /** StatusCount */
         StatusCount: {
             /**
@@ -2279,7 +2288,7 @@ export interface components {
         /** TodoDetails */
         TodoDetails: {
             todo: components["schemas"]["Todo"];
-            assignee: components["schemas"]["Assignee"] | null;
+            assignee: components["schemas"]["BandMember"] | null;
             project: components["schemas"]["TodoProject"] | null;
             /** Due */
             due: ("overdue" | "today" | "soon" | "later") | null;
@@ -2323,7 +2332,7 @@ export interface components {
          */
         TodoOptions: {
             /** Assignees */
-            assignees: components["schemas"]["Assignee"][];
+            assignees: components["schemas"]["BandMember"][];
             /** Projects */
             projects: components["schemas"]["TodoProject"][];
         };
@@ -2393,22 +2402,6 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
-        };
-        /** StatusIn */
-        backend__applications__schemas__StatusIn: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "open" | "applied" | "no_response" | "rejected" | "accepted" | "skipped";
-        };
-        /** StatusIn */
-        backend__songs__schemas__StatusIn: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "demo" | "pre_production" | "production_ready" | "finished";
         };
     };
     responses: never;
@@ -2789,7 +2782,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["backend__applications__schemas__StatusIn"];
+                "application/json": components["schemas"]["ApplicationStatusIn"];
             };
         };
         responses: {
@@ -4408,7 +4401,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["backend__songs__schemas__StatusIn"];
+                "application/json": components["schemas"]["SongStatusIn"];
             };
         };
         responses: {

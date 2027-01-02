@@ -41,30 +41,25 @@ def _touch(w: db.Writer, song_id: int) -> None:
     w.execute(f"update songs set {audit.MODIFIED} where id = ?", (song_id,))
 
 
-def _insert_revision(
-    w: db.Writer, song_id: int, note: str | None, file_name: str, audio: AudioFile, uploader_id: int
-) -> int:
+def _insert_revision(w: db.Writer, song_id: int, note: str | None, file_name: str, audio: AudioFile) -> int:
     revision_id = w.execute(
-        f"""insert into song_revisions (song_id, number, note, file_name, file, duration, waveform, uploader_id,
-                                        {audit.COLUMNS})
-            values (?, (select coalesce(max(number), 0) + 1 from song_revisions where song_id = ?), ?, ?, ?, ?, ?, ?,
+        f"""insert into song_revisions (song_id, number, note, file_name, file, duration, waveform, {audit.COLUMNS})
+            values (?, (select coalesce(max(number), 0) + 1 from song_revisions where song_id = ?), ?, ?, ?, ?, ?,
                     {audit.VALUES})""",
-        (song_id, song_id, note, file_name, audio.name, audio.duration, json.dumps(audio.waveform), uploader_id),
+        (song_id, song_id, note, file_name, audio.name, audio.duration, json.dumps(audio.waveform)),
     )
     assert revision_id is not None
     return revision_id
 
 
-def insert_song(
-    title: str, status: SongStatus, note: str | None, file_name: str, audio: AudioFile, uploader_id: int
-) -> int:
+def insert_song(title: str, status: SongStatus, note: str | None, file_name: str, audio: AudioFile) -> int:
     """The song together with its first revision"""
     with db.write() as w:
         song_id = w.execute(
             f"insert into songs (title, status, {audit.COLUMNS}) values (?, ?, {audit.VALUES})", (title, status)
         )
         assert song_id is not None
-        _insert_revision(w, song_id, note, file_name, audio, uploader_id)
+        _insert_revision(w, song_id, note, file_name, audio)
         return song_id
 
 
@@ -121,9 +116,9 @@ def find_file(revision_id: int) -> str | None:
     return row["file"] if row else None
 
 
-def insert_revision(song_id: int, note: str | None, file_name: str, audio: AudioFile, uploader_id: int) -> int:
+def insert_revision(song_id: int, note: str | None, file_name: str, audio: AudioFile) -> int:
     with db.write() as w:
-        revision_id = _insert_revision(w, song_id, note, file_name, audio, uploader_id)
+        revision_id = _insert_revision(w, song_id, note, file_name, audio)
         _touch(w, song_id)
         return revision_id
 
@@ -167,12 +162,12 @@ def find_replies(song_id: int) -> list[Reply]:
     return [Reply.model_validate(r) for r in rows]
 
 
-def insert_comment(revision: Revision, position: float, text: str, author_id: int) -> int:
+def insert_comment(revision: Revision, position: float, text: str) -> int:
     with db.write() as w:
         comment_id = w.execute(
-            f"""insert into song_comments (revision_id, position, text, author_id, {audit.COLUMNS})
-                values (?, ?, ?, ?, {audit.VALUES})""",
-            (revision.id, position, text, author_id),
+            f"""insert into song_comments (revision_id, position, text, {audit.COLUMNS})
+                values (?, ?, ?, {audit.VALUES})""",
+            (revision.id, position, text),
         )
         assert comment_id is not None
         _touch(w, revision.song_id)
@@ -196,7 +191,7 @@ def delete_comment(comment_id: int) -> None:
         w.execute("delete from song_comments where id = ?", (comment_id,))
 
 
-def insert_reply(comment_id: int, text: str, author_id: int) -> int | None:
+def insert_reply(comment_id: int, text: str) -> int | None:
     """None if the comment does not exist (anymore)"""
     with db.write() as w:
         song = w.query(
@@ -206,8 +201,8 @@ def insert_reply(comment_id: int, text: str, author_id: int) -> int | None:
         if not song:
             return None
         reply_id = w.execute(
-            f"insert into song_replies (comment_id, text, author_id, {audit.COLUMNS}) values (?, ?, ?, {audit.VALUES})",
-            (comment_id, text, author_id),
+            f"insert into song_replies (comment_id, text, {audit.COLUMNS}) values (?, ?, {audit.VALUES})",
+            (comment_id, text),
         )
         _touch(w, song[0]["song_id"])
         return reply_id

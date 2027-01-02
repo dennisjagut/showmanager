@@ -25,6 +25,14 @@ function lockedMinutes(error: ApiError): string {
   return String(detail?.minutes ?? "");
 }
 
+// Sends an error of the API back to the page as ?error=…, with the minutes of a lock; anything else is thrown on.
+// `more` are further parameters for the page.
+function redirectWithError(error: unknown, page: string, code: (error: ApiError) => string, more = ""): never {
+  if (!(error instanceof ApiError)) throw error;
+  const minutes = lockedMinutes(error);
+  redirect(`${page}?error=${code(error)}${minutes ? `&minutes=${minutes}` : ""}${more}`);
+}
+
 async function startSession(token: string) {
   (await cookies()).set(AUTH_COOKIE, token, {
     httpOnly: true,
@@ -48,13 +56,9 @@ async function loginWith(path: string, body: Record<string, unknown>, next: stri
   try {
     ({ token } = await api.post<LoginOut>(path, body));
   } catch (error) {
-    if (error instanceof ApiError) {
-      // 409 from the setup: meanwhile someone else created the first account, the login page then shows the login
-      const code = error.status === 409 ? "" : errorCode(error);
-      const minutes = lockedMinutes(error);
-      redirect(`/login?error=${code}${minutes ? `&minutes=${minutes}` : ""}&next=${encodeURIComponent(next)}`);
-    }
-    throw error;
+    // 409 from the setup: meanwhile someone else created the first account, the login page then shows the login
+    const code = (e: ApiError) => (e.status === 409 ? "" : errorCode(e));
+    redirectWithError(error, "/login", code, `&next=${encodeURIComponent(next)}`);
   }
   await startSession(token);
   redirect(next);
@@ -83,13 +87,9 @@ async function onAccountPage(ok: string, run: () => Promise<unknown>) {
   try {
     await run();
   } catch (error) {
-    if (error instanceof ApiError) {
-      // Here only the current password can be wrong
-      const code = errorCode(error) === "wrong" ? "wrongPassword" : errorCode(error);
-      const minutes = lockedMinutes(error);
-      redirect(`/account?error=${code}${minutes ? `&minutes=${minutes}` : ""}`);
-    }
-    throw error;
+    // Here only the current password can be wrong
+    const code = (e: ApiError) => (errorCode(e) === "wrong" ? "wrongPassword" : errorCode(e));
+    redirectWithError(error, "/account", code);
   }
   revalidatePath("/account");
   redirect(`/account?ok=${ok}`);

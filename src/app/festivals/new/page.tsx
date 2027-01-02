@@ -4,8 +4,6 @@ import { Page, PageHeader } from "@/components/ui/Page";
 import { FestivalForm } from "@/features/applications/components/FestivalForm";
 import { getContacts } from "@/features/contacts/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function NewFestival() {
   const [{ rows }, t] = await Promise.all([getContacts(), getTranslations()]);
   return (

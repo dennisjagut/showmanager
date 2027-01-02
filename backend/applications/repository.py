@@ -1,6 +1,6 @@
 """Database access of the module: the SQL for the tables festivals and applications."""
 
-from ..core import audit, db
+from ..core import audit, db, links
 from .models import Application, ApplicationStatus, Festival
 from .schemas import ApplicationIn
 
@@ -60,28 +60,20 @@ def find_contact_links(festival_id: int | None = None) -> dict[int, list[int]]:
         rows = db.query("select * from festival_contacts order by festival_id, sort_order")
     else:
         rows = db.query("select * from festival_contacts where festival_id = ? order by sort_order", (festival_id,))
-    links: dict[int, list[int]] = {}
+    by_festival: dict[int, list[int]] = {}
     for r in rows:
-        links.setdefault(r["festival_id"], []).append(r["contact_id"])
-    return links
+        by_festival.setdefault(r["festival_id"], []).append(r["contact_id"])
+    return by_festival
 
 
 def _save_contacts(w: db.Writer, festival_id: int, contact_ids: list[int]) -> None:
     w.execute("delete from festival_contacts where festival_id = ?", (festival_id,))
-    for index, contact_id in enumerate(contact_ids):
-        w.execute(
-            "insert into festival_contacts (festival_id, contact_id, sort_order) values (?, ?, ?)",
-            (festival_id, contact_id, (index + 1) * 10),
-        )
+    links.insert_in_order(w, "festival_contacts", {"festival_id": festival_id}, contact_ids)
 
 
 def insert(values: dict[str, object], contact_ids: list[int]) -> int:
     with db.write() as w:
-        festival_id = w.execute(
-            f"""insert into festivals ({', '.join(FESTIVAL_FIELDS)}, {audit.COLUMNS})
-                values ({', '.join('?' * len(FESTIVAL_FIELDS))}, {audit.VALUES})""",
-            [values[k] for k in FESTIVAL_FIELDS],
-        )
+        festival_id = w.execute(audit.insert_into("festivals", FESTIVAL_FIELDS), [values[k] for k in FESTIVAL_FIELDS])
         assert festival_id is not None
         _save_contacts(w, festival_id, contact_ids)
         return festival_id
@@ -105,9 +97,7 @@ def save_with_applications(
     seasons = [a.season for a in applications]
     with db.write() as w:
         w.execute(
-            f"update festivals set {', '.join(f'{k} = ?' for k in FESTIVAL_FIELDS)}, {audit.MODIFIED} "
-            "where id = ?",
-            [*(values[k] for k in FESTIVAL_FIELDS), festival_id],
+            audit.update_by_id("festivals", FESTIVAL_FIELDS), [*(values[k] for k in FESTIVAL_FIELDS), festival_id]
         )
         not_kept = f"and season not in ({', '.join('?' * len(seasons))})" if seasons else ""
         w.execute(f"delete from applications where festival_id = ? {not_kept}", (festival_id, *seasons))

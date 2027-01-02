@@ -2,11 +2,13 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, Path
 
 from ..core.base import Created
+from ..core.http import found
 from . import service
 from .schemas import (
+    ApplicationStatusIn,
     FestivalDetails,
     FestivalIn,
     FestivalList,
@@ -14,7 +16,6 @@ from .schemas import (
     Overview,
     OverviewFilters,
     Seasons,
-    StatusIn,
 )
 
 router = APIRouter(tags=["applications"])
@@ -51,10 +52,7 @@ def overview(
 
 @router.get("/festivals/{festival_id}")
 def festival_details(festival_id: int) -> FestivalDetails:
-    details = service.festival_details(festival_id)
-    if not details:
-        raise HTTPException(status_code=404, detail="Festival not found")
-    return details
+    return found(service.festival_details(festival_id), "Festival")
 
 
 @router.get("/seasons")
@@ -70,10 +68,7 @@ def create_festival(body: FestivalIn) -> Created:
 @router.put("/festivals/{festival_id}")
 def save_festival(festival_id: int, body: FestivalSaveIn) -> FestivalDetails:
     """Saves the festival with all its applications: seasons that are missing are deleted"""
-    details = service.save_festival(festival_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail="Festival not found")
-    return details
+    return found(service.save_festival(festival_id, body), "Festival")
 
 
 @router.delete("/festivals/{festival_id}")
@@ -82,6 +77,6 @@ def delete_festival(festival_id: int) -> None:
 
 
 @router.put("/festivals/{festival_id}/applications/{season}/status")
-def set_status(festival_id: int, season: Season, body: StatusIn) -> None:
+def set_status(festival_id: int, season: Season, body: ApplicationStatusIn) -> None:
     """Quick status change from the overview. "applied" sets today as the date, an existing date is kept."""
     service.set_status(festival_id, season, body)

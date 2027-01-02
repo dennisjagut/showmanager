@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   # Started by dependabot-auto-merge below, or by hand to rebuild the images. On another branch than main it publishes
-  # them for the test environment, see the README.
+  # them as well, e.g. for the test environment, see the README.
   workflow_dispatch:
 
 concurrency:
@@ -43,8 +43,8 @@ jobs:
       # Imports the whole app and builds the OpenAPI description, which fails on broken dependencies
       - run: python -m backend.openapi "$RUNNER_TEMP/openapi.json"
 
-  # Builds the Docker images for deploy/stack.yml. Pull requests only build them, main also publishes them.
-  # Started by hand on another branch, they are published as "test"; "latest" always is main.
+  # Builds the Docker images for deploy/stack.yml. Pull requests only build them, main also publishes them, and so does
+  # a run started by hand on another branch. They are tagged with their commit, which is what deploy.sh asks for.
   images:
     needs: [web, api]
     runs-on: ubuntu-latest
@@ -73,9 +73,7 @@ jobs:
           file: deploy/${{ matrix.image }}.Dockerfile
           platforms: linux/amd64
           push: ${{ env.PUBLISH }}
-          tags: |
-            ${{ env.IMAGE }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'test' }}
-            ${{ env.IMAGE }}:${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
           # The source links the package to this repository
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}

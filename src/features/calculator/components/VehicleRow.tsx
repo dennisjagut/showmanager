@@ -40,7 +40,7 @@ export function VehicleRow({ p, days, totalKm, cost, cheaper, editing, setEditin
     p.fuelPerKm === 0 ? t("noFuel") : t("fuel", { price: number(p.fuelPerKm) }),
   ].join(" · ");
 
-  // Calculation for the current inquiry, e.g. "150 € × 2 Tage + (400 − 200 frei) km × 0,35 €"
+  // Calculation for the current inquiry, e.g. "150 € × 2 days + (400 − 200 free) km × 0.35 €"
   const parts: string[] = [];
   if (p.amount > 0) {
     parts.push(

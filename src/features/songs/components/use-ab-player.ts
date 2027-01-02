@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { arrive, hold, isAtEnd, jump } from "@/features/songs/jump";
+import { arrive, hold, isAtEnd, jump, play } from "@/features/songs/jump";
 import type { RevisionDetails } from "@/lib/api/types";
 import { useAudioFile } from "./use-audio-file";
 
@@ -36,10 +36,7 @@ export function useAbPlayer(a: RevisionDetails, b: RevisionDetails) {
     if (!el) return;
     setTime(timeAt(side, position));
     jump(el, position);
-    el.play().catch((error: unknown) => {
-      // Pausing right after starting is no error
-      if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
-    });
+    play(el, () => setFailed(true));
   }
 
   function toggle() {

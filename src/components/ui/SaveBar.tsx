@@ -13,8 +13,8 @@ const STATUS_COLOR: Partial<Record<DraftStatus, string>> = {
 };
 
 /**
- * Bar at the bottom of an editor with the state of the draft, "Verwerfen" and "Speichern" (see useDraft). Hidden while
- * nothing has changed. Belongs inside the editor's <form>: the save button submits it.
+ * Bar at the bottom of an editor with the state of the draft, a button to discard and one to save (see useDraft).
+ * Hidden while nothing has changed. Belongs inside the editor's <form>: the save button submits it.
  * On the phone it spans the width above the home indicator, from sm it floats as a card at the bottom of the content.
  */
 export function SaveBar({
@@ -87,5 +87,35 @@ export function SaveBar({
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * The save bar of an edit mode that is left again after saving: it is always there, and its second button cancels
+ * instead of discarding, which leaves the editor with `onCancel`. `editor` is what useDraft returns.
+ */
+export function EditSaveBar({
+  editor,
+  onCancel,
+  saveLabel,
+  withCount = true,
+}: {
+  editor: { status: DraftStatus; changes?: number; errorCount: number };
+  onCancel: () => void;
+  saveLabel?: string;
+  // Off where the number of changes says nothing, e.g. for something new
+  withCount?: boolean;
+}) {
+  const t = useTranslations("common");
+  return (
+    <SaveBar
+      status={editor.status}
+      changes={withCount ? editor.changes : undefined}
+      errorCount={editor.errorCount}
+      onDiscard={onCancel}
+      saveLabel={saveLabel}
+      discardLabel={t("cancel")}
+      alwaysVisible
+    />
   );
 }

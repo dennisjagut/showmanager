@@ -1,6 +1,6 @@
 import type { PackingListDetails, PackingListSave } from "@/lib/api/types";
 
-// The packing list while it is being edited. Nothing is saved until "Speichern", then the whole draft is sent at once.
+// The packing list while it is being edited. Nothing is saved until submit, then the whole draft is sent at once.
 // `key` identifies rows in React (new rows have no ID yet), `id` is the ID in the database.
 
 export type ItemDraft = { key: string; id: number | null; name: string; quantity: string };
@@ -9,12 +9,6 @@ export type PackingListDraft = { name: string; uncategorized: ItemDraft[]; categ
 
 // Key of the group of items without a category
 export const UNCATEGORIZED = "uncategorized";
-
-let counter = 0;
-export function newKey(): string {
-  counter += 1;
-  return `new-${counter}`;
-}
 
 export function draftFrom({ packingList, groups }: PackingListDetails): PackingListDraft {
   const items = (list: PackingListDetails["groups"][number]["items"]) =>

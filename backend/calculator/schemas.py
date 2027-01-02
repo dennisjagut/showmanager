@@ -37,5 +37,5 @@ class CalculatorItemIn(ApiModel):
 
 class NewCalculatorItemIn(ApiModel):
     category: Category
-    # The frontend sends the name in the app language, e.g. "Neues Fahrzeug"
+    # The frontend sends the name in the app language (messages: calculator.newItem)
     name: str

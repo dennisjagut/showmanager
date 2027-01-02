@@ -16,7 +16,7 @@ type Props = {
   remove: () => void;
 };
 
-// A freely named room type with a price per room and night, e.g. "Doppelzimmer · 100 € pro Nacht"
+// A freely named room type with a price per room and night, e.g. "Double room · 100 € per night"
 export function RoomRow({ p, cost, editing, setEditing, change, remove }: Props) {
   const t = useTranslations("calculator.room");
   const tc = useTranslations("calculator");

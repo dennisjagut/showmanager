@@ -16,6 +16,7 @@ from py_vapid import Vapid02
 from pywebpush import WebPushException, webpush
 
 from ..core import config
+from ..core.messages import text
 from . import repository
 from .models import Subscription
 from .schemas import PushMessage, PushStatus, SubscriptionIn
@@ -84,7 +85,7 @@ def send_test(token_hash: str) -> bool:
     if not subscription:
         return False
     message = PushMessage(
-        title="Es klappt 🎸", body="Benachrichtigungen sind auf diesem Gerät aktiv.", url="/account", tag="test"
+        title=text("notifications.test.title"), body=text("notifications.test.body"), url="/account", tag="test"
     )
     return _deliver(subscription, message, retries=())
 

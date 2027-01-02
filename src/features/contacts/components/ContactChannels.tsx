@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { WebsiteLink } from "@/features/applications/components/WebsiteLink";
 import type { Contact } from "@/lib/api/types";
 
 // Email and phone as links, e.g. in a row of the list; empty ones are left out
-export function ContactChannels({ contact, website = false }: { contact: Contact; website?: boolean }) {
+export function ContactChannels({ contact }: { contact: Contact }) {
   return (
     <>
       {contact.email && (
@@ -13,11 +12,6 @@ export function ContactChannels({ contact, website = false }: { contact: Contact
         </a>
       )}
       {contact.phone && <PhoneLink phone={contact.phone} className="block" />}
-      {website && contact.website && (
-        <div className="truncate">
-          <WebsiteLink url={contact.website} />
-        </div>
-      )}
     </>
   );
 }

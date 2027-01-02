@@ -19,6 +19,13 @@ NewPassword = Annotated[str, Field(min_length=10, max_length=200)]
 AuthMode = Literal["setup", "accounts"]
 
 
+class BandMember(ApiModel):
+    """An account as the others see it, e.g. to choose the driver of a show or who a to-do is given to"""
+
+    id: int
+    username: str
+
+
 class CurrentUser(ApiModel):
     id: int
     username: str

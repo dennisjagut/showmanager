@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Facts, type Fact } from "@/components/ui/Facts";
@@ -18,14 +18,12 @@ import type { ApplicationWithDeadline } from "@/lib/api/types";
 import { formatDate, formatDayMonth, monthName } from "@/lib/dates";
 import { type SearchParams, param } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;
 };
 
-// A festival opens as a read view; "Bearbeiten" switches the same page to the edit mode (?bearbeiten=1)
+// A festival opens as a read view; the edit button switches the same page to the edit mode (?edit=1)
 export default async function FestivalPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = await searchParams;
@@ -45,7 +43,7 @@ export default async function FestivalPage({ params, searchParams }: Props) {
   const season = seasons.all.includes(requested) ? requested : seasons.current;
   const readHref = `/festivals/${f.id}?season=${season}`;
 
-  if (param(sp, "bearbeiten") === "1") {
+  if (param(sp, "edit") === "1") {
     const contactList = await getContacts();
     return (
       <Page>
@@ -83,7 +81,7 @@ export default async function FestivalPage({ params, searchParams }: Props) {
         actions={
           <>
             {param(sp, "saved") && <Notice>{tc("saved")}</Notice>}
-            <Link href={`${readHref}&bearbeiten=1`} className="btn-secondary pointer-coarse:min-h-11">
+            <Link href={`${readHref}&edit=1`} className="btn-secondary pointer-coarse:min-h-11">
               {tc("edit")}
             </Link>
           </>
@@ -110,15 +108,9 @@ export default async function FestivalPage({ params, searchParams }: Props) {
               <p className="text-sm text-zinc-500">{t("noMasterData")}</p>
             )}
           </Card>
-          <ActionButton
-            action={deleteFestival}
-            values={{ id: f.id }}
-            confirm={t("deleteConfirm", { name: f.name })}
-            formClassName="text-right"
-            className="btn-danger text-xs"
-          >
+          <DeleteButton action={deleteFestival} id={f.id} confirm={t("deleteConfirm", { name: f.name })}>
             {t("delete")}
-          </ActionButton>
+          </DeleteButton>
         </section>
       </div>
     </Page>

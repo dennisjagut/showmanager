@@ -13,8 +13,6 @@ import { APPLICATION_STATUSES, APPLICATION_STATUS_TONE, isApplicationStatus } fr
 import { formatDate, monthName } from "@/lib/dates";
 import { linkWith, param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 export default async function Applications({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const [overview, t, ts, locale] = await Promise.all([

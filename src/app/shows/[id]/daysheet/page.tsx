@@ -7,8 +7,6 @@ import { formatLongDate } from "@/lib/dates";
 import { guestCount, mapsLink, place, venueOf } from "@/features/shows/infos";
 import { getShow } from "@/features/shows/api";
 
-export const dynamic = "force-dynamic";
-
 // Compact overview of the day for band and crew – to print or on the phone
 export default async function Daysheet({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

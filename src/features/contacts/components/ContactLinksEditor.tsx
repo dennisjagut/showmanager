@@ -5,9 +5,10 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { newKey } from "@/components/ui/draft-fields";
 import { DataList, SelectField, TextField } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
-import { linkKey, newLinkKey, type LinkDraft } from "@/features/contacts/draft";
+import { RemoveIconButton } from "@/components/ui/RemoveIconButton";
+import { linkKey, type LinkDraft } from "@/features/contacts/draft";
 import { CONTACT_KIND_ICON, otherKind, type ContactKind } from "@/features/contacts/kinds";
 import type { ContactRef } from "@/lib/api/types";
 
@@ -58,7 +59,7 @@ export function ContactLinksEditor({
     const picked = free.find((c) => String(c.id) === choice);
     const added: LinkDraft = picked
       ? { key: linkKey(picked.id), contactId: picked.id, name: picked.name, position: "" }
-      : { key: newLinkKey(), contactId: null, name: "", position: "" };
+      : { key: newKey(), contactId: null, name: "", position: "" };
     onChange([...links, added]);
     setChoice("");
   }
@@ -108,15 +109,10 @@ export function ContactLinksEditor({
                   inputClassName="py-1.5"
                 />
               </div>
-              <button
-                type="button"
+              <RemoveIconButton
+                label={t("removeLink", { name: l.name || tk(other) })}
                 onClick={() => onChange(links.filter((x) => x.key !== l.key))}
-                aria-label={t("removeLink", { name: l.name || tk(other) })}
-                title={t("removeLink", { name: l.name || tk(other) })}
-                className="btn-danger shrink-0 px-2 py-1.5 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-              >
-                <Icon name="cross" className="h-4 w-4" />
-              </button>
+              />
             </div>
           </Card>
         );

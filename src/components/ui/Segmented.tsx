@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-// Group of buttons or links where exactly one is selected, e.g. "Kommende · Vergangene · Alle"
+// Group of buttons or links where exactly one is selected, e.g. "Upcoming · Past · All"
 export function Segmented({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
     <div className={cn("inline-flex gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800", className)}>{children}</div>

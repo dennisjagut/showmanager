@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -r
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 COPY backend ./backend
+# The texts of the push notifications
+COPY messages ./messages
 # A new volume mounted at /data takes over this owner
 RUN useradd --uid 1000 --no-create-home app && install -d -o app -g app /data
 USER app

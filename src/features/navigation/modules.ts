@@ -1,3 +1,5 @@
+import { idList } from "@/lib/view-cookie";
+
 // The areas of the app. A new module is a new entry here, the sidebar and the mobile menu only read this list.
 // The label is in the messages under "modules.<id>".
 export const MODULES = [
@@ -31,6 +33,5 @@ export function isModuleId(id: string): id is ModuleId {
 
 // Unknown IDs (e.g. from a removed module) are dropped
 export function parseHiddenModules(value: string | undefined): ModuleId[] {
-  if (!value) return [];
-  return value.split(",").filter(isModuleId);
+  return idList(value).filter(isModuleId);
 }

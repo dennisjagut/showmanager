@@ -82,7 +82,7 @@ export function EditPanel({
   );
 }
 
-// Name of an item; freshly created ones ("Neues …") are selected right away for overwriting
+// Name of an item; freshly created ones (named by calculator.newItem) are selected right away for overwriting
 export function NameInput({
   name,
   isNew,
