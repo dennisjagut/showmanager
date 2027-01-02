@@ -89,7 +89,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "nextShow": "Nächstes Konzert",
+    "nextShows": "Nächste Konzerte",
     "allShows": "Alle Shows →",
     "noShow": "Kein Konzert geplant.",
     "myTodos": "Meine ToDos",

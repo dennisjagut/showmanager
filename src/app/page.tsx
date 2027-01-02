@@ -6,15 +6,16 @@ import { getAuthStatus } from "@/features/auth/api";
 import { getPushStatus } from "@/features/push/api";
 import { PushOffCard } from "@/features/push/components/PushOffCard";
 import { listShows } from "@/features/shows/api";
+import { LaterShows } from "@/features/shows/components/LaterShows";
 import { NextShow } from "@/features/shows/components/NextShow";
 import { getTodos } from "@/features/todos/api";
 import { TodoRows } from "@/features/todos/components/TodoRow";
 
 export const dynamic = "force-dynamic";
 
-// Start page: the next show and the open to-dos of whoever is logged in
+// Start page: the next three shows and the open to-dos of whoever is logged in
 export default async function Dashboard() {
-  const [{ next }, todos, { user }, push, t, tt] = await Promise.all([
+  const [{ shows }, todos, { user }, push, t, tt] = await Promise.all([
     listShows({}),
     getTodos({ mine: "1" }),
     getAuthStatus(),
@@ -22,6 +23,7 @@ export default async function Dashboard() {
     getTranslations("dashboard"),
     getTranslations("todos"),
   ]);
+  const [next, ...later] = shows.filter(({ show }) => show.status !== "cancelled").slice(0, 3);
 
   return (
     <Page width="medium">
@@ -29,8 +31,9 @@ export default async function Dashboard() {
 
       {user && <PushOffCard userId={user.id} publicKey={push.publicKey} active={push.active} />}
 
-      <Section title={t("nextShow")} link={{ href: "/shows", label: t("allShows") }}>
+      <Section title={t("nextShows")} link={{ href: "/shows", label: t("allShows") }}>
         {next ? <NextShow row={next} /> : <EmptyState>{t("noShow")}</EmptyState>}
+        <LaterShows rows={later} />
       </Section>
 
       <Section title={t("myTodos")} count={todos.mine} link={{ href: "/todos", label: t("allTodos") }}>

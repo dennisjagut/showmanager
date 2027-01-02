@@ -4,7 +4,7 @@ A web app for bands: keep track of festival applications, plan shows and calcula
 
 ## Features
 
-- **Dashboard:** the start page with the next show and your own open to-dos
+- **Dashboard:** the start page with the next three shows and your own open to-dos
 - **Applications:** festivals with deadline, contacts and status per season. Close deadlines are highlighted
 - **Shows:** fee, travel, hotel, contacts and crew, a running order, a guest list with quota and a daysheet as PDF
 - **Songwriting:** songs as MP3 or WAV with a status, comments at points in time and replies to them. New versions are uploaded as revisions, two of them can be compared by switching between them while they play
