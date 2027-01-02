@@ -593,6 +593,7 @@
     "newUser": "Neuer Zugang",
     "newUserAdmin": "Admin (darf Zugänge verwalten)",
     "create": "Anlegen",
+    "version": "Version {commit}",
     "ok": {
       "password": "Passwort geändert ✓",
       "created": "Zugang angelegt ✓",

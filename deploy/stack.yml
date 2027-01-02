@@ -8,6 +8,8 @@ services:
     image: ghcr.io/dennisjagut/showmanager-web:${IMAGE_TAG:?Set the full SHA of the commit}
     environment:
       API_URL: http://showmanager-api:8000
+      # Shown to admins on the account page
+      COMMIT: ${IMAGE_TAG}
     networks:
       - default
       - traefik
