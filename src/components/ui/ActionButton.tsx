@@ -48,3 +48,28 @@ export function RemoveButton({
     </ActionButton>
   );
 }
+
+// Button at the end of a page that deletes what the page shows, after asking with `confirm`
+export function DeleteButton({
+  action,
+  id,
+  confirm,
+  children,
+}: {
+  action: Action;
+  id: number;
+  confirm: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <ActionButton
+      action={action}
+      values={{ id }}
+      confirm={confirm}
+      formClassName="text-right"
+      className="btn-danger text-xs"
+    >
+      {children}
+    </ActionButton>
+  );
+}

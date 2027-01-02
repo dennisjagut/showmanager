@@ -1,10 +1,11 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
+from ..auth.schemas import BandMember
 from ..core.base import Created
+from ..core.http import found
 from . import service
-from .models import BandMember
 from .schemas import (
     ContactShow,
     GuestIn,
@@ -33,10 +34,7 @@ def list_shows(view: str = "upcoming", tour: str = "") -> ShowList:
 
 @router.get("/shows/{show_id}")
 def show_details(show_id: int) -> ShowDetails:
-    details = service.show_details(show_id)
-    if not details:
-        raise HTTPException(status_code=404, detail="Show not found")
-    return details
+    return found(service.show_details(show_id), "Show")
 
 
 @router.get("/tours")
@@ -52,8 +50,7 @@ def create_show(body: ShowIn) -> Created:
 @router.put("/shows/{show_id}")
 def update_show(show_id: int, body: ShowIn) -> None:
     """Saves the show with everyone linked to it; whoever is missing in `people` is removed from it"""
-    if not service.update_show(show_id, body):
-        raise HTTPException(status_code=404, detail="Show not found")
+    found(service.update_show(show_id, body), "Show")
 
 
 @router.delete("/shows/{show_id}")

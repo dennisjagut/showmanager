@@ -40,6 +40,13 @@ export function jump(audio: HTMLMediaElement, position: number) {
   audio.currentTime = position;
 }
 
+// Starts to play, `onError` if that fails. Pausing right after starting is no error.
+export function play(audio: HTMLMediaElement, onError: () => void) {
+  audio.play().catch((error: unknown) => {
+    if (!(error instanceof DOMException && error.name === "AbortError")) onError();
+  });
+}
+
 // Remembers where it was paused, to go on from there
 export function hold(audio: HTMLMediaElement) {
   const target = targets.get(audio);

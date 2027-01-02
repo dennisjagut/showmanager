@@ -1,17 +1,13 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { VIEW_COOKIE } from "@/lib/view-cookie";
+import { VIEW_COOKIE, changeIdList, toggled } from "@/lib/view-cookie";
 import { HIDDEN_MODULES_COOKIE, SIDEBAR_COOKIE, isModuleId, parseHiddenModules } from "./modules";
 
 // Toggles one module. Toggling instead of sending the whole list, so quick clicks in a row all arrive.
 export async function toggleModule(id: string) {
   if (!isModuleId(id)) throw new Error("Unknown module");
-  const store = await cookies();
-  const hidden = parseHiddenModules(store.get(HIDDEN_MODULES_COOKIE)?.value);
-  const next = hidden.includes(id) ? hidden.filter((m) => m !== id) : [...hidden, id];
-  if (next.length > 0) store.set(HIDDEN_MODULES_COOKIE, next.join(","), VIEW_COOKIE);
-  else store.delete(HIDDEN_MODULES_COOKIE);
+  changeIdList(await cookies(), HIDDEN_MODULES_COOKIE, parseHiddenModules, (hidden) => toggled(hidden, id));
 }
 
 export async function collapseSidebar(collapsed: boolean) {

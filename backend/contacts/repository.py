@@ -62,10 +62,7 @@ def _save_links(w: db.Writer, contact_id: int, kind: ContactKind, links: list[Li
     w.execute(f"delete from contact_affiliations where {side} = ?", (contact_id,))
     for other_id, new_name, position in links:
         if other_id is None:
-            other_id = w.execute(
-                f"insert into contacts (kind, name, {audit.COLUMNS}) values (?, ?, {audit.VALUES})",
-                (other_kind(kind), new_name),
-            )
+            other_id = w.execute(audit.insert_into("contacts", ["kind", "name"]), (other_kind(kind), new_name))
         person, organization = (contact_id, other_id) if kind == "person" else (other_id, contact_id)
         w.execute(
             "insert into contact_affiliations (person_id, organization_id, position) values (?, ?, ?)",
@@ -75,11 +72,7 @@ def _save_links(w: db.Writer, contact_id: int, kind: ContactKind, links: list[Li
 
 def insert(kind: ContactKind, values: dict[str, object], roles: list[ContactRole], links: list[Link]) -> int:
     with db.write() as w:
-        contact_id = w.execute(
-            f"""insert into contacts (kind, {', '.join(FIELDS)}, {audit.COLUMNS})
-                values (?, {', '.join('?' * len(FIELDS))}, {audit.VALUES})""",
-            [kind, *(values[k] for k in FIELDS)],
-        )
+        contact_id = w.execute(audit.insert_into("contacts", ["kind", *FIELDS]), [kind, *(values[k] for k in FIELDS)])
         assert contact_id is not None
         _save_roles(w, contact_id, roles)
         _save_links(w, contact_id, kind, links)
@@ -89,10 +82,7 @@ def insert(kind: ContactKind, values: dict[str, object], roles: list[ContactRole
 def save(contact: Contact, values: dict[str, object], roles: list[ContactRole], links: list[Link]) -> None:
     """Saves fields, roles and links of the contact in one transaction"""
     with db.write() as w:
-        w.execute(
-            f"update contacts set {', '.join(f'{k} = ?' for k in FIELDS)}, {audit.MODIFIED} where id = ?",
-            [*(values[k] for k in FIELDS), contact.id],
-        )
+        w.execute(audit.update_by_id("contacts", FIELDS), [*(values[k] for k in FIELDS), contact.id])
         _save_roles(w, contact.id, roles)
         _save_links(w, contact.id, contact.kind, links)
 

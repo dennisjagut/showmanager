@@ -23,9 +23,7 @@ def find_by_id(todo_id: int) -> Todo | None:
 def insert(values: dict[str, object], reminded_for: str | None) -> int:
     with db.write() as w:
         todo_id = w.execute(
-            f"""insert into todos ({', '.join(FIELDS)}, reminded_for, {audit.COLUMNS})
-                values ({', '.join('?' * len(FIELDS))}, ?, {audit.VALUES})""",
-            [*(values[k] for k in FIELDS), reminded_for],
+            audit.insert_into("todos", [*FIELDS, "reminded_for"]), [*(values[k] for k in FIELDS), reminded_for]
         )
         assert todo_id is not None
         return todo_id

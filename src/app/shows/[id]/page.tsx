@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EditableCard } from "@/components/ui/EditableCard";
@@ -109,15 +109,9 @@ export default async function ShowPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
-      <ActionButton
-        action={deleteShow}
-        values={{ id: s.id }}
-        confirm={t("deleteConfirm", { title: s.title })}
-        formClassName="text-right"
-        className="btn-danger text-xs"
-      >
+      <DeleteButton action={deleteShow} id={s.id} confirm={t("deleteConfirm", { title: s.title })}>
         {t("delete")}
-      </ActionButton>
+      </DeleteButton>
     </Page>
   );
 }

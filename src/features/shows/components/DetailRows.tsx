@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PhoneLink } from "@/features/contacts/components/ContactChannels";
-import { LOGISTICS_FIELDS, bandIn, contactsOf, mapsLink, positionAt } from "@/features/shows/infos";
+import { LOGISTICS_FIELDS, mapsLink, peopleOf } from "@/features/shows/infos";
 import type { ShowField, ShowRole } from "@/features/shows/show-draft";
 import type { BandMember, ContactDetails, Show, ShowContact } from "@/lib/api/types";
 
@@ -25,10 +25,9 @@ function Missing() {
   return <span className="text-zinc-500">{t("open")}</span>;
 }
 
-function Person({ details, role, promoterIds }: { details: ContactDetails; role: ShowRole; promoterIds: number[] }) {
+function Person({ details, role, position }: { details: ContactDetails; role: ShowRole; position: string | null }) {
   const t = useTranslations("common");
   const c = details.contact;
-  const position = positionAt(details, promoterIds);
   const address = role === "venue" ? [c.street, c.location].filter(Boolean).join(", ") : "";
   const mapUrl = role === "venue" ? mapsLink(c) : null;
   return (
@@ -71,32 +70,26 @@ export function PeopleRows({
   bandDrivers: BandMember[];
 }) {
   const t = useTranslations("showContacts");
-  const promoterIds = contactsOf(contacts, "promoter").map((d) => d.contact.id);
   return (
     <Rows>
-      {roles.map((role) => {
-        const list = contactsOf(contacts, role);
-        const band = bandIn(bandDrivers, role);
-        return (
-          <Row key={role} label={t(`roles.${role}`)}>
-            {list.length + band.length === 0 ? (
-              <Missing />
-            ) : (
-              <ul className="space-y-1.5">
-                {band.map((m) => (
-                  <li key={`band-${m.id}`}>
-                    <span className="font-medium">{m.username}</span>{" "}
-                    <span className="text-zinc-500">({t("band")})</span>
-                  </li>
-                ))}
-                {list.map((d) => (
-                  <Person key={d.contact.id} details={d} role={role} promoterIds={promoterIds} />
-                ))}
-              </ul>
-            )}
-          </Row>
-        );
-      })}
+      {peopleOf(roles, contacts, bandDrivers).map(({ role, band, contacts: list }) => (
+        <Row key={role} label={t(`roles.${role}`)}>
+          {list.length + band.length === 0 ? (
+            <Missing />
+          ) : (
+            <ul className="space-y-1.5">
+              {band.map((m) => (
+                <li key={`band-${m.id}`}>
+                  <span className="font-medium">{m.username}</span> <span className="text-zinc-500">({t("band")})</span>
+                </li>
+              ))}
+              {list.map(({ details, position }) => (
+                <Person key={details.contact.id} details={details} role={role} position={position} />
+              ))}
+            </ul>
+          )}
+        </Row>
+      ))}
     </Rows>
   );
 }

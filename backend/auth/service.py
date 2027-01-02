@@ -14,7 +14,7 @@ from functools import cache
 
 from . import repository
 from .models import User
-from .schemas import AuthMode, AuthStatus, CurrentUser, OwnPasswordIn, SetupIn, UserIn, UserOut
+from .schemas import AuthMode, AuthStatus, BandMember, CurrentUser, OwnPasswordIn, SetupIn, UserIn, UserOut
 
 COOKIE = "showmanager_auth"
 SESSION_DAYS = 90
@@ -185,6 +185,11 @@ def change_own_password(user: User, token: str, body: OwnPasswordIn) -> None:
     _check_password(user, body.current_password, stored, WrongPassword())
     repository.update_password(user.id, hash_password(body.new_password))
     repository.delete_sessions(user.id, except_token_hash=token_hash(token))
+
+
+def band_members() -> list[BandMember]:
+    """Everyone with an account, by name"""
+    return [BandMember(id=u.id, username=u.username) for u in repository.find_users()]
 
 
 # --- Account management for admins -----------------------------------------------------------------------------------

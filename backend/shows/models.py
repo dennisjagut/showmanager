@@ -9,7 +9,7 @@ ShowStatus = Literal["option", "confirmed", "cancelled"]
 
 # What a linked contact is for a show: the venue where it takes place (one organization), its promoters, a person to
 # talk to (on site, production, booking …), or someone who comes along: crew (sound, light …), photographer or driver.
-# Band members who drive are not contacts but accounts, see BandMember.
+# Band members who drive are not contacts but accounts (table show_band_drivers).
 ShowContactRole = Literal["venue", "promoter", "contact", "crew", "photo", "driver"]
 SHOW_CONTACT_ROLES: list[ShowContactRole] = ["venue", "promoter", "contact", "crew", "photo", "driver"]
 
@@ -57,13 +57,6 @@ class Guest(ApiModel):
     # Name of the account that added the guest, or a name from before that belongs to no account
     added_by: str | None
     note: str | None
-
-
-class BandMember(ApiModel):
-    """An account as the driver of a show (table show_band_drivers)"""
-
-    id: int
-    username: str
 
 
 class PackingMarks(ApiModel):

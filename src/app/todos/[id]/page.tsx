@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { ActionButton, DeleteButton } from "@/components/ui/ActionButton";
 import { Card } from "@/components/ui/Card";
 import { Facts } from "@/components/ui/Facts";
 import { Notice } from "@/components/ui/Notice";
@@ -63,15 +63,9 @@ export default async function TodoPage({ params, searchParams }: Props) {
           ]}
         />
       </Card>
-      <ActionButton
-        action={deleteTodo}
-        values={{ id: todo.id }}
-        confirm={t("deleteConfirm", { title: todo.title })}
-        formClassName="text-right"
-        className="btn-danger text-xs"
-      >
+      <DeleteButton action={deleteTodo} id={todo.id} confirm={t("deleteConfirm", { title: todo.title })}>
         {t("delete")}
-      </ActionButton>
+      </DeleteButton>
     </Page>
   );
 }

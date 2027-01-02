@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Field";
 import { Page, PageHeader } from "@/components/ui/Page";
@@ -21,15 +21,9 @@ export default async function EditSong({ params }: { params: Promise<{ id: strin
           <SubmitButton className="btn-primary pointer-coarse:min-h-11">{tc("save")}</SubmitButton>
         </form>
       </Card>
-      <ActionButton
-        action={deleteSong}
-        values={{ id: song.id }}
-        confirm={t("deleteConfirm", { title: song.title })}
-        formClassName="text-right"
-        className="btn-danger text-xs"
-      >
+      <DeleteButton action={deleteSong} id={song.id} confirm={t("deleteConfirm", { title: song.title })}>
         {t("delete")}
-      </ActionButton>
+      </DeleteButton>
     </Page>
   );
 }

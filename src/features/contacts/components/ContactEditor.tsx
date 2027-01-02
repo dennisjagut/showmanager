@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/Card";
+import { fieldProps } from "@/components/ui/draft-fields";
 import { Field, TextAreaField, TextField } from "@/components/ui/Field";
-import { SaveBar } from "@/components/ui/SaveBar";
+import { EditSaveBar } from "@/components/ui/SaveBar";
 import { useDraft } from "@/components/ui/use-draft";
 import { saveContact } from "@/features/contacts/actions";
 import {
   areRolesChanged,
   countChanges,
   draftFrom,
-  isFieldChanged,
   saveBody,
   validate,
   type ContactField,
@@ -23,7 +23,7 @@ import { RoleToggles } from "./RoleToggles";
 
 /**
  * Edit mode of a contact: fields, roles and the links to people or organizations in one draft, saved with one button.
- * "Abbrechen" and saving both go back to the read view.
+ * Cancelling and saving both go back to the read view.
  */
 export function ContactEditor({
   details,
@@ -54,14 +54,7 @@ export function ContactEditor({
   const { draft, saved, update, errors } = editor;
 
   function field(name: ContactField) {
-    return {
-      name,
-      value: draft.fields[name],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        update({ ...draft, fields: { ...draft.fields, [name]: e.target.value } }),
-      changed: isFieldChanged(draft, saved, name),
-      error: errors[name],
-    };
+    return { ...fieldProps(editor, name), error: errors[name] };
   }
 
   function toggleRole(role: ContactRole) {
@@ -115,14 +108,7 @@ export function ContactEditor({
         </section>
       </fieldset>
 
-      <SaveBar
-        status={editor.status}
-        changes={editor.changes}
-        errorCount={editor.errorCount}
-        onDiscard={() => router.push(readHref)}
-        discardLabel={tc("cancel")}
-        alwaysVisible
-      />
+      <EditSaveBar editor={editor} onCancel={() => router.push(readHref)} />
     </form>
   );
 }

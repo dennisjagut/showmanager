@@ -1,35 +1,17 @@
 """What the API receives and returns. The entity itself is in models.py."""
 
-from datetime import date
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import AfterValidator, BeforeValidator
-
-from ..core.base import ApiModel, IsoDate, OptionalId, OptionalText, RequiredText, empty_to_none
+from ..auth.schemas import BandMember
+from ..core.base import ApiModel, OptionalId, OptionalIsoDate, OptionalText, RequiredText
 from .models import Todo, TodoProject
-
-
-def _existing_date(value: str | None) -> str | None:
-    if value is not None:
-        date.fromisoformat(value)  # refuses e.g. 2027-02-30
-    return value
-
-
-DueDate = Annotated[IsoDate | None, AfterValidator(_existing_date), BeforeValidator(empty_to_none)]
 
 DueState = Literal["overdue", "today", "soon", "later"]
 
 
-class Assignee(ApiModel):
-    """A band member to-dos can be given to"""
-
-    id: int
-    username: str
-
-
 class TodoDetails(ApiModel):
     todo: Todo
-    assignee: Assignee | None
+    assignee: BandMember | None
     project: TodoProject | None
     # Null when it is done or has no due date
     due: DueState | None
@@ -56,7 +38,7 @@ class TodoList(ApiModel):
 class TodoOptions(ApiModel):
     """What can be chosen in the form"""
 
-    assignees: list[Assignee]
+    assignees: list[BandMember]
     projects: list[TodoProject]
 
 
@@ -71,13 +53,9 @@ class TodoFilters(ApiModel):
 class TodoIn(ApiModel):
     title: RequiredText
     notes: OptionalText = None
-    due_date: DueDate = None
+    due_date: OptionalIsoDate = None
     assignee_id: OptionalId = None
     project_id: OptionalId = None
-
-
-class DoneIn(ApiModel):
-    done: bool
 
 
 class ProjectIn(ApiModel):

@@ -1,3 +1,4 @@
+import { fieldsFrom, isFieldChanged } from "@/components/ui/draft-fields";
 import type { BandMember, Show, ShowContact, ShowSave } from "@/lib/api/types";
 import { contactsOf } from "./infos";
 
@@ -31,12 +32,8 @@ export type ShowDraft = {
 
 export function draftFrom(details?: { show: Show; contacts: ShowContact[]; bandDrivers: BandMember[] }): ShowDraft {
   const ids = (role: ShowRole) => contactsOf(details?.contacts ?? [], role).map((d) => d.contact.id);
-  const fields = Object.fromEntries(SHOW_FIELDS.map((k) => [k, String(details?.show[k] ?? "")])) as Record<
-    ShowField,
-    string
-  >;
   return {
-    fields: { ...fields, status: details?.show.status ?? "option" },
+    fields: { ...fieldsFrom(SHOW_FIELDS, details?.show), status: details?.show.status ?? "option" },
     contacts: {
       venue: ids("venue"),
       promoter: ids("promoter"),
@@ -65,10 +62,6 @@ export function saveBody({ fields, contacts, bandDrivers }: ShowDraft): ShowSave
       bandDrivers,
     },
   };
-}
-
-export function isFieldChanged(draft: ShowDraft, saved: ShowDraft, field: ShowField): boolean {
-  return draft.fields[field].trim() !== saved.fields[field];
 }
 
 function sameIds(a: number[], b: number[]): boolean {

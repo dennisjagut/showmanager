@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Field } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
+import { RemoveIconButton } from "@/components/ui/RemoveIconButton";
 import { ContactPicker } from "@/features/contacts/components/ContactPicker";
 import { CONTACT_KIND_ICON } from "@/features/contacts/kinds";
 import type { ContactDetails } from "@/lib/api/types";
@@ -57,15 +57,11 @@ export function FestivalContactsField({
                   <div className="truncate text-xs text-zinc-500">{[c.email, c.phone].filter(Boolean).join(" · ")}</div>
                 )}
               </div>
-              <button
-                type="button"
+              <RemoveIconButton
+                label={t("removeContact", { name: c.name })}
                 onClick={() => onChange(value.filter((id) => id !== c.id))}
-                aria-label={t("removeContact", { name: c.name })}
-                title={t("removeContact", { name: c.name })}
-                className="btn-danger shrink-0 px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
-              >
-                <Icon name="cross" className="h-4 w-4" />
-              </button>
+                className="py-1"
+              />
             </li>
           ))}
         </ul>

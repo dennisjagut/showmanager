@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
-import { arrive, hold, isAtEnd, jump } from "@/features/songs/jump";
+import { arrive, hold, isAtEnd, jump, play } from "@/features/songs/jump";
 import { formatTime } from "@/features/songs/time";
 import type { RevisionDetails } from "@/lib/api/types";
 import { Comments } from "./Comments";
@@ -45,10 +45,7 @@ export function SongPlayer({
     if (!a) return;
     if (!a.paused) return a.pause();
     jump(a, isAtEnd(position, revision.duration) ? 0 : position);
-    a.play().catch((error: unknown) => {
-      // Pausing right after starting is no error
-      if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
-    });
+    play(a, () => setFailed(true));
   }
 
   return (

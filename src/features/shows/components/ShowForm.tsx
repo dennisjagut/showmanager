@@ -4,15 +4,15 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
+import { fieldProps } from "@/components/ui/draft-fields";
 import { DataList, SelectField, TextAreaField, TextField } from "@/components/ui/Field";
-import { SaveBar } from "@/components/ui/SaveBar";
+import { EditSaveBar } from "@/components/ui/SaveBar";
 import { useDraft } from "@/components/ui/use-draft";
 import { saveShow } from "@/features/shows/actions";
 import { ON_SITE_ROLES, CREW_ROLES } from "@/features/shows/infos";
 import {
   countChanges,
   draftFrom,
-  isFieldChanged,
   isRoleChanged,
   saveBody,
   type ShowField,
@@ -46,7 +46,6 @@ export function ShowForm({
   const ts = useTranslations("showStatus");
   const ti = useTranslations("showInfo");
   const tp = useTranslations("showContacts");
-  const tc = useTranslations("common");
   const router = useRouter();
   const showId = details?.show.id ?? null;
 
@@ -72,14 +71,10 @@ export function ShowForm({
   const known = new Set(allContacts.map((d) => d.contact.id));
   const contacts = [...created.filter((d) => !known.has(d.contact.id)), ...allContacts];
 
+  // A new show has nothing saved yet that a field could differ from
   function field(name: ShowField) {
-    return {
-      name,
-      value: draft.fields[name],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-        update({ ...draft, fields: { ...draft.fields, [name]: e.target.value } }),
-      changed: showId !== null && isFieldChanged(draft, saved, name),
-    };
+    const props = fieldProps(editor, name);
+    return { ...props, changed: showId !== null && props.changed };
   }
 
   function people(roles: readonly ShowRole[]) {
@@ -155,13 +150,11 @@ export function ShowForm({
         </Card>
       </fieldset>
 
-      <SaveBar
-        status={editor.status}
-        changes={showId === null ? undefined : editor.changes}
+      <EditSaveBar
+        editor={editor}
+        withCount={showId !== null}
         saveLabel={showId === null ? t("create") : undefined}
-        onDiscard={() => leave(showId === null ? "/shows" : `/shows/${showId}`)}
-        discardLabel={tc("cancel")}
-        alwaysVisible
+        onCancel={() => leave(showId === null ? "/shows" : `/shows/${showId}`)}
       />
     </form>
   );

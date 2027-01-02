@@ -3,6 +3,7 @@
 from ..contacts import service as contacts
 from ..contacts.schemas import ContactDetails
 from ..core.dates import current_season, today_iso
+from ..core.links import known_ids
 from . import repository
 from .deadline import DEADLINE_SOON_DAYS, deadline_for_season
 from .models import STATUSES, Application, Festival
@@ -17,7 +18,7 @@ from .schemas import (
     OverviewFilters,
     OverviewRow,
     Seasons,
-    StatusIn,
+    ApplicationStatusIn,
 )
 
 
@@ -40,7 +41,7 @@ def _contacts_by_festival() -> dict[int, list[ContactDetails]]:
     links = repository.find_contact_links()
     if not links:
         return {}
-    details = {d.contact.id: d for d in contacts.all_details()}
+    details = contacts.details_by_id()
     return {festival_id: [details[i] for i in ids if i in details] for festival_id, ids in links.items()}
 
 
@@ -141,8 +142,7 @@ def _with_deadline(application: Application, festival: Festival) -> ApplicationW
 
 def _known_contacts(ids: list[int]) -> list[int]:
     """Contacts that do not exist (any more) are left out, a contact listed twice only counts once"""
-    existing = {d.contact.id for d in contacts.all_details()} if ids else set()
-    return [i for n, i in enumerate(ids) if i in existing and i not in ids[:n]]
+    return known_ids(ids, contacts.details_by_id()) if ids else []
 
 
 def create_festival(body: FestivalIn) -> int:
@@ -169,6 +169,6 @@ def delete_festival(festival_id: int) -> None:
     repository.delete(festival_id)
 
 
-def set_status(festival_id: int, season: int, body: StatusIn) -> None:
+def set_status(festival_id: int, season: int, body: ApplicationStatusIn) -> None:
     """Quick status change from the overview. "applied" sets today as the date, an existing date is kept."""
     repository.save_status(festival_id, season, body.status, today_iso() if body.status == "applied" else None)

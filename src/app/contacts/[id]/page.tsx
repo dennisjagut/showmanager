@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Facts, type Fact } from "@/components/ui/Facts";
@@ -166,15 +166,9 @@ export default async function ContactPage({ params, searchParams }: Props) {
           ) : (
             <p className="text-sm text-zinc-500">{t("noShows")}</p>
           )}
-          <ActionButton
-            action={deleteContact}
-            values={{ id: c.id }}
-            confirm={t("deleteConfirm", { name: c.name })}
-            formClassName="text-right"
-            className="btn-danger text-xs"
-          >
+          <DeleteButton action={deleteContact} id={c.id} confirm={t("deleteConfirm", { name: c.name })}>
             {t(`delete.${c.kind}`)}
-          </ActionButton>
+          </DeleteButton>
         </section>
       </div>
     </Page>

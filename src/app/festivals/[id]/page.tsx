@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActionButton } from "@/components/ui/ActionButton";
+import { DeleteButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Facts, type Fact } from "@/components/ui/Facts";
@@ -108,15 +108,9 @@ export default async function FestivalPage({ params, searchParams }: Props) {
               <p className="text-sm text-zinc-500">{t("noMasterData")}</p>
             )}
           </Card>
-          <ActionButton
-            action={deleteFestival}
-            values={{ id: f.id }}
-            confirm={t("deleteConfirm", { name: f.name })}
-            formClassName="text-right"
-            className="btn-danger text-xs"
-          >
+          <DeleteButton action={deleteFestival} id={f.id} confirm={t("deleteConfirm", { name: f.name })}>
             {t("delete")}
-          </ActionButton>
+          </DeleteButton>
         </section>
       </div>
     </Page>

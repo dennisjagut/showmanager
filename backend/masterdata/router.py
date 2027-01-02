@@ -1,15 +1,13 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from ..core.base import Created
+from ..core.http import found
 from . import service
 from .schemas import PackingListDetails, PackingListIn, PackingListSaveIn, PackingListSummary
 
 router = APIRouter(tags=["masterdata"])
-
-NOT_FOUND = "Packing list not found"
-
 
 @router.get("/packing-lists")
 def packing_lists() -> list[PackingListSummary]:
@@ -18,10 +16,7 @@ def packing_lists() -> list[PackingListSummary]:
 
 @router.get("/packing-lists/{list_id}")
 def packing_list_details(list_id: int) -> PackingListDetails:
-    details = service.packing_list_details(list_id)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.packing_list_details(list_id), "Packing list")
 
 
 @router.post("/packing-lists")
@@ -32,19 +27,13 @@ def create_packing_list(body: PackingListIn) -> Created:
 @router.post("/packing-lists/{list_id}/copy")
 def copy_packing_list(list_id: int, body: PackingListIn) -> Created:
     """New list with the given name and all categories and items of this one"""
-    new_id = service.copy_packing_list(list_id, body)
-    if new_id is None:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return Created(id=new_id)
+    return Created(id=found(service.copy_packing_list(list_id, body), "Packing list"))
 
 
 @router.put("/packing-lists/{list_id}")
 def save_packing_list(list_id: int, body: PackingListSaveIn) -> PackingListDetails:
     """Saves the whole list: entries without an ID are added, missing ones deleted. Returns the saved list."""
-    details = service.save_packing_list(list_id, body)
-    if not details:
-        raise HTTPException(status_code=404, detail=NOT_FOUND)
-    return details
+    return found(service.save_packing_list(list_id, body), "Packing list")
 
 
 @router.delete("/packing-lists/{list_id}")

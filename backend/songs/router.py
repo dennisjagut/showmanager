@@ -6,28 +6,24 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
-from ..core.base import Created
+from ..core.base import Created, DoneIn
+from ..core.http import found
 from . import audio, service
 from .audio import AudioError
 from .schemas import (
     CommentIn,
-    DoneIn,
     ReplyIn,
     RevisionIn,
     SongDetails,
     SongIn,
     SongList,
     SongSaveIn,
-    StatusIn,
+    SongStatusIn,
     UploadIn,
     UploadStarted,
 )
 
 router = APIRouter(tags=["songs"])
-
-
-def _not_found(what: str) -> HTTPException:
-    return HTTPException(status_code=404, detail=f"{what} not found")
 
 
 def _refused(error: AudioError) -> HTTPException:
@@ -79,10 +75,7 @@ async def upload_part(upload_id: str, offset: Annotated[int, Query(ge=0)], reque
 @router.get("/songs/{song_id}")
 def song_details(song_id: int) -> SongDetails:
     """The song with all revisions and their comments"""
-    details = service.song_details(song_id)
-    if not details:
-        raise _not_found("Song")
-    return details
+    return found(service.song_details(song_id), "Song")
 
 
 @router.put("/songs/{song_id}")
@@ -91,7 +84,7 @@ def rename_song(song_id: int, body: SongSaveIn) -> None:
 
 
 @router.put("/songs/{song_id}/status")
-def set_status(song_id: int, body: StatusIn) -> None:
+def set_status(song_id: int, body: SongStatusIn) -> None:
     service.set_status(song_id, body.status)
 
 
@@ -111,9 +104,7 @@ def create_revision(song_id: int, body: RevisionIn) -> Created:
         revision_id = service.create_revision(song_id, body)
     except AudioError as e:
         raise _refused(e) from e
-    if revision_id is None:
-        raise _not_found("Song")
-    return Created(id=revision_id)
+    return Created(id=found(revision_id, "Song"))
 
 
 @router.delete("/songs/revisions/{revision_id}")
@@ -125,9 +116,7 @@ def delete_revision(revision_id: int) -> None:
 @router.get("/songs/revisions/{revision_id}/audio", response_class=FileResponse)
 def revision_audio(revision_id: int, download: bool = False) -> FileResponse:
     """The MP3 to play or, with download=true, to save. Players may ask for parts of it (Range)."""
-    file = service.download(revision_id)
-    if not file:
-        raise _not_found("Revision")
+    file = found(service.download(revision_id), "Revision")
     return FileResponse(
         file.path,
         media_type="audio/mpeg",
@@ -143,10 +132,7 @@ def revision_audio(revision_id: int, download: bool = False) -> FileResponse:
 
 @router.post("/songs/revisions/{revision_id}/comments")
 def create_comment(revision_id: int, body: CommentIn) -> Created:
-    comment_id = service.create_comment(revision_id, body)
-    if comment_id is None:
-        raise _not_found("Revision")
-    return Created(id=comment_id)
+    return Created(id=found(service.create_comment(revision_id, body), "Revision"))
 
 
 @router.put("/songs/comments/{comment_id}/done")
@@ -162,10 +148,7 @@ def delete_comment(comment_id: int) -> None:
 
 @router.post("/songs/comments/{comment_id}/replies")
 def create_reply(comment_id: int, body: ReplyIn) -> Created:
-    reply_id = service.create_reply(comment_id, body)
-    if reply_id is None:
-        raise _not_found("Comment")
-    return Created(id=reply_id)
+    return Created(id=found(service.create_reply(comment_id, body), "Comment"))
 
 
 @router.delete("/songs/replies/{reply_id}")

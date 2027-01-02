@@ -20,6 +20,12 @@ class Created(ApiModel):
     id: int
 
 
+class DoneIn(ApiModel):
+    """Checks something off, or not"""
+
+    done: bool
+
+
 def empty_to_none(value: object) -> object:
     if isinstance(value, str):
         value = value.strip()
@@ -43,6 +49,7 @@ OptionalId = Annotated[Annotated[int, Field(ge=1)] | None, BeforeValidator(empty
 # Month from a select field, 1 = January; empty becomes None
 OptionalMonth = Annotated[Annotated[int, Field(ge=1, le=12)] | None, BeforeValidator(empty_to_none)]
 
+
 def _valid_month_day(value: str | None) -> str | None:
     if value is not None:
         date.fromisoformat(f"2000-{value}")  # leap year, so 02-29 is allowed
@@ -53,7 +60,12 @@ def _valid_month_day(value: str | None) -> str | None:
 MonthDay = Annotated[str, Field(pattern=r"^\d{2}-\d{2}$")]
 OptionalMonthDay = Annotated[MonthDay | None, AfterValidator(_valid_month_day), BeforeValidator(empty_to_none)]
 
+def _existing_date(value: str) -> str:
+    date.fromisoformat(value)  # refuses e.g. 2027-02-30
+    return value
+
+
 # ISO date (YYYY-MM-DD) and time of day (HH:MM) as strings, the way they are stored
-IsoDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+IsoDate = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$"), AfterValidator(_existing_date)]
 OptionalIsoDate = Annotated[IsoDate | None, BeforeValidator(empty_to_none)]
 Time = Annotated[str, Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]

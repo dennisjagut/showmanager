@@ -52,7 +52,7 @@ export function contactsOf(contacts: ShowContact[], role: ShowContact["role"]): 
 }
 
 // Band members who have a role at a show, they can only be drivers
-export function bandIn(bandDrivers: BandMember[], role: ShowContact["role"]): BandMember[] {
+function bandIn(bandDrivers: BandMember[], role: ShowContact["role"]): BandMember[] {
   return role === "driver" ? bandDrivers : [];
 }
 
@@ -66,9 +66,31 @@ export function crewOf(row: ShowRow, role: CrewRole): { key: string; name: strin
 }
 
 // What a person does, preferably at one of the show's promoters, e.g. "Booking · Conne Island"
-export function positionAt(details: ShowContact["details"], promoterIds: number[]): string | null {
+function positionAt(details: ShowContact["details"], promoterIds: number[]): string | null {
   const links = details.contact.kind === "person" ? details.links : [];
   const link = links.find((l) => promoterIds.includes(l.contact.id)) ?? links[0];
   if (!link) return null;
   return link.position ? `${link.position} · ${link.contact.name}` : link.contact.name;
+}
+
+// Everyone who has one role at a show: the band members, who are listed first everywhere, and the contacts in their
+// order, each with what they do (see positionAt)
+type RolePeople<R extends ShowContact["role"]> = {
+  role: R;
+  band: BandMember[];
+  contacts: { details: ShowContact["details"]; position: string | null }[];
+};
+
+// The people of a show for each of the roles, also for roles that nobody has
+export function peopleOf<R extends ShowContact["role"]>(
+  roles: readonly R[],
+  contacts: ShowContact[],
+  bandDrivers: BandMember[],
+): RolePeople<R>[] {
+  const promoterIds = contactsOf(contacts, "promoter").map((d) => d.contact.id);
+  return roles.map((role) => ({
+    role,
+    band: bandIn(bandDrivers, role),
+    contacts: contactsOf(contacts, role).map((details) => ({ details, position: positionAt(details, promoterIds) })),
+  }));
 }

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { api, formBody } from "@/lib/api/client";
+import { api, formBody, jsonList } from "@/lib/api/client";
 import { idOf } from "@/lib/api/path";
 import type { Created, FestivalDetails, FestivalSave } from "@/lib/api/types";
 
@@ -22,12 +22,7 @@ export async function setStatus(festivalId: number, season: number, status: stri
 
 // The contacts come as a JSON list of IDs from FestivalForm; the API skips unknown ones
 function contactIds(formData: FormData): number[] {
-  try {
-    const value: unknown = JSON.parse(String(formData.get("contacts") ?? "[]"));
-    return Array.isArray(value) ? value.filter((id): id is number => Number.isInteger(id)) : [];
-  } catch {
-    return [];
-  }
+  return jsonList(formData, "contacts").filter((id): id is number => Number.isInteger(id));
 }
 
 export async function createFestival(formData: FormData) {

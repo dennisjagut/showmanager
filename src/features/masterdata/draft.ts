@@ -10,12 +10,6 @@ export type PackingListDraft = { name: string; uncategorized: ItemDraft[]; categ
 // Key of the group of items without a category
 export const UNCATEGORIZED = "uncategorized";
 
-let counter = 0;
-export function newKey(): string {
-  counter += 1;
-  return `new-${counter}`;
-}
-
 export function draftFrom({ packingList, groups }: PackingListDetails): PackingListDraft {
   const items = (list: PackingListDetails["groups"][number]["items"]) =>
     list.map((i) => ({ key: `item-${i.id}`, id: i.id, name: i.name, quantity: String(i.quantity) }));
