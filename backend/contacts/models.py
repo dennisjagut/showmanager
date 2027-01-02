@@ -43,8 +43,8 @@ class Contact(ApiModel):
     # Postcode and town
     location: str | None
     notes: str | None
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str
 
 
 class Affiliation(ApiModel):

@@ -49,7 +49,7 @@ export function CommentItem({
         <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-zinc-500">
           <span className="text-sm">{time}</span>
           <span className="font-medium text-zinc-700 dark:text-zinc-300">{author ?? t("formerMember")}</span>
-          <span>{formatTimestampDate(comment.createdAt, locale)}</span>
+          <span>{formatTimestampDate(comment.createdDate, locale)}</span>
         </div>
         <p className={cn("break-words whitespace-pre-line", done && "text-zinc-500 line-through")}>{comment.text}</p>
         {replies.length > 0 && (
@@ -61,7 +61,7 @@ export function CommentItem({
                     <span className="font-medium text-zinc-700 dark:text-zinc-300">
                       {replyAuthor ?? t("formerMember")}
                     </span>
-                    <span>{formatTimestampDate(reply.createdAt, locale)}</span>
+                    <span>{formatTimestampDate(reply.createdDate, locale)}</span>
                   </div>
                   <p className="break-words whitespace-pre-line">{reply.text}</p>
                 </div>

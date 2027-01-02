@@ -71,7 +71,7 @@ export default async function Songs({ searchParams }: { searchParams: Promise<Se
                     {[
                       t("revisions", { count: revisions }),
                       openComments > 0 && t("openComments", { count: openComments }),
-                      t("updated", { date: formatTimestampDate(song.updatedAt, locale) }),
+                      t("updated", { date: formatTimestampDate(song.lastModifiedDate, locale) }),
                     ]
                       .filter(Boolean)
                       .join(" · ")}

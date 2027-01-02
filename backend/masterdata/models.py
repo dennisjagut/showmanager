@@ -8,8 +8,8 @@ class PackingList(ApiModel):
     id: int
     # e.g. "Minimales Setup" or "Volles Setup"
     name: str
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str
 
 
 class PackingListCategory(ApiModel):

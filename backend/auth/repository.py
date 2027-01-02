@@ -1,9 +1,9 @@
 """SQL for the tables users and sessions."""
 
-from ..core import db
+from ..core import audit, db
 from .models import Credentials, User
 
-USER_FIELDS = ("id", "username", "is_admin", "failed_logins", "locked_until", "created_at")
+USER_FIELDS = ("id", "username", "is_admin", "failed_logins", "locked_until", "created_date")
 
 
 def _fields(table: str = "") -> str:
@@ -49,7 +49,8 @@ def insert_user(username: str, password_hash: str, is_admin: bool, only_if_none:
         if only_if_none and w.query("select 1 from users"):
             return None
         return w.execute(
-            "insert into users (username, password_hash, is_admin) values (?, ?, ?)",
+            f"""insert into users (username, password_hash, is_admin, {audit.COLUMNS})
+                values (?, ?, ?, {audit.VALUES})""",
             (username, password_hash, is_admin),
         )
 
@@ -58,26 +59,30 @@ def update_password(user_id: int, password_hash: str) -> None:
     """Also lifts a lock: whoever sets a new password knows it"""
     with db.write() as w:
         w.execute(
-            "update users set password_hash = ?, failed_logins = 0, locked_until = null where id = ?",
+            f"""update users set password_hash = ?, failed_logins = 0, locked_until = null, {audit.MODIFIED}
+                where id = ?""",
             (password_hash, user_id),
         )
 
 
 def update_admin(user_id: int, is_admin: bool) -> None:
     with db.write() as w:
-        w.execute("update users set is_admin = ? where id = ?", (is_admin, user_id))
+        w.execute(f"update users set is_admin = ?, {audit.MODIFIED} where id = ?", (is_admin, user_id))
 
 
 def delete_user(user_id: int) -> None:
     with db.write() as w:
         # Foreign keys are not enforced by SQLite unless switched on, so the sessions go explicitly.
-        # The to-dos of the account stay, without an assignee, and so do the guests it put on a list and what it did in
-        # the songs, without a name.
-        w.execute("update todos set assignee_id = null where assignee_id = ?", (user_id,))
+        # The to-dos of the account stay, without an assignee, and so does everything it created or changed, without a
+        # name.
+        w.execute(f"update todos set assignee_id = null, {audit.MODIFIED} where assignee_id = ?", (user_id,))
         w.execute("update song_revisions set uploader_id = null where uploader_id = ?", (user_id,))
         w.execute("update song_comments set author_id = null where author_id = ?", (user_id,))
         w.execute("update song_replies set author_id = null where author_id = ?", (user_id,))
         w.execute("update show_guests set added_by_id = null where added_by_id = ?", (user_id,))
+        for table in audit.TABLES:
+            w.execute(f"update {table} set created_by = null where created_by = ?", (user_id,))
+            w.execute(f"update {table} set last_modified_by = null where last_modified_by = ?", (user_id,))
         w.execute("delete from show_band_drivers where user_id = ?", (user_id,))
         w.execute("delete from sessions where user_id = ?", (user_id,))
         w.execute("delete from users where id = ?", (user_id,))

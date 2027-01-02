@@ -1177,8 +1177,8 @@ export interface components {
             appliedOn: string | null;
             /** Note */
             note: string | null;
-            /** Updatedat */
-            updatedAt: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** ApplicationIn */
         ApplicationIn: {
@@ -1211,8 +1211,8 @@ export interface components {
             appliedOn: string | null;
             /** Note */
             note: string | null;
-            /** Updatedat */
-            updatedAt: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
             deadline: components["schemas"]["Deadline"] | null;
         };
         /**
@@ -1354,8 +1354,8 @@ export interface components {
             authorId: number | null;
             /** Doneat */
             doneAt: string | null;
-            /** Createdat */
-            createdAt: string;
+            /** Createddate */
+            createdDate: string;
         };
         /** CommentDetails */
         CommentDetails: {
@@ -1395,10 +1395,10 @@ export interface components {
             location: string | null;
             /** Notes */
             notes: string | null;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** ContactDetails */
         ContactDetails: {
@@ -1588,10 +1588,10 @@ export interface components {
             notes: string | null;
             /** Active */
             active: boolean;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** FestivalDetails */
         FestivalDetails: {
@@ -1788,10 +1788,10 @@ export interface components {
             id: number;
             /** Name */
             name: string;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /**
          * PackingListCategory
@@ -1931,8 +1931,8 @@ export interface components {
             text: string;
             /** Authorid */
             authorId: number | null;
-            /** Createdat */
-            createdAt: string;
+            /** Createddate */
+            createdDate: string;
         };
         /** ReplyDetails */
         ReplyDetails: {
@@ -1966,8 +1966,8 @@ export interface components {
             waveform: number[];
             /** Uploaderid */
             uploaderId: number | null;
-            /** Createdat */
-            createdAt: string;
+            /** Createddate */
+            createdDate: string;
         };
         /** RevisionDetails */
         RevisionDetails: {
@@ -2050,10 +2050,10 @@ export interface components {
             notes: string | null;
             /** Packinglistid */
             packingListId: number | null;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /**
          * ShowContact
@@ -2176,10 +2176,10 @@ export interface components {
              * @enum {string}
              */
             status: "demo" | "pre_production" | "production_ready" | "finished";
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** SongDetails */
         SongDetails: {
@@ -2271,10 +2271,10 @@ export interface components {
             projectId: number | null;
             /** Doneat */
             doneAt: string | null;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** TodoDetails */
         TodoDetails: {
@@ -2336,10 +2336,10 @@ export interface components {
             id: number;
             /** Name */
             name: string;
-            /** Createdat */
-            createdAt: string;
-            /** Updatedat */
-            updatedAt: string;
+            /** Createddate */
+            createdDate: string;
+            /** Lastmodifieddate */
+            lastModifiedDate: string;
         };
         /** UploadIn */
         UploadIn: {
@@ -2378,8 +2378,8 @@ export interface components {
             failedLogins: number;
             /** Lockedminutes */
             lockedMinutes: number | null;
-            /** Createdat */
-            createdAt: string;
+            /** Createddate */
+            createdDate: string;
         };
         /** ValidationError */
         ValidationError: {

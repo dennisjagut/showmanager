@@ -36,8 +36,8 @@ class Show(ApiModel):
     notes: str | None
     # Packing list from the master data, see masterdata
     packing_list_id: int | None
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str
 
 
 class ScheduleItem(ApiModel):

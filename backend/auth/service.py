@@ -198,7 +198,7 @@ def users() -> list[UserOut]:
             is_admin=u.is_admin,
             failed_logins=u.failed_logins,
             locked_minutes=locked_minutes(u),
-            created_at=u.created_at,
+            created_date=u.created_date,
         )
         for u in repository.find_users()
     ]

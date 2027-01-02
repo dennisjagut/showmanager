@@ -74,4 +74,4 @@ class UserOut(ApiModel):
     failed_logins: int
     # Minutes until a lock ends, null when the account is not locked
     locked_minutes: int | None
-    created_at: str
+    created_date: str

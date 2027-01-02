@@ -11,9 +11,9 @@ class Song(ApiModel):
     id: int
     title: str
     status: SongStatus
-    created_at: str
+    created_date: str
     # Also when a revision or a comment is added
-    updated_at: str
+    last_modified_date: str
 
 
 class Revision(ApiModel):
@@ -32,7 +32,7 @@ class Revision(ApiModel):
     # Loudness over the length of the song, from 0 to 100
     waveform: list[int]
     uploader_id: int | None
-    created_at: str
+    created_date: str
 
 
 class Comment(ApiModel):
@@ -44,7 +44,7 @@ class Comment(ApiModel):
     author_id: int | None
     # UTC, null while it is open
     done_at: str | None
-    created_at: str
+    created_date: str
 
 
 class Reply(ApiModel):
@@ -52,4 +52,4 @@ class Reply(ApiModel):
     comment_id: int
     text: str
     author_id: int | None
-    created_at: str
+    created_date: str

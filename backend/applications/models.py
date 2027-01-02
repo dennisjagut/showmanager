@@ -25,8 +25,8 @@ class Festival(ApiModel):
     notes: str | None
     # False for festivals that no longer exist
     active: bool
-    created_at: str
-    updated_at: str
+    created_date: str
+    last_modified_date: str
 
 
 # Application of a festival for one season
@@ -37,4 +37,4 @@ class Application(ApiModel):
     status: ApplicationStatus
     applied_on: str | None
     note: str | None
-    updated_at: str
+    last_modified_date: str

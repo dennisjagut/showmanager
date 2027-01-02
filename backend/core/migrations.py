@@ -541,4 +541,57 @@ ALTER TABLE `show_guests` ADD `added_by_id` integer REFERENCES `users`(`id`) ON 
             """UPDATE `show_guests` SET `added_by` = NULL WHERE `added_by_id` IS NOT NULL;""",
         ],
     ),
+    (
+        "0017_audit_columns",
+        [
+            # Who created and last changed an entity, and when, with the same four columns in all tables, see audit.py.
+            # What is not known about existing rows stays empty.
+            *(
+                f"ALTER TABLE `{table}` RENAME COLUMN `created_at` TO `created_date`;"
+                for table in (
+                    "festivals", "shows", "contacts", "packing_lists", "todo_projects", "todos", "songs",
+                    "song_revisions", "song_comments", "song_replies", "users",
+                )
+            ),
+            *(
+                f"ALTER TABLE `{table}` RENAME COLUMN `updated_at` TO `last_modified_date`;"
+                for table in (
+                    "festivals", "applications", "shows", "contacts", "packing_lists", "todo_projects", "todos", "songs",
+                )
+            ),
+            *(
+                f"ALTER TABLE `{table}` ADD `created_date` text;"
+                for table in (
+                    "applications", "show_schedule", "show_guests", "packing_list_categories", "packing_list_items",
+                    "calculator_inquiry", "calculator_items",
+                )
+            ),
+            *(
+                f"ALTER TABLE `{table}` ADD `last_modified_date` text;"
+                for table in (
+                    "show_schedule", "show_guests", "packing_list_categories", "packing_list_items",
+                    "calculator_inquiry", "calculator_items", "song_revisions", "song_comments", "song_replies", "users",
+                )
+            ),
+            *(
+                f"ALTER TABLE `{table}` ADD `{column}` integer REFERENCES `users`(`id`) ON DELETE set null;"
+                for table in (
+                    "festivals", "applications", "shows", "show_schedule", "show_guests", "contacts", "packing_lists",
+                    "packing_list_categories", "packing_list_items", "calculator_inquiry", "calculator_items",
+                    "todo_projects", "todos", "songs", "song_revisions", "song_comments", "song_replies", "users",
+                )
+                for column in ("created_by", "last_modified_by")
+            ),
+            """-- Guests, revisions, comments and replies already have the account they come from. Of these, only comments can
+-- change, when they are checked off; by whom is not known.
+UPDATE `show_guests` SET `created_by` = `added_by_id`, `last_modified_by` = `added_by_id`;""",
+            """UPDATE `song_revisions` SET `created_by` = `uploader_id`, `last_modified_by` = `uploader_id`,
+	`last_modified_date` = `created_date`;""",
+            """UPDATE `song_replies` SET `created_by` = `author_id`, `last_modified_by` = `author_id`,
+	`last_modified_date` = `created_date`;""",
+            """UPDATE `song_comments` SET `created_by` = `author_id`,
+	`last_modified_by` = CASE WHEN `done_at` IS NULL THEN `author_id` END,
+	`last_modified_date` = coalesce(`done_at`, `created_date`);""",
+        ],
+    ),
 ]
