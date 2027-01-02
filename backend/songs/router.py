@@ -3,11 +3,9 @@
 import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
-from ..auth.dependencies import require_login
-from ..auth.models import User
 from ..core.base import Created
 from . import audio, service
 from .audio import AudioError
@@ -27,8 +25,6 @@ from .schemas import (
 
 router = APIRouter(tags=["songs"])
 
-LoggedIn = Annotated[User, Depends(require_login)]
-
 
 def _not_found(what: str) -> HTTPException:
     return HTTPException(status_code=404, detail=f"{what} not found")
@@ -44,10 +40,10 @@ def song_list(status: str = "") -> SongList:
 
 
 @router.post("/songs")
-def create_song(body: SongIn, user: LoggedIn) -> Created:
+def create_song(body: SongIn) -> Created:
     """A song with its first revision, from a finished upload. Takes a moment: a WAV file is converted to MP3."""
     try:
-        return Created(id=service.create_song(body, user))
+        return Created(id=service.create_song(body))
     except AudioError as e:
         raise _refused(e) from e
 
@@ -109,10 +105,10 @@ def delete_song(song_id: int) -> None:
 
 
 @router.post("/songs/{song_id}/revisions")
-def create_revision(song_id: int, body: RevisionIn, user: LoggedIn) -> Created:
+def create_revision(song_id: int, body: RevisionIn) -> Created:
     """From a finished upload, like a new song"""
     try:
-        revision_id = service.create_revision(song_id, body, user)
+        revision_id = service.create_revision(song_id, body)
     except AudioError as e:
         raise _refused(e) from e
     if revision_id is None:
@@ -146,8 +142,8 @@ def revision_audio(revision_id: int, download: bool = False) -> FileResponse:
 
 
 @router.post("/songs/revisions/{revision_id}/comments")
-def create_comment(revision_id: int, body: CommentIn, user: LoggedIn) -> Created:
-    comment_id = service.create_comment(revision_id, body, user)
+def create_comment(revision_id: int, body: CommentIn) -> Created:
+    comment_id = service.create_comment(revision_id, body)
     if comment_id is None:
         raise _not_found("Revision")
     return Created(id=comment_id)
@@ -165,8 +161,8 @@ def delete_comment(comment_id: int) -> None:
 
 
 @router.post("/songs/comments/{comment_id}/replies")
-def create_reply(comment_id: int, body: ReplyIn, user: LoggedIn) -> Created:
-    reply_id = service.create_reply(comment_id, body, user)
+def create_reply(comment_id: int, body: ReplyIn) -> Created:
+    reply_id = service.create_reply(comment_id, body)
     if reply_id is None:
         raise _not_found("Comment")
     return Created(id=reply_id)

@@ -13,11 +13,6 @@ export function isoToDate(iso: string): Date {
   return new Date(`${iso}T12:00:00Z`);
 }
 
-// For dates created with Date.UTC
-export function dateToIso(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
 // Whole days from `from` to `to`, negative if `to` lies before `from`
 export function daysBetween(from: string, to: string): number {
   return Math.round((isoToDate(to).getTime() - isoToDate(from).getTime()) / 86_400_000);
@@ -58,12 +53,12 @@ export function formatDayMonth(value: string, locale: string, style: "short" | "
   );
 }
 
-// e.g. "Samstag, 12. Juni 2027"
+// e.g. "Saturday, 12 June 2027", in the language of the locale
 export function formatLongDate(iso: string, locale: string): string {
   return format(iso, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
-// For calendar sheets: "Sa", "12", "Juni", 2027
+// For calendar sheets: "Sat", "12", "June", 2027, in the language of the locale
 export function dateParts(iso: string, locale: string) {
   return {
     weekday: format(iso, locale, { weekday: "short" }).replace(".", ""),

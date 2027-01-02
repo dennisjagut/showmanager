@@ -47,7 +47,7 @@ def create_packing_list(body: PackingListIn) -> int:
 
 
 def copy_packing_list(list_id: int, body: PackingListIn) -> int | None:
-    """Copy with all categories and items, e.g. to build "Volles Setup" from "Minimales Setup". None if the list does
+    """Copy with all categories and items, e.g. to build "Full setup" from "Minimal setup". None if the list does
     not exist."""
     if not repository.find_packing_list(list_id):
         return None

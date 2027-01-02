@@ -4,8 +4,6 @@ import { SelectField } from "@/components/ui/Field";
 import { Page, PageHeader } from "@/components/ui/Page";
 import { getSeasons } from "@/features/applications/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function Data() {
   const [seasons, t] = await Promise.all([getSeasons(), getTranslations("data")]);
 

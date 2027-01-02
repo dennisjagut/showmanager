@@ -1,5 +1,6 @@
 import { EMPTY_INQUIRY, EMPTY_SELECTION, type Category } from "@/features/calculator/calculation";
 import type { CalculatorData, CalculatorInquiry, CalculatorItem } from "@/lib/api/types";
+import messages from "../../../messages/de.json";
 
 // The data of the standalone calculator, in the browser's localStorage and in the shape the API returns.
 // Does what backend/calculator does on the server: starting data, defaults of new items and what "reset" clears.
@@ -22,17 +23,18 @@ function item(
   return { id, category, name, billing, amount, fuelPerKm, freeKm: 0, sortOrder, ...EMPTY_SELECTION };
 }
 
-// The starting data of the app (backend/core/migrations.py, 0001_seed)
+// The starting data of the app (backend/core/migrations.py, 0001_seed), with the names from the messages
+const names = messages.standalone.startItems;
 const SEED: CalculatorData = {
   inquiry: DEFAULT_INQUIRY,
   items: [
-    item(1, "vehicle", "Privat-PKW", "flat", 0, 0.33, 10),
-    item(2, "vehicle", "Transporter (Miete)", "per_day", 150, 0.35, 20),
-    item(3, "vehicle", "Anhänger (Miete)", "per_day", 60, 0, 30),
-    item(4, "crew", "FOH", "per_day", 200, 0, 10),
-    item(5, "crew", "Licht", "per_day", 200, 0, 20),
-    item(6, "other", "Foto", "flat", 150, 0, 10),
-    item(7, "other", "Social Media", "flat", 100, 0, 20),
+    item(1, "vehicle", names.privateCar, "flat", 0, 0.33, 10),
+    item(2, "vehicle", names.rentalVan, "per_day", 150, 0.35, 20),
+    item(3, "vehicle", names.rentalTrailer, "per_day", 60, 0, 30),
+    item(4, "crew", names.foh, "per_day", 200, 0, 10),
+    item(5, "crew", names.light, "per_day", 200, 0, 20),
+    item(6, "other", names.photo, "flat", 150, 0, 10),
+    item(7, "other", names.socialMedia, "flat", 100, 0, 20),
   ],
 };
 

@@ -18,14 +18,12 @@ import { formatDate } from "@/lib/dates";
 import { mapsSearchUrl } from "@/lib/maps";
 import { param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;
 };
 
-// A contact opens as a read view; "Bearbeiten" switches the same page to the edit mode (?bearbeiten=1)
+// A contact opens as a read view; the edit button switches the same page to the edit mode (?edit=1)
 export default async function ContactPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = await searchParams;
@@ -44,7 +42,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
   const { contact: c, roles, links } = details;
   const readHref = `/contacts/${c.id}`;
 
-  if (param(sp, "bearbeiten") === "1") {
+  if (param(sp, "edit") === "1") {
     const candidates = await getContactOptions({ kind: otherKind(c.kind) });
     return (
       <Page>
@@ -107,7 +105,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
         actions={
           <>
             {param(sp, "saved") && <Notice>{tc("saved")}</Notice>}
-            <Link href={`${readHref}?bearbeiten=1`} className="btn-secondary pointer-coarse:min-h-11">
+            <Link href={`${readHref}?edit=1`} className="btn-secondary pointer-coarse:min-h-11">
               {tc("edit")}
             </Link>
           </>

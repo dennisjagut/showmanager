@@ -5,8 +5,6 @@ import { getContacts } from "@/features/contacts/api";
 import { getPackingLists } from "@/features/masterdata/api";
 import { getBandMembers, getShow, getTours } from "@/features/shows/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function EditShow({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [data, tourList, packingLists, contactList, bandMembers, t] = await Promise.all([

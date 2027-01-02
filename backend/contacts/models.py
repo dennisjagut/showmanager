@@ -52,5 +52,5 @@ class Affiliation(ApiModel):
 
     person_id: int
     organization_id: int
-    # Free text, e.g. "Booking", "Produktionsleitung", "Haustechnik"
+    # Free text, e.g. "Booking", "Production manager", "House technician"
     position: str | None

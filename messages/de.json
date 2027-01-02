@@ -456,7 +456,6 @@
     "packingList": "Packliste",
     "noPackingList": "Keine",
     "packingListHint": "Packlisten pflegt ihr unter Basisdaten.",
-    "saveChanges": "Änderungen speichern",
     "create": "Show anlegen"
   },
   "calculator": {
@@ -604,6 +603,15 @@
     }
   },
   "standalone": {
+    "startItems": {
+      "privateCar": "Privat-PKW",
+      "rentalVan": "Transporter (Miete)",
+      "rentalTrailer": "Anhänger (Miete)",
+      "foh": "FOH",
+      "light": "Licht",
+      "photo": "Foto",
+      "socialMedia": "Social Media"
+    },
     "calculator": {
       "intro": "Fixkosten pro Anfrage, grob und schnell für die Gagenverhandlung. Alles wird automatisch in diesem Browser gespeichert.",
       "resetConfirm": "Anfrage zurücksetzen? Ort, Strecke und Auswahl werden geleert.",
@@ -893,6 +901,24 @@
       "enable": "Das Einschalten hat nicht geklappt. Bitte nochmal versuchen.",
       "disable": "Das Ausschalten hat nicht geklappt. Bitte nochmal versuchen.",
       "test": "Der Test konnte nicht verschickt werden. Schalte die Benachrichtigungen aus und wieder ein."
+    }
+  },
+  "notifications": {
+    "test": {
+      "title": "Es klappt 🎸",
+      "body": "Benachrichtigungen sind auf diesem Gerät aktiv."
+    },
+    "todoAssigned": {
+      "title": "Neues ToDo von {by}",
+      "body": "{title}",
+      "bodyWithDueDate": "{title} (fällig am {date:%d.%m.%Y})"
+    },
+    "todoDue": {
+      "title": "ToDo fällig"
+    },
+    "todosDue": {
+      "title": "{count} ToDos fällig",
+      "more": "… und {count} weitere"
     }
   },
   "songStatus": {

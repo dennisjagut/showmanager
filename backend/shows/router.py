@@ -1,11 +1,7 @@
 """HTTP endpoints of the module. They only translate between HTTP and the service."""
 
-from typing import Annotated
+from fastapi import APIRouter, HTTPException
 
-from fastapi import APIRouter, Depends, HTTPException
-
-from ..auth.dependencies import require_login
-from ..auth.models import User
 from ..core.base import Created
 from . import service
 from .models import BandMember
@@ -21,8 +17,6 @@ from .schemas import (
 )
 
 router = APIRouter(tags=["shows"])
-
-LoggedIn = Annotated[User, Depends(require_login)]
 
 
 @router.get("/shows/details")
@@ -78,8 +72,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 
 
 @router.post("/shows/{show_id}/guests")
-def add_guest(show_id: int, body: GuestIn, user: LoggedIn) -> None:
-    service.add_guest(show_id, body, user)
+def add_guest(show_id: int, body: GuestIn) -> None:
+    service.add_guest(show_id, body)
 
 
 @router.delete("/shows/{show_id}/guests/{guest_id}")

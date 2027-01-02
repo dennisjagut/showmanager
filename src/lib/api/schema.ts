@@ -1350,8 +1350,8 @@ export interface components {
             position: number;
             /** Text */
             text: string;
-            /** Authorid */
-            authorId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Doneat */
             doneAt: string | null;
             /** Createddate */
@@ -1929,8 +1929,8 @@ export interface components {
             commentId: number;
             /** Text */
             text: string;
-            /** Authorid */
-            authorId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Createddate */
             createdDate: string;
         };
@@ -1964,8 +1964,8 @@ export interface components {
             duration: number;
             /** Waveform */
             waveform: number[];
-            /** Uploaderid */
-            uploaderId: number | null;
+            /** Createdby */
+            createdBy: number | null;
             /** Createddate */
             createdDate: string;
         };

@@ -9,7 +9,7 @@ import { todayIso } from "@/lib/dates";
 type Row = Record<string, unknown>;
 
 export function backupFilename(): string {
-  return `kalkulator-backup-${todayIso()}.json`;
+  return `calculator-backup-${todayIso()}.json`;
 }
 
 export function toBackup({ inquiry, items }: CalculatorData) {

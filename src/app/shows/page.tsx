@@ -10,8 +10,6 @@ import { ShowTable } from "@/features/shows/components/ShowTable";
 import { listShows } from "@/features/shows/api";
 import { linkWith, param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 const VIEWS = ["upcoming", "past", "all"] as const;
 
 export default async function ShowOverview({ searchParams }: { searchParams: Promise<SearchParams> }) {

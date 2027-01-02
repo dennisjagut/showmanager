@@ -21,8 +21,6 @@ import {
 import type { ContactDetails } from "@/lib/api/types";
 import { linkWith, param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 export default async function Contacts({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const [list, t, tk, tr] = await Promise.all([

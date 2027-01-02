@@ -1,7 +1,7 @@
 import type { State } from "@/features/applications/options";
 import type { Application, FestivalDetails, FestivalSave } from "@/lib/api/types";
 
-// The festival with its applications and contacts while it is being edited. Nothing is saved until "Speichern", then
+// The festival with its applications and contacts while it is being edited. Nothing is saved until submit, then
 // the festival is sent with all its applications and contacts at once. Applications are identified by their season;
 // removed ones stay in the list, marked, so they can be brought back until saving.
 

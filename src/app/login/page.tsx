@@ -9,8 +9,6 @@ import { getAuthStatus } from "@/features/auth/api";
 import { AppLogo } from "@/features/navigation/components/AppLogo";
 import { type SearchParams, param } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 const ERRORS = ["wrong", "locked", "mismatch", "invalid"] as const;
 
 export default async function Login({ searchParams }: { searchParams: Promise<SearchParams> }) {

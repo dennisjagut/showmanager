@@ -1,7 +1,7 @@
 import type { BandMember, Show, ShowContact, ShowSave } from "@/lib/api/types";
 import { contactsOf } from "./infos";
 
-// The show while it is being created or edited. Nothing is saved until "Speichern", then the show is sent with everyone
+// The show while it is being created or edited. Nothing is saved until submit, then the show is sent with everyone
 // linked to it at once.
 
 export const SHOW_FIELDS = [

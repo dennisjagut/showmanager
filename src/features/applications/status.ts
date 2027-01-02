@@ -1,9 +1,17 @@
 import type { Tone } from "@/components/ui/tones";
+import type { Application } from "@/lib/api/types";
 
 // Status of an application for one season. The labels are in the messages under "applicationStatus".
-export const APPLICATION_STATUSES = ["open", "applied", "no_response", "rejected", "accepted", "skipped"] as const;
+export const APPLICATION_STATUSES = [
+  "open",
+  "applied",
+  "no_response",
+  "rejected",
+  "accepted",
+  "skipped",
+] as const satisfies readonly ApplicationStatus[];
 
-export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+export type ApplicationStatus = Application["status"];
 
 export const APPLICATION_STATUS_TONE: Record<ApplicationStatus, Tone> = {
   open: "neutral",

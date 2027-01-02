@@ -9,8 +9,6 @@ TABLES = [
     "shows",
     "show_schedule",
     "show_guests",
-    # No longer used by the app, but still in the database
-    "schedule_templates",
     "show_packing_marks",
     "show_contacts",
     "show_band_drivers",

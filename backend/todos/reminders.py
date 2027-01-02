@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from ..auth import repository as accounts
 from ..core.config import TIME_ZONE
+from ..core.messages import text
 from ..push import service as push
 from ..push.schemas import PushMessage
 from . import repository
@@ -40,21 +41,25 @@ def already_past(due_date: str | None) -> str | None:
 def send_assigned(todo: Todo, by: str) -> None:
     if todo.assignee_id is None:
         return
-    due = f" (fällig am {date.fromisoformat(todo.due_date):%d.%m.%Y})" if todo.due_date else ""
-    message = PushMessage(
-        title=f"Neues ToDo von {by}", body=f"{todo.title}{due}", url=f"/todos/{todo.id}", tag=f"todo-{todo.id}"
-    )
-    push.send([todo.assignee_id], message)
+    if todo.due_date:
+        due_date = date.fromisoformat(todo.due_date)
+        body = text("notifications.todoAssigned.bodyWithDueDate", title=todo.title, date=due_date)
+    else:
+        body = text("notifications.todoAssigned.body", title=todo.title)
+    title = text("notifications.todoAssigned.title", by=by)
+    push.send([todo.assignee_id], PushMessage(title=title, body=body, url=f"/todos/{todo.id}", tag=f"todo-{todo.id}"))
 
 
 def _due_message(todos: list[Todo]) -> PushMessage:
     if len(todos) == 1:
         todo = todos[0]
-        return PushMessage(title="ToDo fällig", body=todo.title, url=f"/todos/{todo.id}", tag=f"todo-{todo.id}")
+        title = text("notifications.todoDue.title")
+        return PushMessage(title=title, body=todo.title, url=f"/todos/{todo.id}", tag=f"todo-{todo.id}")
     lines = [t.title for t in todos[:MAX_TITLES]]
     if len(todos) > MAX_TITLES:
-        lines.append(f"… und {len(todos) - MAX_TITLES} weitere")
-    return PushMessage(title=f"{len(todos)} ToDos fällig", body="\n".join(lines), url="/todos", tag="todos-due")
+        lines.append(text("notifications.todosDue.more", count=len(todos) - MAX_TITLES))
+    title = text("notifications.todosDue.title", count=len(todos))
+    return PushMessage(title=title, body="\n".join(lines), url="/todos", tag="todos-due")
 
 
 def send_due() -> None:

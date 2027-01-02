@@ -7,8 +7,6 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { deleteSong, renameSong } from "@/features/songs/actions";
 import { getSong } from "@/features/songs/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function EditSong({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [{ song }, t, tc] = await Promise.all([getSong(id), getTranslations("song"), getTranslations("common")]);

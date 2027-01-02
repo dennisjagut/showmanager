@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, useTransition } from "reac
 
 export type DraftStatus = "clean" | "dirty" | "saving" | "saved" | "invalid" | "error";
 
-// How long "Gespeichert ✓" stays before the save bar disappears
+// How long the message that it was saved stays before the save bar disappears
 const SAVED_MS = 2000;
 
 /**

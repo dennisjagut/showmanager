@@ -27,16 +27,11 @@ export type ContactShow = Schemas["ContactShow"];
 
 export type Contact = Schemas["Contact"];
 export type ContactRef = Schemas["ContactRef"];
-export type ContactLink = Schemas["ContactLink"];
 export type ContactDetails = Schemas["ContactDetails"];
 export type ContactList = Schemas["ContactList"];
 export type ContactCreate = Schemas["ContactIn"];
 export type ContactSave = Schemas["ContactSaveIn"];
 
-export type PackingList = Schemas["PackingList"];
-export type PackingListCategory = Schemas["PackingListCategory"];
-export type PackingListItem = Schemas["PackingListItem"];
-export type PackingListGroup = Schemas["PackingListGroup"];
 export type PackingListSummary = Schemas["PackingListSummary"];
 export type PackingListDetails = Schemas["PackingListDetails"];
 export type PackingListSave = Schemas["PackingListSaveIn"];
@@ -45,11 +40,9 @@ export type CalculatorItem = Schemas["CalculatorItem"];
 export type CalculatorInquiry = Schemas["CalculatorInquiry"];
 export type CalculatorData = Schemas["CalculatorData"];
 
-export type Todo = Schemas["Todo"];
 export type TodoDetails = Schemas["TodoDetails"];
 export type TodoList = Schemas["TodoList"];
 export type TodoOptions = Schemas["TodoOptions"];
-export type TodoSave = Schemas["TodoIn"];
 export type TodoProject = Schemas["TodoProject"];
 
 export type Song = Schemas["Song"];

@@ -10,8 +10,6 @@ import { getTodo } from "@/features/todos/api";
 import { DueDate } from "@/features/todos/components/DueDate";
 import { param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<SearchParams>;

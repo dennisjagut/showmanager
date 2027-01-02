@@ -1,7 +1,7 @@
 import type { ContactDetails, ContactSave } from "@/lib/api/types";
 import { CONTACT_ROLES, type ContactRole } from "./kinds";
 
-// The contact while it is being edited. Nothing is saved until "Speichern", then fields, roles and links are sent at
+// The contact while it is being edited. Nothing is saved until submit, then fields, roles and links are sent at
 // once. `key` identifies links in React: the ID of the linked contact, or a counter for a new contact that is only
 // created when saving.
 

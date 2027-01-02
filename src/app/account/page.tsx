@@ -14,8 +14,6 @@ import { PushSettings } from "@/features/push/components/PushSettings";
 import type { CurrentUser, User } from "@/lib/api/types";
 import { type SearchParams, param } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 // As in backend/auth/service.py, for the explanation
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;

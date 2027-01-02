@@ -11,8 +11,6 @@ import { NextShow } from "@/features/shows/components/NextShow";
 import { getTodos } from "@/features/todos/api";
 import { TodoRows } from "@/features/todos/components/TodoRow";
 
-export const dynamic = "force-dynamic";
-
 // Start page: the next three shows and the open to-dos of whoever is logged in
 export default async function Dashboard() {
   const [{ shows }, todos, { user }, push, t, tt] = await Promise.all([

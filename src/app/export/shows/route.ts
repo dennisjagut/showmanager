@@ -4,8 +4,6 @@ import { allShowDetails } from "@/features/shows/api";
 import { csvResponse, csvText } from "@/lib/csv";
 import { formatDate } from "@/lib/dates";
 
-export const dynamic = "force-dynamic";
-
 const COLUMNS = [
   "date",
   "title",

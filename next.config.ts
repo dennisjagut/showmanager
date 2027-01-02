@@ -14,14 +14,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: "http://127.0.0.1:8000/api/v1/:path*" }];
   },
-  // Old German paths, e.g. from bookmarks
-  async redirects() {
-    return [
-      { source: "/kalkulator", destination: "/calculator", permanent: true },
-      { source: "/daten", destination: "/data", permanent: true },
-      { source: "/shows/vorlagen", destination: "/shows/templates", permanent: true },
-    ];
-  },
 };
 
 // Loads the messages for each request from src/i18n/request.ts

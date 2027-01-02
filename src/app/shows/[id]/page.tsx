@@ -20,8 +20,6 @@ import { CREW_ROLES, ON_SITE_ROLES, guestCount } from "@/features/shows/infos";
 import { getShow } from "@/features/shows/api";
 import { SHOW_STATUS_TONE } from "@/features/shows/status";
 
-export const dynamic = "force-dynamic";
-
 export default async function ShowPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [data, packingLists, t, tc, ts, tp, locale] = await Promise.all([

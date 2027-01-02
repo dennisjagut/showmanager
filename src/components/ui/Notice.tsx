@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { TONES, type Tone } from "./tones";
 
-// Message box, e.g. "Gespeichert ✓" or an error
+// Message box, e.g. that something was saved, or an error
 export function Notice({
   tone = "success",
   className,

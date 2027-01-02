@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import get_args
 
 from ..auth import repository as accounts
-from ..auth.models import User
 from ..core.base import ApiModel
 from . import audio, repository
 from .audio import AudioFile
@@ -58,26 +57,26 @@ def song_details(song_id: int) -> SongDetails | None:
     def name(user_id: int | None) -> str | None:
         return names.get(user_id) if user_id else None
 
-    replies = [ReplyDetails(reply=r, author=name(r.author_id)) for r in repository.find_replies(song_id)]
+    replies = [ReplyDetails(reply=r, author=name(r.created_by)) for r in repository.find_replies(song_id)]
     comments = [
-        CommentDetails(comment=c, author=name(c.author_id), replies=[r for r in replies if r.reply.comment_id == c.id])
+        CommentDetails(comment=c, author=name(c.created_by), replies=[r for r in replies if r.reply.comment_id == c.id])
         for c in repository.find_comments(song_id)
     ]
     return SongDetails(
         song=song,
         revisions=[
             RevisionDetails(
-                revision=r, uploader=name(r.uploader_id), comments=[c for c in comments if c.comment.revision_id == r.id]
+                revision=r, uploader=name(r.created_by), comments=[c for c in comments if c.comment.revision_id == r.id]
             )
             for r in repository.find_revisions(song_id)
         ],
     )
 
 
-def create_song(body: SongIn, user: User) -> int:
+def create_song(body: SongIn) -> int:
     file = audio.store_upload(body.upload_id)
     try:
-        return repository.insert_song(body.title, body.status, body.note, body.file_name, file, user.id)
+        return repository.insert_song(body.title, body.status, body.note, body.file_name, file)
     except BaseException:
         _discard(file)
         raise
@@ -98,13 +97,13 @@ def delete_song(song_id: int) -> None:
 # --- Revisions -------------------------------------------------------------------------------------------------------
 
 
-def create_revision(song_id: int, body: RevisionIn, user: User) -> int | None:
+def create_revision(song_id: int, body: RevisionIn) -> int | None:
     """Returns the ID of the revision, None if the song does not exist"""
     if not repository.find_song(song_id):
         return None
     file = audio.store_upload(body.upload_id)
     try:
-        return repository.insert_revision(song_id, body.note, body.file_name, file, user.id)
+        return repository.insert_revision(song_id, body.note, body.file_name, file)
     except BaseException:
         _discard(file)
         raise
@@ -133,13 +132,13 @@ def download(revision_id: int) -> Download | None:
 # --- Comments --------------------------------------------------------------------------------------------------------
 
 
-def create_comment(revision_id: int, body: CommentIn, user: User) -> int | None:
+def create_comment(revision_id: int, body: CommentIn) -> int | None:
     """Returns the ID of the comment, None if the revision does not exist"""
     revision = repository.find_revision(revision_id)
     if not revision:
         return None
     # The browser may measure the length of the file a little differently
-    return repository.insert_comment(revision, min(body.position, revision.duration), body.text, user.id)
+    return repository.insert_comment(revision, min(body.position, revision.duration), body.text)
 
 
 def set_comment_done(comment_id: int, done: bool) -> None:
@@ -150,9 +149,9 @@ def delete_comment(comment_id: int) -> None:
     repository.delete_comment(comment_id)
 
 
-def create_reply(comment_id: int, body: ReplyIn, user: User) -> int | None:
+def create_reply(comment_id: int, body: ReplyIn) -> int | None:
     """Returns the ID of the reply, None if the comment does not exist"""
-    return repository.insert_reply(comment_id, body.text, user.id)
+    return repository.insert_reply(comment_id, body.text)
 
 
 def delete_reply(reply_id: int) -> None:

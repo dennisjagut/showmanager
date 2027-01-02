@@ -1,6 +1,6 @@
 import type { PackingListDetails, PackingListSave } from "@/lib/api/types";
 
-// The packing list while it is being edited. Nothing is saved until "Speichern", then the whole draft is sent at once.
+// The packing list while it is being edited. Nothing is saved until submit, then the whole draft is sent at once.
 // `key` identifies rows in React (new rows have no ID yet), `id` is the ID in the database.
 
 export type ItemDraft = { key: string; id: number | null; name: string; quantity: string };

@@ -80,10 +80,6 @@ def _applied(conn: sqlite3.Connection) -> set[str]:
     tables = {r["name"] for r in _rows(conn.execute("select name from sqlite_master where type = 'table'"))}
     if "schema_migrations" in tables:
         return {r["name"] for r in _rows(conn.execute("select name from schema_migrations"))}
-    if "__drizzle_migrations" in tables:
-        # Database set up by the former drizzle-kit setup: its migrations are the first ones in our list
-        count = conn.execute("select count(*) from __drizzle_migrations").fetchone()[0]
-        return {name for name, _ in MIGRATIONS[:count]}
     return set()
 
 

@@ -18,7 +18,6 @@ def backup() -> dict[str, object]:
             "shows": table("shows"),
             "schedule": table("show_schedule"),
             "guests": table("show_guests"),
-            "scheduleTemplates": table("schedule_templates"),
             "packingMarks": table("show_packing_marks"),
             "contacts": table("show_contacts"),
             "bandDrivers": table("show_band_drivers"),

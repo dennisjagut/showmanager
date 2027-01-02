@@ -12,8 +12,6 @@ import { RoleToggles } from "@/features/contacts/components/RoleToggles";
 import { CONTACT_KINDS, CONTACT_KIND_ICON, isContactKind, otherKind, rolesFor } from "@/features/contacts/kinds";
 import { param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 // New person or organization. The kind is chosen at the top and cannot be changed later. Organizations of a person or
 // people of an organization can be linked right away, like in the edit mode.
 export default async function NewContact({ searchParams }: { searchParams: Promise<SearchParams> }) {

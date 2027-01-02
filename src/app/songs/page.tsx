@@ -9,8 +9,6 @@ import { SONG_STATUS_TONE } from "@/features/songs/status";
 import { formatTimestampDate } from "@/lib/dates";
 import { param, type SearchParams } from "@/lib/search-params";
 
-export const dynamic = "force-dynamic";
-
 export default async function Songs({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const [list, locale, t, ts] = await Promise.all([

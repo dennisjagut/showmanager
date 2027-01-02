@@ -23,7 +23,7 @@ export type PickerFilters = { kind: ContactKind | null; role: ContactRole | null
 /**
  * Picks contacts from the contact list, in the Drawer: a drawer on the right from tablet width, a sheet from the
  * bottom on the phone. Only contacts from the list can be chosen; a missing one is created right here with its name
- * and chosen at once. Nothing changes until "Übernehmen", which hands the chosen IDs over in the order they were picked.
+ * and chosen at once. Nothing changes until confirmed, which hands the chosen IDs over in the order they were picked.
  */
 export function ContactPicker({
   open,

@@ -1,4 +1,4 @@
-"""Database access of the module: the SQL for shows, their schedule and guests."""
+"""Database access of the module: the SQL for shows, their schedule, guests, contacts, drivers and packing marks."""
 
 from ..core import audit, db
 from .models import (
@@ -127,7 +127,7 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 def find_guests(show_id: int | None = None) -> list[Guest]:
     """Guests of one show, or of all shows without show_id, by name"""
     select = """select g.id, g.show_id, g.name, g.plus_ones, g.note, coalesce(u.username, g.added_by) added_by
-                from show_guests g left join users u on u.id = g.added_by_id"""
+                from show_guests g left join users u on u.id = g.created_by"""
     if show_id is None:
         rows = db.query(f"{select} order by g.name")
     else:
@@ -135,12 +135,12 @@ def find_guests(show_id: int | None = None) -> list[Guest]:
     return [Guest.model_validate(r) for r in rows]
 
 
-def insert_guest(show_id: int, name: str, plus_ones: int, added_by_id: int, note: str | None) -> None:
+def insert_guest(show_id: int, name: str, plus_ones: int, note: str | None) -> None:
     with db.write() as w:
         w.execute(
-            f"""insert into show_guests (show_id, name, plus_ones, added_by_id, note, {audit.COLUMNS})
-                values (?, ?, ?, ?, ?, {audit.VALUES})""",
-            (show_id, name, plus_ones, added_by_id, note),
+            f"""insert into show_guests (show_id, name, plus_ones, note, {audit.COLUMNS})
+                values (?, ?, ?, ?, {audit.VALUES})""",
+            (show_id, name, plus_ones, note),
         )
 
 

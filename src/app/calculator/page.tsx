@@ -4,8 +4,6 @@ import { Calculator } from "@/features/calculator/components/Calculator";
 import { addItem, deleteItem, resetInquiry, saveInquiry, saveItem } from "@/features/calculator/actions";
 import { getCalculator } from "@/features/calculator/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function CalculatorPage() {
   const [{ inquiry, items }, t] = await Promise.all([getCalculator(), getTranslations("calculator")]);
 

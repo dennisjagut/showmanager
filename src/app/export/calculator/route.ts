@@ -4,8 +4,6 @@ import { getCalculator } from "@/features/calculator/api";
 import { calculate } from "@/features/calculator/calculation";
 import { formatNumber } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
-
 const COLUMNS = [
   "category",
   "name",

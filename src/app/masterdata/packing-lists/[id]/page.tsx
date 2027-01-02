@@ -8,8 +8,6 @@ import { copyPackingList, deletePackingList } from "@/features/masterdata/action
 import { getPackingList } from "@/features/masterdata/api";
 import { PackingListEditor } from "@/features/masterdata/components/PackingListEditor";
 
-export const dynamic = "force-dynamic";
-
 export default async function PackingListPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [details, t] = await Promise.all([getPackingList(id), getTranslations("packingLists")]);

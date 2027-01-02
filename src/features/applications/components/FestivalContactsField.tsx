@@ -10,7 +10,7 @@ import { CONTACT_KIND_ICON } from "@/features/contacts/kinds";
 import type { ContactDetails } from "@/lib/api/types";
 
 /**
- * Contacts of a festival in its editor, only from the contact list. "+ Kontakt" opens the picker in a drawer (on the
+ * Contacts of a festival in its editor, only from the contact list. The add button opens the picker in a drawer (on the
  * phone a sheet from the bottom); the choice only changes the draft, it is saved with the rest of the festival.
  */
 export function FestivalContactsField({

@@ -4,7 +4,6 @@ import re
 from collections.abc import Container
 
 from ..auth import repository as accounts
-from ..auth.models import User
 from ..contacts import service as contacts
 from ..contacts.models import Contact
 from ..contacts.schemas import ContactDetails
@@ -266,8 +265,8 @@ def delete_schedule_item(show_id: int, item_id: int) -> None:
 # --- Guest list ------------------------------------------------------------------------------------------------------
 
 
-def add_guest(show_id: int, body: GuestIn, user: User) -> None:
-    repository.insert_guest(show_id, body.name, body.plus_ones or 0, user.id, body.note)
+def add_guest(show_id: int, body: GuestIn) -> None:
+    repository.insert_guest(show_id, body.name, body.plus_ones or 0, body.note)
 
 
 def delete_guest(show_id: int, guest_id: int) -> None:
